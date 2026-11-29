@@ -20,13 +20,9 @@ export default function RootLayout() {
       <StatusBar style="auto" />
       <Stack>
         <Stack.Protected guard={signedIn}>
-          <Stack.Screen name="index" options={{ title: '오늘의 퀘스트' }} />
+          <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
           <Stack.Screen name="goals" options={{ title: '목표' }} />
           <Stack.Screen name="shortcuts" options={{ title: '단축어 설정' }} />
-          <Stack.Screen name="collection" options={{ title: '수집 도감' }} />
-          <Stack.Screen name="character" options={{ title: '캐릭터' }} />
-          <Stack.Screen name="report" options={{ title: '주간 리포트' }} />
-          <Stack.Screen name="boss" options={{ title: '보스전' }} />
         </Stack.Protected>
         <Stack.Protected guard={!signedIn}>
           <Stack.Screen name="login" options={{ title: '로그인', headerShown: false }} />

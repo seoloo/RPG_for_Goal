@@ -1,18 +1,19 @@
-import { useEffect, useRef } from 'react';
-import { Animated, Button, Image, Modal, StyleSheet, Text, View } from 'react-native';
+import { useEffect, useRef, useState } from 'react';
+import { Animated, Button, Easing, Image, ImageBackground, Modal, StyleSheet, Text, View } from 'react-native';
 import type { CollectionEntry, StatEvent } from '@rpg/api';
-import { RARITY_COLOR, RARITY_LABEL, collectibleImage } from '@/features/art/images';
+import { FX, RARITY_COLOR, RARITY_LABEL, SCENE, collectibleImage } from '@/features/art/images';
 import { eventLabel } from '@/features/character/eventLabels';
-import { NATIVE } from '@/features/scene/motion';
+import { NATIVE, shake } from '@/features/scene/motion';
 import type { Reveal } from './useSettlementReveal';
 
 const STAGGER_MS = 350;
+const CHEST_OPENS_AT_MS = 900;
 
 function useEntrance(index: number) {
   const v = useRef(new Animated.Value(0)).current;
   useEffect(() => {
     Animated.sequence([
-      Animated.delay(300 + index * STAGGER_MS),
+      Animated.delay(CHEST_OPENS_AT_MS + 300 + index * STAGGER_MS),
       Animated.spring(v, { toValue: 1, friction: 6, useNativeDriver: NATIVE }),
     ]).start();
   }, [v, index]);
@@ -57,14 +58,65 @@ function ItemPop({ item, index }: { item: CollectionEntry; index: number }) {
   );
 }
 
+/** Closed chest wobbles, then bursts open with a spinning light behind it. */
+function Chest() {
+  const [open, setOpen] = useState(false);
+  const wobble = useRef(new Animated.Value(0)).current;
+  const spin = useRef(new Animated.Value(0)).current;
+  const pop = useRef(new Animated.Value(1)).current;
+
+  useEffect(() => {
+    const w1 = setTimeout(() => shake(wobble, 6), 250);
+    const w2 = setTimeout(() => shake(wobble, 9), 600);
+    const o = setTimeout(() => {
+      setOpen(true);
+      pop.setValue(0.7);
+      Animated.spring(pop, { toValue: 1, friction: 4, useNativeDriver: NATIVE }).start();
+    }, CHEST_OPENS_AT_MS);
+    const loop = Animated.loop(
+      Animated.timing(spin, { toValue: 1, duration: 8000, easing: Easing.linear, useNativeDriver: NATIVE }),
+    );
+    loop.start();
+    return () => {
+      clearTimeout(w1);
+      clearTimeout(w2);
+      clearTimeout(o);
+      loop.stop();
+    };
+  }, [wobble, spin, pop]);
+
+  return (
+    <View style={styles.chestBox}>
+      {open ? (
+        <Animated.Image
+          source={FX.lightBurst}
+          style={[
+            styles.burst,
+            { transform: [{ rotate: spin.interpolate({ inputRange: [0, 1], outputRange: ['0deg', '360deg'] }) }] },
+          ]}
+          resizeMode="contain"
+        />
+      ) : null}
+      <Animated.Image
+        source={open ? FX.chestOpen : FX.chestClosed}
+        style={[styles.chest, { transform: [{ translateX: wobble }, { scale: pop }] }]}
+        resizeMode="contain"
+        accessibilityLabel={open ? '열린 보물상자' : '닫힌 보물상자'}
+      />
+    </View>
+  );
+}
+
 /** "While you were away" scene: settlement results and new collectibles, revealed one by one. */
 export function SettlementReveal({ reveal, onClose }: { reveal: Reveal | null; onClose: () => void }) {
   if (!reveal) return null;
   const n = reveal.events.length;
   return (
     <Modal transparent animationType="fade" visible onRequestClose={onClose}>
-      <View style={styles.backdrop}>
+      <ImageBackground source={SCENE.dawn} style={styles.backdrop} resizeMode="cover">
+        <View style={styles.shade} />
         <View style={styles.panel}>
+          <Chest />
           <Text style={styles.title}>정산 결과</Text>
           {reveal.events.map((e, i) => (
             <ResultRow key={`${e.occurredAt}-${i}`} event={e} index={i} />
@@ -79,13 +131,17 @@ export function SettlementReveal({ reveal, onClose }: { reveal: Reveal | null; o
             <Button title="확인" onPress={onClose} />
           </View>
         </View>
-      </View>
+      </ImageBackground>
     </Modal>
   );
 }
 
 const styles = StyleSheet.create({
-  backdrop: { flex: 1, backgroundColor: 'rgba(10, 12, 30, 0.9)', alignItems: 'center', justifyContent: 'center', padding: 20 },
+  backdrop: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 20, backgroundColor: '#1a1530' },
+  shade: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: 'rgba(10, 12, 30, 0.6)' },
+  chestBox: { height: 160, alignItems: 'center', justifyContent: 'center' },
+  chest: { width: 150, height: 150 },
+  burst: { position: 'absolute', width: 260, height: 260, tintColor: '#fde68a', opacity: 0.85 },
   panel: { width: '100%', maxWidth: 380, gap: 10 },
   title: { color: '#fcd34d', fontSize: 28, fontWeight: '900', textAlign: 'center', marginBottom: 6 },
   subtitle: { color: '#fff', fontWeight: '800', marginTop: 8 },

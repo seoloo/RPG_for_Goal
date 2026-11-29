@@ -10,7 +10,7 @@ import { useActiveGoals } from '@/features/goals/useActiveGoals';
 import { SettlementReveal } from '@/features/reveal/SettlementReveal';
 import { useSettlementReveal } from '@/features/reveal/useSettlementReveal';
 import { BattleScene } from '@/features/scene/BattleScene';
-import { sceneTarget } from '@/features/scene/sceneTarget';
+import { sceneSetup } from '@/features/scene/sceneTarget';
 import { useStudySession } from '@/features/session/useStudySession';
 import { TodayCard } from '@/features/today/TodayCard';
 import { useTodayStatus } from '@/features/today/useTodayStatus';
@@ -26,6 +26,7 @@ export default function HomeScreen() {
 
   const goal = goals[0];
   const fighting = session.sessionId !== null;
+  const scene = sceneSetup(bosses, fighting, Math.floor(session.creditedSeconds / 60));
 
   return (
     <ScrollView contentContainerStyle={styles.root}>
@@ -33,7 +34,8 @@ export default function HomeScreen() {
         <>
           <BattleScene
             character={character}
-            target={sceneTarget(bosses, fighting)}
+            background={scene.background}
+            target={scene.target}
             fighting={fighting}
             creditedSeconds={session.creditedSeconds}
           />
@@ -77,10 +79,6 @@ export default function HomeScreen() {
           </Link>
         ))}
 
-      <Link href="/character">캐릭터</Link>
-      <Link href="/boss">보스전</Link>
-      <Link href="/report">주간 리포트</Link>
-      <Link href="/collection">수집 도감</Link>
       <Link href="/goals">목표 관리</Link>
       <Link href="/shortcuts">단축어 설정</Link>
 

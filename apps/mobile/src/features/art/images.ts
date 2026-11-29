@@ -28,6 +28,51 @@ export const DEAD_CHARACTER = require<ImageSourcePropType>('../../../assets/art/
 export const BOSS = require<ImageSourcePropType>('../../../assets/art/boss/boss.png');
 export const BOSS_ENRAGED = require<ImageSourcePropType>('../../../assets/art/boss/boss-enraged.png');
 
+// Idle-scene art (docs/ART_SPEC_IDLE.md)
+export const SCENE = {
+  library: require<ImageSourcePropType>('../../../assets/art/scene/library.jpg'),
+  dungeon: require<ImageSourcePropType>('../../../assets/art/scene/dungeon.jpg'),
+  bossArena: require<ImageSourcePropType>('../../../assets/art/scene/boss-arena.jpg'),
+  dawn: require<ImageSourcePropType>('../../../assets/art/scene/dawn.jpg'),
+} as const;
+
+export interface Monster {
+  image: ImageSourcePropType;
+  name: string;
+}
+
+/** Regular monsters: one per 30-minute study block. Order is the encounter order. */
+export const MONSTERS: readonly Monster[] = [
+  { image: require<ImageSourcePropType>('../../../assets/art/monsters/drowsy_slime.png'), name: '졸음 슬라임' },
+  { image: require<ImageSourcePropType>('../../../assets/art/monsters/phone_imp.png'), name: '스마트폰 임프' },
+  { image: require<ImageSourcePropType>('../../../assets/art/monsters/stray_thought_bat.png'), name: '잡념 박쥐' },
+  { image: require<ImageSourcePropType>('../../../assets/art/monsters/notification_ghost.png'), name: '알림 유령' },
+  {
+    image: require<ImageSourcePropType>('../../../assets/art/monsters/procrastination_turtle.png'),
+    name: '미루기 거북',
+  },
+  { image: require<ImageSourcePropType>('../../../assets/art/monsters/couch_golem.png'), name: '소파 골렘' },
+];
+
+/** White effect sprites (tinted in code), except the chests. */
+export const FX = {
+  slash: require<ImageSourcePropType>('../../../assets/art/fx/slash.png'),
+  hitSpark: require<ImageSourcePropType>('../../../assets/art/fx/hit_spark.png'),
+  sparkle: require<ImageSourcePropType>('../../../assets/art/fx/sparkle.png'),
+  lightBurst: require<ImageSourcePropType>('../../../assets/art/fx/light_burst.png'),
+  chestClosed: require<ImageSourcePropType>('../../../assets/art/fx/chest_closed.png'),
+  chestOpen: require<ImageSourcePropType>('../../../assets/art/fx/chest_open.png'),
+} as const;
+
+/** White tab-bar silhouettes, tinted by the tab bar. */
+export const TAB_ICON = {
+  home: require<ImageSourcePropType>('../../../assets/art/ui/tab_home.png'),
+  character: require<ImageSourcePropType>('../../../assets/art/ui/tab_character.png'),
+  collection: require<ImageSourcePropType>('../../../assets/art/ui/tab_collection.png'),
+  boss: require<ImageSourcePropType>('../../../assets/art/ui/tab_boss.png'),
+  report: require<ImageSourcePropType>('../../../assets/art/ui/tab_report.png'),
+} as const;
+
 /** Undefined when the server has a collectible this app version has no art for yet. */
 export function collectibleImage(id: string): ImageSourcePropType | undefined {
   return COLLECTIBLES[id];

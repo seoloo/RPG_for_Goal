@@ -1,0 +1,26 @@
+import { Tabs } from 'expo-router';
+import { TabIcon, TAB_THEME } from '@/features/nav/TabIcon';
+
+export default function TabsLayout() {
+  return (
+    <Tabs screenOptions={TAB_THEME}>
+      <Tabs.Screen
+        name="index"
+        options={{ title: '오늘의 퀘스트', tabBarLabel: '홈', tabBarIcon: (p) => <TabIcon name="home" {...p} /> }}
+      />
+      <Tabs.Screen
+        name="character"
+        options={{ title: '캐릭터', tabBarIcon: (p) => <TabIcon name="character" {...p} /> }}
+      />
+      <Tabs.Screen
+        name="collection"
+        options={{ title: '수집 도감', tabBarLabel: '도감', tabBarIcon: (p) => <TabIcon name="collection" {...p} /> }}
+      />
+      <Tabs.Screen name="boss" options={{ title: '보스전', tabBarIcon: (p) => <TabIcon name="boss" {...p} /> }} />
+      <Tabs.Screen
+        name="report"
+        options={{ title: '주간 리포트', tabBarLabel: '리포트', tabBarIcon: (p) => <TabIcon name="report" {...p} /> }}
+      />
+    </Tabs>
+  );
+}
