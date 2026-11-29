@@ -25,13 +25,32 @@ pnpm exec supabase --version
 
 ## 1단계: 무료로 돌아가는 최소 버전 (0원)
 
-- [ ] Supabase 프로젝트 생성 → `pnpm exec supabase login` → `pnpm exec supabase link --project-ref <ref>` → `pnpm exec supabase db push --linked`
-- [ ] Edge Function 배포: `pnpm exec supabase functions deploy ingest-event --no-verify-jwt`
-- [ ] Authentication에서 Email OTP 사용, 내 계정 가입 후 **신규 가입 비활성화**
-- [ ] `apps/desktop/.env.local`, `apps/mobile/.env.local` 작성 (`.env.example` 참고)
-- [ ] PC 아이콘 생성 `pnpm --filter @rpg/desktop tauri icon <정사각형 png>` → `pnpm desktop`
-- [ ] 모바일: `pnpm --filter @rpg/mobile web`으로 PWA 확인 → 정적 호스팅 → iPhone 홈 화면에 추가
-- [ ] iPhone 단축어 자동화 설정 (docs/TRACKING_AND_PERMISSIONS.md)
+- [x] Supabase 프로젝트 생성 → `pnpm exec supabase login` → `pnpm exec supabase link --project-ref <ref>` → `pnpm exec supabase db push --linked`
+- [x] Edge Function 배포: `pnpm exec supabase functions deploy ingest-event --no-verify-jwt`
+- [x] Authentication에서 Email OTP 사용, 내 계정 가입 후 **신규 가입 비활성화**
+- [x] `apps/desktop/.env.local`, `apps/mobile/.env.local` 작성 (`.env.example` 참고)
+- [x] PC 아이콘 생성 `pnpm --filter @rpg/desktop tauri icon <정사각형 png>` → `pnpm desktop`
+- [x] 모바일: `pnpm --filter @rpg/mobile web`으로 PWA 확인 → 정적 호스팅(Cloudflare Pages) → iPhone 홈 화면에 추가
+- [x] iPhone 단축어 자동화 설정 (docs/TRACKING_AND_PERMISSIONS.md). 앱 하나당 자동화 하나, 본문 `app_key` 하나
+
+### 1단계에서 겪은 것들 (다시 할 때 참고)
+
+- **이메일 코드가 안 올 때**: Supabase 기본 메일 서버는 템플릿을 수정할 수 없고 발송도 제한적이다.
+  외부 SMTP(Resend 무료)를 연결하고, **Magic link or OTP**와 **Confirm sign up** 템플릿 본문에
+  `{{ .Token }}`을 넣어야 메일에 숫자 코드가 온다. 도메인 없이 쓰는 `onboarding@resend.dev`는
+  Resend에 가입한 본인 이메일로만 보낼 수 있다.
+- **테이블 권한**: 새 테이블은 RLS 정책과 별개로 `grant select ... to authenticated`가 있어야 읽힌다
+  (없으면 앱에서 오류 코드 `42501`).
+- **웹 재배포**: 코드를 바꾼 뒤 아래 두 줄이면 된다. 프로젝트는 `rpg-for-goal`(`rpg-for-goal.pages.dev`).
+  `wrangler`는 `pnpm dlx`가 Windows에서 실패하므로 `npx`로 쓴다. 최초 로그인은 `npx wrangler@4 login`.
+
+```powershell
+pnpm --filter @rpg/mobile exec expo export --platform web
+npx wrangler@4 pages deploy apps/mobile/dist --project-name rpg-for-goal --branch main --commit-dirty=true
+```
+
+- **단축어 토큰**: 앱의 "단축어 설정"에서 발급하며 한 번만 보인다. 다시 발급하면 이전 토큰은 즉시 무효이므로
+  모든 자동화의 헤더 값을 새 토큰으로 바꿔야 한다. 목표가 없으면 기록은 남아도 HP는 깎이지 않는다.
 
 ## 2단계: 게임성
 
