@@ -81,7 +81,7 @@ pnpm test                               # 전체 테스트
 pnpm typecheck                          # 전체 타입 검사
 pnpm mobile                             # Expo 개발 서버
 pnpm desktop                            # Tauri 개발 실행
-pnpm exec supabase db push              # 클라우드 DB에 새 마이그레이션 적용
+pnpm exec supabase db push --linked     # 클라우드 DB에 새 마이그레이션 적용
 pnpm exec supabase db reset             # 로컬 DB에 마이그레이션 재적용 (Docker 필요)
 pnpm db:types                           # DB 타입 생성 → packages/api/src/database.types.ts
 ```

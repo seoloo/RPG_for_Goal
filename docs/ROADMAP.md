@@ -25,7 +25,7 @@ pnpm exec supabase --version
 
 ## 1단계: 무료로 돌아가는 최소 버전 (0원)
 
-- [ ] Supabase 프로젝트 생성 → `pnpm exec supabase login` → `pnpm exec supabase link --project-ref <ref>` → `pnpm exec supabase db push`
+- [ ] Supabase 프로젝트 생성 → `pnpm exec supabase login` → `pnpm exec supabase link --project-ref <ref>` → `pnpm exec supabase db push --linked`
 - [ ] Edge Function 배포: `pnpm exec supabase functions deploy ingest-event --no-verify-jwt`
 - [ ] Authentication에서 Email OTP 사용, 내 계정 가입 후 **신규 가입 비활성화**
 - [ ] `apps/desktop/.env.local`, `apps/mobile/.env.local` 작성 (`.env.example` 참고)
