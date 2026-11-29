@@ -7,8 +7,10 @@ winget install OpenJS.NodeJS.LTS
 winget install Rustlang.Rustup
 winget install Microsoft.VisualStudio.2022.BuildTools --override "--wait --passive --add Microsoft.VisualStudio.Workload.VCTools --includeRecommended"
 npm install -g pnpm
-npm install -g supabase
 ```
+
+Supabase CLI는 `npm install -g`를 **지원하지 않는다**. 저장소의 devDependency로 들어 있으니 따로 설치하지 않고
+`pnpm exec supabase ...`로 쓴다. Docker Desktop은 로컬 DB(`supabase start`)를 쓸 때만 필요하고, 클라우드 프로젝트만 쓰면 없어도 된다.
 
 설치 후 터미널을 다시 열고:
 
@@ -16,14 +18,15 @@ npm install -g supabase
 pnpm install
 pnpm --filter @rpg/mobile align-deps
 pnpm test
+pnpm exec supabase --version
 ```
 
 `align-deps`는 Expo SDK에 맞는 정확한 버전으로 의존성을 고정한다 (스켈레톤은 버전을 `*`로 비워 둠).
 
 ## 1단계: 무료로 돌아가는 최소 버전 (0원)
 
-- [ ] Supabase 프로젝트 생성 → `supabase link` → `supabase db push`
-- [ ] Edge Function 배포: `supabase functions deploy ingest-event --no-verify-jwt`
+- [ ] Supabase 프로젝트 생성 → `pnpm exec supabase login` → `pnpm exec supabase link --project-ref <ref>` → `pnpm exec supabase db push`
+- [ ] Edge Function 배포: `pnpm exec supabase functions deploy ingest-event --no-verify-jwt`
 - [ ] Authentication에서 Email OTP 사용, 내 계정 가입 후 **신규 가입 비활성화**
 - [ ] `apps/desktop/.env.local`, `apps/mobile/.env.local` 작성 (`.env.example` 참고)
 - [ ] PC 아이콘 생성 `pnpm --filter @rpg/desktop tauri icon <정사각형 png>` → `pnpm desktop`
