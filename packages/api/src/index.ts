@@ -4,3 +4,10 @@ export { ApiError, errorCode, errorText } from './errors';
 export type { Goal, GoalKind } from './repositories/goals';
 export type { StatEvent } from './repositories/character';
 export type { CollectionEntry } from './repositories/collection';
+export type {
+  DistractionTotal,
+  GoalProgress,
+  ReportDay,
+  TodayStatus,
+  WeeklyReport,
+} from './repositories/reports';
