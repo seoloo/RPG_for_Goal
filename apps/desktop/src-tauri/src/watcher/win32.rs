@@ -1,0 +1,51 @@
+//! Win32 foreground window lookup. Needs no special permission on Windows.
+
+use super::Foreground;
+use std::path::Path;
+use windows::core::PWSTR;
+use windows::Win32::Foundation::CloseHandle;
+use windows::Win32::System::Threading::{
+    OpenProcess, QueryFullProcessImageNameW, PROCESS_NAME_WIN32, PROCESS_QUERY_LIMITED_INFORMATION,
+};
+use windows::Win32::UI::WindowsAndMessaging::{
+    GetForegroundWindow, GetWindowTextW, GetWindowThreadProcessId,
+};
+
+pub fn foreground() -> Option<Foreground> {
+    // SAFETY: plain Win32 queries with stack buffers of known size; the process
+    // handle is closed on every path.
+    unsafe {
+        let hwnd = GetForegroundWindow();
+        if hwnd.0.is_null() {
+            return None;
+        }
+
+        let mut pid = 0u32;
+        GetWindowThreadProcessId(hwnd, Some(&mut pid));
+        if pid == 0 {
+            return None;
+        }
+
+        let mut title_buf = [0u16; 512];
+        let title_len = GetWindowTextW(hwnd, &mut title_buf).max(0) as usize;
+        let title = String::from_utf16_lossy(&title_buf[..title_len]);
+
+        let handle = OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, false, pid).ok()?;
+        let mut path_buf = [0u16; 1024];
+        let mut path_len = path_buf.len() as u32;
+        let queried = QueryFullProcessImageNameW(
+            handle,
+            PROCESS_NAME_WIN32,
+            PWSTR(path_buf.as_mut_ptr()),
+            &mut path_len,
+        );
+        let _ = CloseHandle(handle);
+        queried.ok()?;
+
+        // Keep only the executable name; the full path never leaves this function.
+        let full = String::from_utf16_lossy(&path_buf[..path_len as usize]);
+        let exe = Path::new(&full).file_name()?.to_string_lossy().into_owned();
+
+        Some(Foreground { exe, title })
+    }
+}
