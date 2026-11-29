@@ -1,0 +1,53 @@
+/**
+ * Game balance numbers.
+ *
+ * The server (supabase/migrations) is the source of truth and is what actually
+ * changes XP/HP. These values mirror it so clients can show previews
+ * ("finish today and get +360 XP"). Any change here MUST be made in the SQL
+ * function `app_private.balance()` in the same commit.
+ */
+export const BALANCE = {
+  studyBlockMinutes: 30,
+  minTargetMinutes: 30,
+  maxTargetMinutes: 720,
+
+  // reward on a successful day
+  baseXpPerBlock: 100,
+  tierBonusPerExtraBlock: 0.1,
+  streakBonusPerDay: 0.02,
+  streakBonusCap: 0.3,
+  overtimeXpPerBlock: 50,
+  overtimeBlockCap: 8,
+  successHpRegen: 10,
+
+  // penalty on a failed day
+  failBaseDamage: 10,
+  failDamagePerMissedBlock: 15,
+
+  // distraction (other apps)
+  distractionDamagePerMinuteInSession: 2,
+  distractionDamagePerMinuteBeforeQuota: 1,
+  distractionDamageCapPerEvent: 60,
+
+  // anti-tamper
+  heartbeatIntervalSeconds: 60,
+  heartbeatMaxGapSeconds: 180,
+  signalLostDamagePerMinute: 1,
+  signalLostDamageCap: 30,
+  agentMissingAfterSeconds: 300,
+  agentMissingDamage: 20,
+  staleSessionAfterSeconds: 600,
+
+  // character
+  baseMaxHp: 100,
+  maxHpPerLevel: 5,
+  levelCurveBase: 100,
+  levelCurveExponent: 1.5,
+  maxLevel: 999,
+  deathXpLossRatio: 0.2,
+  reviveHpRatio: 0.5,
+
+  defaultDayResetHour: 4,
+} as const;
+
+export type Balance = typeof BALANCE;

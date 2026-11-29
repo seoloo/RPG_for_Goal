@@ -1,0 +1,21 @@
+{
+  "name": "@rpg/core",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Pure game rules shared by every client. No I/O, no platform APIs.",
+  "main": "./src/index.ts",
+  "types": "./src/index.ts",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "sideEffects": false,
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "typescript": "^5.6.0",
+    "vitest": "^2.1.0"
+  }
+}

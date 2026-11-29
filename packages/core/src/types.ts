@@ -1,0 +1,34 @@
+export type DevicePlatform = 'ios' | 'android' | 'windows' | 'macos' | 'web';
+
+/** Server-side classification of an app. Clients never decide this. */
+export type ActivityCategory = 'distraction' | 'study' | 'neutral';
+
+export interface CharacterState {
+  level: number;
+  xpTotal: number;
+  hp: number;
+  maxHp: number;
+  streak: number;
+  deaths: number;
+}
+
+export interface GoalDayInput {
+  targetMinutes: number;
+  studiedMinutes: number;
+  /** streak BEFORE this day is settled */
+  streak: number;
+}
+
+export interface GoalDayResult {
+  success: boolean;
+  xpDelta: number;
+  hpDelta: number;
+  missedBlocks: number;
+  overtimeBlocks: number;
+}
+
+/** Where a distraction happened, which decides how hard it hits. */
+export type DistractionContext = 'in_session' | 'before_quota' | 'free';
+
+/** ISO-8601 date of the user's game day, e.g. "2026-11-29". */
+export type LocalDay = string;
