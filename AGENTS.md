@@ -44,8 +44,9 @@ docs/         설계 문서
 
 - 이미 적용된 마이그레이션 파일은 수정하지 않는다. 항상 새 파일 `YYYYMMDDHHMMSS_<설명>.sql`을 추가한다.
 - 새 테이블은 같은 마이그레이션에서: `enable row level security` + 본인 행 `select` 정책 +
-  `revoke all ... from anon` + `revoke insert, update, delete ... from authenticated`.
-  (Supabase는 새 테이블에 기본 권한을 다시 부여하므로 매번 필요)
+  `revoke all ... from anon` + `revoke insert, update, delete ... from authenticated` +
+  `grant select ... to authenticated`. (기본 권한에 기대지 않는다. 이 프로젝트는 새 테이블에 `authenticated`
+  SELECT를 자동 부여하지 않아, 빠뜨리면 조회가 RLS 이전에 42501로 막힌다)
 - 클라이언트용 함수는 `public`에, `security definer` + `set search_path = ''` + `auth.uid()` 사용 + 받은 ID 소유권 확인.
   생성 후 `revoke all ... from public, anon` → `grant execute ... to authenticated`.
 - 내부 함수는 `app_private`에. 절대 클라이언트에 grant하지 않는다.
