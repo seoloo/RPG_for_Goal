@@ -8,3 +8,4 @@ export * from './tracking/ports';
 export * from './tracking/app-key';
 export * from './cosmetics';
 export * from './milestones';
+export * from './boss';

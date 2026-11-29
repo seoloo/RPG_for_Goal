@@ -3,6 +3,8 @@ import { Button, Pressable, ScrollView, StyleSheet, Text, View } from 'react-nat
 import { Link } from 'expo-router';
 import type { Goal } from '@rpg/api';
 import { api } from '@/lib/api';
+import { BossCard } from '@/features/boss/BossCard';
+import { useBosses } from '@/features/boss/useBosses';
 import { CharacterCard } from '@/features/character/CharacterCard';
 import { MilestoneOverlay } from '@/features/character/MilestoneOverlay';
 import { useCharacter } from '@/features/character/useCharacter';
@@ -16,6 +18,7 @@ export default function HomeScreen() {
   const milestones = useMilestones(character);
   const session = useStudySession();
   const today = useTodayStatus();
+  const { bosses } = useBosses();
   const [goals, setGoals] = useState<Goal[]>([]);
 
   useEffect(() => {
@@ -39,6 +42,15 @@ export default function HomeScreen() {
 
       {today.status ? <TodayCard status={today.status} /> : null}
       {today.error ? <Text style={styles.error}>{today.error}</Text> : null}
+      {bosses
+        ?.filter((b) => b.status === 'active')
+        .map((b) => (
+          <Link key={b.goalId} href="/boss" asChild>
+            <Pressable accessibilityRole="link">
+              <BossCard boss={b} compact />
+            </Pressable>
+          </Link>
+        ))}
 
       {goal ? (
         session.sessionId ? (
@@ -55,6 +67,7 @@ export default function HomeScreen() {
       )}
       {session.error ? <Text style={styles.error}>{session.error}</Text> : null}
       <Link href="/character">캐릭터</Link>
+      <Link href="/boss">보스전</Link>
       <Link href="/report">주간 리포트</Link>
       <Link href="/collection">수집 도감</Link>
       <Link href="/goals">목표 관리</Link>

@@ -24,6 +24,15 @@ export const BALANCE = {
   comboXpPerStep: 10,
   comboStepCap: 5,
 
+  // D-Day boss (A)
+  bossMinHours: 10,
+  bossMaxHours: 2000,
+  bossMinDays: 7,
+  bossRewardBaseXp: 300,
+  bossRewardXpPerHour: 10,
+  bossRewardXpCap: 3000,
+  bossRageDays: 7,
+
   // penalty on a failed day
   failBaseDamage: 10,
   failDamagePerMissedBlock: 15,

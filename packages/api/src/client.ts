@@ -7,6 +7,7 @@ import { createSessionRepository } from './repositories/sessions';
 import { createActivityRepository } from './repositories/activity';
 import { createCollectionRepository } from './repositories/collection';
 import { createReportRepository } from './repositories/reports';
+import { createBossRepository } from './repositories/bosses';
 import { createChunkedStorage, type SecureStorage } from './storage';
 
 export interface ApiConfig {
@@ -46,6 +47,7 @@ export function createApi(config: ApiConfig) {
     activity: createActivityRepository(sb),
     collection: createCollectionRepository(sb),
     reports: createReportRepository(sb),
+    bosses: createBossRepository(sb),
   };
 }
 

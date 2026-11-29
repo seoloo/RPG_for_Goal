@@ -11,3 +11,4 @@ export type {
   TodayStatus,
   WeeklyReport,
 } from './repositories/reports';
+export type { BossStatus, BossStatusKind } from './repositories/bosses';
