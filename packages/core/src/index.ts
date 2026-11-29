@@ -7,3 +7,4 @@ export * from './day';
 export * from './tracking/ports';
 export * from './tracking/app-key';
 export * from './cosmetics';
+export * from './milestones';

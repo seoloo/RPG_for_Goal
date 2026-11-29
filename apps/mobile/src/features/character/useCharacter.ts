@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+import { AppState } from 'react-native';
 import { levelProgress, type CharacterState, type LevelProgress } from '@rpg/core';
 import { errorText } from '@rpg/api';
 import { api } from '@/lib/api';
@@ -21,6 +22,11 @@ export function useCharacter() {
 
   useEffect(() => {
     void refresh();
+    // Settlement happens on the server overnight: reload when the app comes back.
+    const sub = AppState.addEventListener('change', (state) => {
+      if (state === 'active') void refresh();
+    });
+    return () => sub.remove();
   }, [refresh]);
 
   return { character, progress, error, refresh };

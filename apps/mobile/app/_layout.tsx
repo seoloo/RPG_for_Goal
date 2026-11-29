@@ -24,6 +24,7 @@ export default function RootLayout() {
           <Stack.Screen name="goals" options={{ title: '목표' }} />
           <Stack.Screen name="shortcuts" options={{ title: '단축어 설정' }} />
           <Stack.Screen name="collection" options={{ title: '수집 도감' }} />
+          <Stack.Screen name="character" options={{ title: '캐릭터' }} />
         </Stack.Protected>
         <Stack.Protected guard={!signedIn}>
           <Stack.Screen name="login" options={{ title: '로그인', headerShown: false }} />
