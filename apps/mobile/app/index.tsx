@@ -45,6 +45,7 @@ export default function HomeScreen() {
         <Link href="/goals">목표를 먼저 만들어 주세요</Link>
       )}
       {session.error ? <Text style={styles.error}>{session.error}</Text> : null}
+      <Link href="/collection">수집 도감</Link>
       <Link href="/goals">목표 관리</Link>
       <Link href="/shortcuts">단축어 설정</Link>
     </View>

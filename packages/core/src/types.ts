@@ -32,3 +32,5 @@ export type DistractionContext = 'in_session' | 'before_quota' | 'free';
 
 /** ISO-8601 date of the user's game day, e.g. "2026-11-29". */
 export type LocalDay = string;
+
+export type Rarity = 'common' | 'rare' | 'epic' | 'legendary';

@@ -3,3 +3,4 @@ export { createChunkedStorage, type SecureStorage } from './storage';
 export { ApiError, errorCode, errorText } from './errors';
 export type { Goal, GoalKind } from './repositories/goals';
 export type { StatEvent } from './repositories/character';
+export type { CollectionEntry } from './repositories/collection';
