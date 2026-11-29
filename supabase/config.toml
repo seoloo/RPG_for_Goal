@@ -1,0 +1,18 @@
+# Minimal local config. Run `supabase init` once if the CLI asks for more keys;
+# keep the values below when it regenerates the file.
+project_id = "rpg-for-goal"
+
+[api]
+schemas = ["public"]          # app_private is intentionally NOT exposed
+extra_search_path = ["public", "extensions"]
+
+[auth]
+site_url = "http://localhost:1420"
+enable_signup = true          # turn OFF in the dashboard after creating your own account
+
+[auth.email]
+enable_signup = true
+enable_confirmations = true
+
+[functions.ingest-event]
+verify_jwt = false            # authenticated by x-device-token instead
