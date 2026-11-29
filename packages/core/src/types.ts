@@ -17,6 +17,8 @@ export interface GoalDayInput {
   studiedMinutes: number;
   /** streak BEFORE this day is settled */
   streak: number;
+  /** focus combo XP earned that day (see comboBonusXp); paid only on success */
+  comboXp?: number;
 }
 
 export interface GoalDayResult {
@@ -25,6 +27,7 @@ export interface GoalDayResult {
   hpDelta: number;
   missedBlocks: number;
   overtimeBlocks: number;
+  comboXp: number;
 }
 
 /** Where a distraction happened, which decides how hard it hits. */

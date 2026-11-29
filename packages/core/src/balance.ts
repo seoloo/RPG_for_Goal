@@ -20,6 +20,10 @@ export const BALANCE = {
   overtimeBlockCap: 8,
   successHpRegen: 10,
 
+  // focus combo (B): k-th clean 30-minute block in a row pays step * min(k-1, cap)
+  comboXpPerStep: 10,
+  comboStepCap: 5,
+
   // penalty on a failed day
   failBaseDamage: 10,
   failDamagePerMissedBlock: 15,

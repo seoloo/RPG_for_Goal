@@ -16,6 +16,29 @@ export function commitmentXp(targetMinutes: number, streak: number): number {
   return Math.round(B.baseXpPerBlock * blocks * tier * streakMultiplier(streak));
 }
 
+/**
+ * Focus combo XP for one day. `sessions` holds, per session, whether each full
+ * 30-minute block (from the session start) had no distraction. The k-th clean
+ * block in a row pays comboXpPerStep * min(k-1, comboStepCap); a distraction
+ * resets the chain, and chains do not carry over between sessions.
+ * Mirrors app_private.combo_bonus_xp.
+ */
+export function comboBonusXp(sessions: readonly (readonly boolean[])[]): number {
+  let bonus = 0;
+  for (const blocks of sessions) {
+    let chain = 0;
+    for (const clean of blocks) {
+      if (!clean) {
+        chain = 0;
+        continue;
+      }
+      chain += 1;
+      bonus += B.comboXpPerStep * Math.min(chain - 1, B.comboStepCap);
+    }
+  }
+  return bonus;
+}
+
 /** Mirrors app_private.settle_goal_day. There is no partial credit. */
 export function settleGoalDay(input: GoalDayInput): GoalDayResult {
   const { targetMinutes, studiedMinutes, streak } = input;
@@ -23,12 +46,14 @@ export function settleGoalDay(input: GoalDayInput): GoalDayResult {
 
   if (success) {
     const overtimeBlocks = Math.min(blocksFor(studiedMinutes - targetMinutes), B.overtimeBlockCap);
+    const comboXp = input.comboXp ?? 0;
     return {
       success,
-      xpDelta: commitmentXp(targetMinutes, streak) + overtimeBlocks * B.overtimeXpPerBlock,
+      xpDelta: commitmentXp(targetMinutes, streak) + overtimeBlocks * B.overtimeXpPerBlock + comboXp,
       hpDelta: B.successHpRegen,
       missedBlocks: 0,
       overtimeBlocks,
+      comboXp,
     };
   }
 
@@ -39,6 +64,7 @@ export function settleGoalDay(input: GoalDayInput): GoalDayResult {
     hpDelta: -(B.failBaseDamage + B.failDamagePerMissedBlock * missedBlocks),
     missedBlocks,
     overtimeBlocks: 0,
+    comboXp: 0,
   };
 }
 

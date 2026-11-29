@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { commitmentXp, distractionDamage, settleGoalDay } from '../src';
+import { comboBonusXp, commitmentXp, distractionDamage, settleGoalDay } from '../src';
 
 describe('commitmentXp', () => {
   it('pays more per block for bigger commitments', () => {
@@ -44,5 +44,25 @@ describe('distractionDamage', () => {
     expect(distractionDamage(5, 'before_quota')).toBe(5);
     expect(distractionDamage(5, 'free')).toBe(0);
     expect(distractionDamage(500, 'in_session')).toBe(60);
+  });
+});
+
+describe('comboBonusXp', () => {
+  it('grows by 10 per clean block in a row and caps at +50 per block', () => {
+    // 4 hours clean: 0 + 10 + 20 + 30 + 40 + 50 + 50 + 50
+    expect(comboBonusXp([Array<boolean>(8).fill(true)])).toBe(250);
+  });
+
+  it('resets on a distraction and does not chain across sessions', () => {
+    expect(comboBonusXp([[true, true, false, true, true]])).toBe(10 + 10);
+    expect(comboBonusXp([[true, true], [true, true]])).toBe(10 + 10);
+    expect(comboBonusXp([[]])).toBe(0);
+  });
+
+  it('is paid only on a successful day', () => {
+    expect(settleGoalDay({ targetMinutes: 60, studiedMinutes: 60, streak: 0, comboXp: 10 }).xpDelta).toBe(230);
+    const failed = settleGoalDay({ targetMinutes: 60, studiedMinutes: 30, streak: 0, comboXp: 10 });
+    expect(failed.xpDelta).toBe(0);
+    expect(failed.comboXp).toBe(0);
   });
 });
