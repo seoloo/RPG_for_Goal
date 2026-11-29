@@ -7,20 +7,25 @@ export function CharacterCard({
   character,
   progress,
   size = 'small',
+  showImage = true,
 }: {
   character: CharacterState;
   progress: LevelProgress;
   size?: 'small' | 'large';
+  /** false when the character is already drawn elsewhere (home battle scene) */
+  showImage?: boolean;
 }) {
   const large = size === 'large';
   return (
     <View style={[styles.card, large ? styles.cardLarge : null]}>
-      <Image
-        source={characterImage(characterStage(character.level))}
-        style={large ? styles.imageLarge : styles.image}
-        resizeMode="contain"
-        accessibilityLabel="내 캐릭터"
-      />
+      {showImage ? (
+        <Image
+          source={characterImage(characterStage(character.level))}
+          style={large ? styles.imageLarge : styles.image}
+          resizeMode="contain"
+          accessibilityLabel="내 캐릭터"
+        />
+      ) : null}
       <View style={styles.stats}>
         <Text style={styles.level}>Lv.{character.level}</Text>
         <StatBar label="HP" value={character.hp} max={character.maxHp} color="#e5484d" />
