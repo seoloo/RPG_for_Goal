@@ -1,8 +1,5 @@
-import { useEffect, useState } from 'react';
 import { Button, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Link } from 'expo-router';
-import type { Goal } from '@rpg/api';
-import { api } from '@/lib/api';
 import { BossCard } from '@/features/boss/BossCard';
 import { useBosses } from '@/features/boss/useBosses';
 import { CharacterCard } from '@/features/character/CharacterCard';
@@ -12,6 +9,7 @@ import { useMilestones } from '@/features/character/useMilestones';
 import { useStudySession } from '@/features/session/useStudySession';
 import { TodayCard } from '@/features/today/TodayCard';
 import { useTodayStatus } from '@/features/today/useTodayStatus';
+import { useActiveGoals } from '@/features/goals/useActiveGoals';
 
 export default function HomeScreen() {
   const { character, progress, error, refresh } = useCharacter();
@@ -19,11 +17,7 @@ export default function HomeScreen() {
   const session = useStudySession();
   const today = useTodayStatus();
   const { bosses } = useBosses();
-  const [goals, setGoals] = useState<Goal[]>([]);
-
-  useEffect(() => {
-    void api.goals.list().then((g) => setGoals(g.filter((x) => x.status === 'active')));
-  }, []);
+  const { goals, error: goalsError } = useActiveGoals();
 
   const goal = goals[0];
   const minutes = Math.floor(session.creditedSeconds / 60);
@@ -66,6 +60,7 @@ export default function HomeScreen() {
         <Link href="/goals">목표를 먼저 만들어 주세요</Link>
       )}
       {session.error ? <Text style={styles.error}>{session.error}</Text> : null}
+      {goalsError ? <Text style={styles.error}>{goalsError}</Text> : null}
       <Link href="/character">캐릭터</Link>
       <Link href="/boss">보스전</Link>
       <Link href="/report">주간 리포트</Link>

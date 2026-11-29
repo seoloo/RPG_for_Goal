@@ -1,18 +1,12 @@
-import { useEffect, useState } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
-import type { Goal } from '@rpg/api';
-import { api } from '@/lib/api';
 import { BossCard } from '@/features/boss/BossCard';
 import { BossPlanForm } from '@/features/boss/BossPlanForm';
 import { useBosses } from '@/features/boss/useBosses';
+import { useActiveGoals } from '@/features/goals/useActiveGoals';
 
 export default function BossScreen() {
   const { bosses, error, refresh } = useBosses();
-  const [goals, setGoals] = useState<Goal[]>([]);
-
-  useEffect(() => {
-    void api.goals.list().then((g) => setGoals(g.filter((x) => x.status === 'active')));
-  }, []);
+  const { goals, error: goalsError } = useActiveGoals();
 
   const withoutBoss = goals.filter((g) => !bosses?.some((b) => b.goalId === g.id));
 
@@ -23,6 +17,7 @@ export default function BossScreen() {
         보상을 받습니다.
       </Text>
       {error ? <Text style={styles.error}>{error}</Text> : null}
+      {goalsError ? <Text style={styles.error}>{goalsError}</Text> : null}
 
       {bosses?.map((b) => (
         <View key={b.goalId} style={styles.section}>
