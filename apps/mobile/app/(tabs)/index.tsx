@@ -1,4 +1,4 @@
-import { Button, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text } from 'react-native';
 import { Link } from 'expo-router';
 import { BossCard } from '@/features/boss/BossCard';
 import { useBosses } from '@/features/boss/useBosses';
@@ -11,6 +11,7 @@ import { SettlementReveal } from '@/features/reveal/SettlementReveal';
 import { useSettlementReveal } from '@/features/reveal/useSettlementReveal';
 import { BattleScene } from '@/features/scene/BattleScene';
 import { sceneSetup } from '@/features/scene/sceneTarget';
+import { StudyControls } from '@/features/session/StudyControls';
 import { useStudySession } from '@/features/session/useStudySession';
 import { TodayCard } from '@/features/today/TodayCard';
 import { useTodayStatus } from '@/features/today/useTodayStatus';
@@ -24,7 +25,6 @@ export default function HomeScreen() {
   const { bosses } = useBosses();
   const { goals, error: goalsError } = useActiveGoals();
 
-  const goal = goals[0];
   const fighting = session.sessionId !== null;
   const scene = sceneSetup(bosses, fighting, Math.floor(session.creditedSeconds / 60));
 
@@ -49,21 +49,13 @@ export default function HomeScreen() {
         <Text>{error ?? '불러오는 중...'}</Text>
       )}
 
-      {goal ? (
-        fighting ? (
-          <View style={styles.card}>
-            <Text>앱을 벗어나면 시간이 인정되지 않고 HP가 깎입니다.</Text>
-            <Button
-              title="공부 종료"
-              onPress={() => void session.end().then(() => Promise.all([refresh(), today.refresh()]))}
-            />
-          </View>
-        ) : (
-          <Button title={`'${goal.title}' 공부 시작 (전투 개시)`} onPress={() => void session.start(goal.id)} />
-        )
-      ) : (
-        <Link href="/goals">목표를 먼저 만들어 주세요</Link>
-      )}
+      <StudyControls
+        goals={goals}
+        progress={today.status?.goals}
+        activeGoalId={fighting ? session.goalId : null}
+        onStart={(id) => void session.start(id)}
+        onEnd={() => void session.end().then(() => Promise.all([refresh(), today.refresh()]))}
+      />
       {session.error ? <Text style={styles.error}>{session.error}</Text> : null}
       {goalsError ? <Text style={styles.error}>{goalsError}</Text> : null}
 
@@ -91,6 +83,5 @@ export default function HomeScreen() {
 
 const styles = StyleSheet.create({
   root: { padding: 16, gap: 14 },
-  card: { padding: 16, borderRadius: 12, borderWidth: 1, borderColor: '#8884', gap: 8 },
   error: { color: '#d33' },
 });

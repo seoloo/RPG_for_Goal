@@ -16,6 +16,7 @@ const KEEP_AWAKE_TAG = 'study-session';
  */
 export function useStudySession() {
   const [sessionId, setSessionId] = useState<string | null>(null);
+  const [goalId, setGoalId] = useState<string | null>(null);
   const [creditedSeconds, setCreditedSeconds] = useState(0);
   const [error, setError] = useState<string | null>(null);
   const timer = useRef<ReturnType<typeof setInterval> | null>(null);
@@ -47,6 +48,7 @@ export function useStudySession() {
       const active = await api.sessions.active();
       if (active) {
         setSessionId(active.id);
+        setGoalId(active.goalId);
         setCreditedSeconds(active.creditedSeconds);
         startTimer(active.id);
         await activateKeepAwakeAsync(KEEP_AWAKE_TAG);
@@ -64,11 +66,12 @@ export function useStudySession() {
   }, [sessionId, beat]);
 
   const start = useCallback(
-    async (goalId: string) => {
+    async (forGoal: string) => {
       setError(null);
       try {
-        const id = await api.sessions.start(goalId, await ensureDeviceId());
+        const id = await api.sessions.start(forGoal, await ensureDeviceId());
         setSessionId(id);
+        setGoalId(forGoal);
         setCreditedSeconds(0);
         startTimer(id);
         await activateKeepAwakeAsync(KEEP_AWAKE_TAG);
@@ -86,6 +89,7 @@ export function useStudySession() {
     try {
       setCreditedSeconds(await api.sessions.end(sessionId));
       setSessionId(null);
+      setGoalId(null);
     } catch (e) {
       // Keep the session so the user can retry; heartbeats resume meanwhile.
       startTimer(sessionId);
@@ -93,5 +97,5 @@ export function useStudySession() {
     }
   }, [sessionId, startTimer]);
 
-  return { sessionId, creditedSeconds, error, start, end };
+  return { sessionId, goalId, creditedSeconds, error, start, end };
 }
