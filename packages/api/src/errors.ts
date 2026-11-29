@@ -3,7 +3,7 @@ export class ApiError extends Error {
   constructor(
     message: string,
     readonly code: string | undefined,
-    readonly cause?: unknown,
+    override readonly cause?: unknown,
   ) {
     super(message);
     this.name = 'ApiError';
