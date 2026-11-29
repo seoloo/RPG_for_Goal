@@ -1,0 +1,5 @@
+export { createApi, type Api, type ApiConfig } from './client';
+export { createChunkedStorage, type SecureStorage } from './storage';
+export { ApiError } from './errors';
+export type { Goal, GoalKind } from './repositories/goals';
+export type { StatEvent } from './repositories/character';
