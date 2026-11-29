@@ -67,9 +67,9 @@ docs/         설계 문서
 
 ## 8. 커밋 / 브랜치
 
-- 커밋 제목: 영어 명령형, 50자 내외, 접두사(`feat:`, `fix:`, `docs:` 등) 사용 안 함.
-  예) `Add heartbeat-based session crediting`, `Block same-day target changes`, `Fix streak reset on death`
-- 본문(선택): 무엇을 왜 바꿨는지. 한 커밋 = 한 논리적 변경.
+- 커밋 제목: **한국어**, 무엇을 했는지 바로 알 수 있게 짧게(30자 내외). 접두사(`feat:`, `fix:`, `docs:` 등) 사용 안 함.
+  예) `세션 heartbeat 기반 공부 시간 인정 추가`, `당일 목표 변경 차단`, `사망 시 연속일 초기화 오류 수정`
+- 본문(선택, 한국어): 무엇을 왜 바꿨는지. 한 커밋 = 한 논리적 변경.
 - **AI 도구를 공동 작성자(Co-Authored-By 등)로 남기지 않는다.**
 - 커밋 전: `pnpm typecheck`, `pnpm test` 통과.
 
@@ -81,7 +81,8 @@ pnpm test                               # 전체 테스트
 pnpm typecheck                          # 전체 타입 검사
 pnpm mobile                             # Expo 개발 서버
 pnpm desktop                            # Tauri 개발 실행
-supabase db reset                       # 로컬 DB에 마이그레이션 재적용
+pnpm exec supabase db push              # 클라우드 DB에 새 마이그레이션 적용
+pnpm exec supabase db reset             # 로컬 DB에 마이그레이션 재적용 (Docker 필요)
 pnpm db:types                           # DB 타입 생성 → packages/api/src/database.types.ts
 ```
 
