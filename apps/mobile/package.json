@@ -16,6 +16,7 @@
     "@rpg/api": "workspace:*",
     "@rpg/core": "workspace:*",
     "expo": "*",
+    "expo-clipboard": "~58.0.4",
     "expo-constants": "*",
     "expo-keep-awake": "*",
     "expo-linking": "*",

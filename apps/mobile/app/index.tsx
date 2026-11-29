@@ -46,6 +46,7 @@ export default function HomeScreen() {
       )}
       {session.error ? <Text style={styles.error}>{session.error}</Text> : null}
       <Link href="/goals">목표 관리</Link>
+      <Link href="/shortcuts">단축어 설정</Link>
     </View>
   );
 }
