@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { enable, isEnabled } from '@tauri-apps/plugin-autostart';
 import { levelProgress, type CharacterState } from '@rpg/core';
+import { ApiError } from '@rpg/api';
 import { api } from './lib/api';
 import { ensureDeviceId, startPresence } from './services/device';
 import { startActivitySync } from './services/activity-sync';
@@ -20,6 +21,8 @@ export function App() {
 function Agent() {
   const [character, setCharacter] = useState<CharacterState | null>(null);
   const [status, setStatus] = useState('starting');
+  // Only the error code is shown: raw server messages stay out of the UI.
+  const [loadError, setLoadError] = useState<string | null>(null);
 
   useEffect(() => {
     let stopPresence = () => {};
@@ -33,7 +36,14 @@ function Agent() {
       setStatus('watching');
     })().catch((e: unknown) => setStatus(`error: ${e instanceof Error ? e.message : String(e)}`));
 
-    const refresh = () => void api.character.get().then(setCharacter).catch(() => {});
+    const refresh = () =>
+      void api.character
+        .get()
+        .then((c) => {
+          setCharacter(c);
+          setLoadError(null);
+        })
+        .catch((e: unknown) => setLoadError(e instanceof ApiError ? (e.code ?? 'unknown') : 'unknown'));
     refresh();
     const timer = setInterval(refresh, 60_000);
     return () => {
@@ -56,6 +66,7 @@ function Agent() {
           <p>연속 {character.streak}일</p>
         </section>
       ) : null}
+      {loadError ? <p style={{ color: '#d33' }}>캐릭터 정보를 불러오지 못했습니다. (오류 코드: {loadError})</p> : null}
       <p style={{ opacity: 0.7 }}>창을 닫아도 백그라운드에서 계속 감시합니다. 강제 종료하면 HP가 깎입니다.</p>
     </main>
   );
