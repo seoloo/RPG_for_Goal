@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { AppState } from 'react-native';
 import { activateKeepAwakeAsync, deactivateKeepAwake } from 'expo-keep-awake';
 import { BALANCE } from '@rpg/core';
+import { errorText } from '@rpg/api';
 import { api } from '@/lib/api';
 import { ensureDeviceId } from '@/lib/device';
 
@@ -23,7 +24,7 @@ export function useStudySession() {
     try {
       setCreditedSeconds(await api.sessions.heartbeat(id));
     } catch (e) {
-      setError(e instanceof Error ? e.message : String(e));
+      setError(errorText('공부 시간을 서버에 보내지 못했습니다.', e));
     }
   }, []);
 
@@ -65,11 +66,15 @@ export function useStudySession() {
   const start = useCallback(
     async (goalId: string) => {
       setError(null);
-      const id = await api.sessions.start(goalId, await ensureDeviceId());
-      setSessionId(id);
-      setCreditedSeconds(0);
-      startTimer(id);
-      await activateKeepAwakeAsync(KEEP_AWAKE_TAG);
+      try {
+        const id = await api.sessions.start(goalId, await ensureDeviceId());
+        setSessionId(id);
+        setCreditedSeconds(0);
+        startTimer(id);
+        await activateKeepAwakeAsync(KEEP_AWAKE_TAG);
+      } catch (e) {
+        setError(errorText('공부를 시작하지 못했습니다.', e));
+      }
     },
     [startTimer],
   );
@@ -78,9 +83,15 @@ export function useStudySession() {
     if (!sessionId) return;
     stopTimer();
     deactivateKeepAwake(KEEP_AWAKE_TAG);
-    setCreditedSeconds(await api.sessions.end(sessionId));
-    setSessionId(null);
-  }, [sessionId]);
+    try {
+      setCreditedSeconds(await api.sessions.end(sessionId));
+      setSessionId(null);
+    } catch (e) {
+      // Keep the session so the user can retry; heartbeats resume meanwhile.
+      startTimer(sessionId);
+      setError(errorText('공부를 종료하지 못했습니다.', e));
+    }
+  }, [sessionId, startTimer]);
 
   return { sessionId, creditedSeconds, error, start, end };
 }

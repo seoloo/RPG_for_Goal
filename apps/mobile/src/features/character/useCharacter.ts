@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { levelProgress, type CharacterState, type LevelProgress } from '@rpg/core';
+import { errorText } from '@rpg/api';
 import { api } from '@/lib/api';
 
 export function useCharacter() {
@@ -14,7 +15,7 @@ export function useCharacter() {
       setProgress(levelProgress(c.xpTotal));
       setError(null);
     } catch (e) {
-      setError(e instanceof Error ? e.message : String(e));
+      setError(errorText('캐릭터 정보를 불러오지 못했습니다.', e));
     }
   }, []);
 

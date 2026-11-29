@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Button, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { commitmentXp, settleGoalDay, targetOptions } from '@rpg/core';
+import { errorText } from '@rpg/api';
 import { api } from '@/lib/api';
 
 export default function GoalsScreen() {
@@ -16,7 +17,7 @@ export default function GoalsScreen() {
       const from = await api.goals.setDailyTarget(goal.id, target);
       setMessage(`저장됨. ${from}부터 하루 ${target}분이 적용됩니다.`);
     } catch (e) {
-      setMessage(e instanceof Error ? e.message : String(e));
+      setMessage(errorText('목표를 저장하지 못했습니다.', e));
     }
   };
 

@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Button, StyleSheet, Text, TextInput, View } from 'react-native';
+import { errorText } from '@rpg/api';
 import { api } from '@/lib/api';
 
 export default function LoginScreen() {
@@ -9,7 +10,7 @@ export default function LoginScreen() {
   const [error, setError] = useState<string | null>(null);
 
   const run = (fn: () => Promise<void>) => () =>
-    fn().catch((e: unknown) => setError(e instanceof Error ? e.message : String(e)));
+    fn().catch((e: unknown) => setError(errorText('요청에 실패했습니다.', e)));
 
   return (
     <View style={styles.root}>

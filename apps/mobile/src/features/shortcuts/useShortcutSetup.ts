@@ -1,5 +1,5 @@
 import { useCallback, useState } from 'react';
-import { ApiError } from '@rpg/api';
+import { errorText } from '@rpg/api';
 import { api } from '@/lib/api';
 import { ensureDeviceId } from '@/lib/device';
 
@@ -19,9 +19,7 @@ export function useShortcutSetup() {
       const deviceId = await ensureDeviceId();
       setToken(await api.devices.issueIngestToken(deviceId));
     } catch (e) {
-      // Only the code is shown: raw server messages stay out of the UI.
-      const code = e instanceof ApiError ? (e.code ?? 'unknown') : 'unknown';
-      setError(`토큰을 발급하지 못했습니다. (오류 코드: ${code})`);
+      setError(errorText('토큰을 발급하지 못했습니다.', e));
     } finally {
       setBusy(false);
     }

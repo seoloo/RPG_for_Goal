@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { enable, isEnabled } from '@tauri-apps/plugin-autostart';
 import { levelProgress, type CharacterState } from '@rpg/core';
-import { ApiError } from '@rpg/api';
+import { errorCode, errorText } from '@rpg/api';
 import { api } from './lib/api';
 import { ensureDeviceId, startPresence } from './services/device';
 import { startActivitySync } from './services/activity-sync';
@@ -34,7 +34,7 @@ function Agent() {
       stopPresence = startPresence(deviceId);
       stopSync = await startActivitySync(deviceId);
       setStatus('watching');
-    })().catch((e: unknown) => setStatus(`error: ${e instanceof Error ? e.message : String(e)}`));
+    })().catch((e: unknown) => setStatus(`error (${errorCode(e)})`));
 
     const refresh = () =>
       void api.character
@@ -43,7 +43,7 @@ function Agent() {
           setCharacter(c);
           setLoadError(null);
         })
-        .catch((e: unknown) => setLoadError(e instanceof ApiError ? (e.code ?? 'unknown') : 'unknown'));
+        .catch((e: unknown) => setLoadError(errorCode(e)));
     refresh();
     const timer = setInterval(refresh, 60_000);
     return () => {
@@ -87,7 +87,7 @@ function Login() {
         await api.auth.verifyCode(email.trim(), code.trim(), Intl.DateTimeFormat().resolvedOptions().timeZone);
       }
     } catch (e) {
-      setError(e instanceof Error ? e.message : String(e));
+      setError(errorText('요청에 실패했습니다.', e));
     }
   };
 
