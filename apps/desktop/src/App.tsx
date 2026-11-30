@@ -5,6 +5,7 @@ import { errorCode, errorText } from '@rpg/api';
 import { api } from './lib/api';
 import { ensureDeviceId, startPresence } from './services/device';
 import { startActivitySync } from './services/activity-sync';
+import { startQuotaReminder } from './services/quota-reminder';
 
 export function App() {
   const [signedIn, setSignedIn] = useState<boolean | null>(null);
@@ -46,8 +47,10 @@ function Agent() {
         .catch((e: unknown) => setLoadError(errorCode(e)));
     refresh();
     const timer = setInterval(refresh, 60_000);
+    const stopReminder = startQuotaReminder();
     return () => {
       clearInterval(timer);
+      stopReminder();
       stopPresence();
       stopSync();
     };

@@ -34,7 +34,8 @@
 ### 데스크톱 앱 (Tauri)
 
 - Rust는 OS 접근(포그라운드 창, 자격 증명 저장소)만 담당. 명령은 3개(`secret_get/set/delete`)뿐이며 `sb-` 접두사 키만 허용.
-- Capabilities에 필요한 권한만 명시 (`core:default`, autostart 2개).
+- Capabilities에 필요한 권한만 명시 (`core:default`, autostart 2개, `notification:allow-notify`).
+  데스크톱은 알림 권한 요청이 필요 없어 알림 표시 권한 하나만 둔다. 알림 문구에 개인정보는 없다.
 - CSP로 Supabase 도메인 외 네트워크 차단, `freezePrototype` 활성화.
 - 파일 시스템, 셸 실행 플러그인 없음.
 

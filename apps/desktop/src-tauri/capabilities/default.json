@@ -6,6 +6,7 @@
   "permissions": [
     "core:default",
     "autostart:allow-enable",
-    "autostart:allow-is-enabled"
+    "autostart:allow-is-enabled",
+    "notification:allow-notify"
   ]
 }
