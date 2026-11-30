@@ -3,6 +3,7 @@ import { CharacterCard } from '@/features/character/CharacterCard';
 import { StatEventRow } from '@/features/character/StatEventRow';
 import { useCharacter } from '@/features/character/useCharacter';
 import { useStatEvents } from '@/features/character/useStatEvents';
+import { QuotaReminderToggle } from '@/features/notifications/QuotaReminderToggle';
 
 export default function CharacterScreen() {
   const { character, progress, error } = useCharacter();
@@ -15,6 +16,7 @@ export default function CharacterScreen() {
       ) : (
         <Text>{error ?? '불러오는 중...'}</Text>
       )}
+      <QuotaReminderToggle />
       <Text style={styles.heading}>최근 기록</Text>
       {eventsError ? <Text style={styles.error}>{eventsError}</Text> : null}
       {events?.length === 0 ? <Text style={styles.empty}>아직 기록이 없습니다.</Text> : null}
