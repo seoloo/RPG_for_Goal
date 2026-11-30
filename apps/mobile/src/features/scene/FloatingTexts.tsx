@@ -66,7 +66,7 @@ export function FloatingTexts({ items, onDone }: { items: FloatingText[]; onDone
 const styles = StyleSheet.create({
   text: {
     position: 'absolute',
-    top: '30%',
+    top: '40%',
     fontSize: 22,
     fontWeight: '900',
     textShadowColor: '#000',

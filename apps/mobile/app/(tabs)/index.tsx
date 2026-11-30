@@ -38,6 +38,7 @@ export default function HomeScreen() {
             target={scene.target}
             fighting={fighting}
             creditedSeconds={session.creditedSeconds}
+            kills={scene.kills}
           />
           <Link href="/character" asChild>
             <Pressable accessibilityRole="link">
