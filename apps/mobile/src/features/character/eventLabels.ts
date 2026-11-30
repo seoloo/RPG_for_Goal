@@ -8,6 +8,7 @@ const LABELS: Readonly<Record<string, string>> = {
   agent_missing: 'PC 감시 중단',
   death: '사망',
   boss_defeated: '보스 처치',
+  correction: '오류 보정',
 };
 
 export function eventLabel(reason: string): string {
