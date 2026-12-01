@@ -13,13 +13,23 @@ use std::time::{Duration, SystemTime, UNIX_EPOCH};
 use tauri::{AppHandle, Emitter};
 
 pub const SEGMENT_EVENT: &str = "activity://segment";
+/// Emitted as soon as the foreground window changes, for the distraction blocker.
+pub const FOREGROUND_EVENT: &str = "activity://foreground";
 const POLL_INTERVAL: Duration = Duration::from_secs(2);
 const MAX_SEGMENT_MS: u64 = 60_000;
+const MAX_EXE_LEN: usize = 260;
+const MAX_TITLE_LEN: usize = 512;
 
 #[derive(Clone, PartialEq, Eq)]
 pub struct Foreground {
     pub exe: String,
     pub title: String,
+}
+
+#[derive(Clone, Serialize)]
+struct ForegroundPayload {
+    exe: String,
+    title: String,
 }
 
 #[derive(Clone, Serialize)]
@@ -57,12 +67,59 @@ pub fn spawn(app: AppHandle) {
                         },
                     );
                 }
+                if changed {
+                    if let Some(f) = &fg {
+                        let _ = app.emit(
+                            FOREGROUND_EVENT,
+                            ForegroundPayload {
+                                exe: f.exe.clone(),
+                                title: f.title.clone(),
+                            },
+                        );
+                    }
+                }
                 current = fg.map(|f| (f, now));
             }
 
             std::thread::sleep(POLL_INTERVAL);
         }
     });
+}
+
+/// Minimizes the foreground window if it is still the one the web UI judged a
+/// distraction (same exe and title, both taken from FOREGROUND_EVENT). Never
+/// touches this agent's own windows. Returns whether a window was minimized.
+#[tauri::command]
+pub fn minimize_foreground(exe: String, title: String) -> Result<bool, String> {
+    if exe.is_empty()
+        || exe.len() > MAX_EXE_LEN
+        || title.len() > MAX_TITLE_LEN * 4
+        || exe.contains(['/', '\\', '\0'])
+        || title.contains('\0')
+    {
+        return Err("invalid window".into());
+    }
+    if is_own_exe(&exe) {
+        return Ok(false);
+    }
+    Ok(minimize_if_foreground(&Foreground { exe, title }))
+}
+
+fn is_own_exe(exe: &str) -> bool {
+    std::env::current_exe()
+        .ok()
+        .and_then(|p| p.file_name().map(|n| n.to_string_lossy().eq_ignore_ascii_case(exe)))
+        .unwrap_or(false)
+}
+
+#[cfg(windows)]
+fn minimize_if_foreground(expected: &Foreground) -> bool {
+    win32::minimize_if_foreground(expected)
+}
+
+#[cfg(not(windows))]
+fn minimize_if_foreground(_expected: &Foreground) -> bool {
+    false
 }
 
 fn now_ms() -> u64 {

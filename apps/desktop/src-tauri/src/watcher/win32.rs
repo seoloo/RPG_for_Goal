@@ -1,17 +1,37 @@
-//! Win32 foreground window lookup. Needs no special permission on Windows.
+//! Win32 foreground window lookup and minimize. Needs no special permission on Windows.
 
 use super::Foreground;
 use std::path::Path;
 use windows::core::PWSTR;
-use windows::Win32::Foundation::CloseHandle;
+use windows::Win32::Foundation::{CloseHandle, HWND};
 use windows::Win32::System::Threading::{
     OpenProcess, QueryFullProcessImageNameW, PROCESS_NAME_WIN32, PROCESS_QUERY_LIMITED_INFORMATION,
 };
 use windows::Win32::UI::WindowsAndMessaging::{
-    GetForegroundWindow, GetWindowTextW, GetWindowThreadProcessId,
+    GetForegroundWindow, GetWindowTextW, GetWindowThreadProcessId, ShowWindow, SW_MINIMIZE,
 };
 
 pub fn foreground() -> Option<Foreground> {
+    foreground_window().map(|(_, fg)| fg)
+}
+
+/// Minimizes the foreground window only if it is still exactly `expected`
+/// (same exe and title), so a window that changed in the meantime is never touched.
+pub fn minimize_if_foreground(expected: &Foreground) -> bool {
+    match foreground_window() {
+        Some((hwnd, fg)) if &fg == expected => {
+            // SAFETY: hwnd was just returned by GetForegroundWindow. ShowWindow
+            // returns the previous visibility, not an error, so it is ignored.
+            unsafe {
+                let _ = ShowWindow(hwnd, SW_MINIMIZE);
+            }
+            true
+        }
+        _ => false,
+    }
+}
+
+fn foreground_window() -> Option<(HWND, Foreground)> {
     // SAFETY: plain Win32 queries with stack buffers of known size; the process
     // handle is closed on every path.
     unsafe {
@@ -46,6 +66,6 @@ pub fn foreground() -> Option<Foreground> {
         let full = String::from_utf16_lossy(&path_buf[..path_len as usize]);
         let exe = Path::new(&full).file_name()?.to_string_lossy().into_owned();
 
-        Some(Foreground { exe, title })
+        Some((hwnd, Foreground { exe, title }))
     }
 }

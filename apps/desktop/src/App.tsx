@@ -5,6 +5,7 @@ import { errorCode, errorText } from '@rpg/api';
 import { api } from './lib/api';
 import { ensureDeviceId, startPresence } from './services/device';
 import { startActivitySync } from './services/activity-sync';
+import { startDistractionBlocker } from './services/distraction-blocker';
 import { startQuotaReminder } from './services/quota-reminder';
 
 export function App() {
@@ -28,12 +29,14 @@ function Agent() {
   useEffect(() => {
     let stopPresence = () => {};
     let stopSync = () => {};
+    let stopBlocker = () => {};
     void (async () => {
       // Start with Windows so tracking cannot be "forgotten".
       if (!(await isEnabled())) await enable();
       const deviceId = await ensureDeviceId();
       stopPresence = startPresence(deviceId);
       stopSync = await startActivitySync(deviceId);
+      stopBlocker = await startDistractionBlocker();
       setStatus('watching');
     })().catch((e: unknown) => setStatus(`error (${errorCode(e)})`));
 
@@ -53,6 +56,7 @@ function Agent() {
       stopReminder();
       stopPresence();
       stopSync();
+      stopBlocker();
     };
   }, []);
 

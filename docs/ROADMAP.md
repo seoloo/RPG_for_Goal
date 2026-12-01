@@ -101,6 +101,7 @@ select vault.create_secret('<붙여넣기>', 'push_cron_secret');
 
 ## 3단계: 강한 추적
 
+- [x] 0원 차단: PC 감시 앱이 딴짓 창을 5초 뒤 최소화, iPhone 단축어에 "홈 화면으로 이동" 안내 (GAME_DESIGN.md 3장)
 - [ ] (결정 시 $99) iOS Screen Time 네이티브 모듈 + 차단 모드
 - [ ] Android UsageStats 모듈 + APK 배포
 - [ ] PC: 브라우저 확장으로 정확한 도메인, 유휴 감지, OS 종료 시 정상 오프라인 신호

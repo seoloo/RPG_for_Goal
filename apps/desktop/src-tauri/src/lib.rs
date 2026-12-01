@@ -26,6 +26,7 @@ pub fn run() {
             secure_store::secret_get,
             secure_store::secret_set,
             secure_store::secret_delete,
+            watcher::minimize_foreground,
         ])
         .setup(|app| {
             watcher::spawn(app.handle().clone());

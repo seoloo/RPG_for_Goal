@@ -1,0 +1,90 @@
+import { invoke } from '@tauri-apps/api/core';
+import { listen } from '@tauri-apps/api/event';
+import { sendNotification } from '@tauri-apps/plugin-notification';
+import { appKeyFromDesktop } from '@rpg/core';
+import type { BlockingState } from '@rpg/api';
+import { api } from '../lib/api';
+
+/**
+ * Minimizes a distraction window when the server would charge HP for it: during
+ * a study session or before today's quota is done (docs/GAME_DESIGN.md ch.3).
+ * A short grace lets the user close the tab or switch away by themselves.
+ * The window title only decides the app key here; it never leaves the PC.
+ */
+
+/** Emitted by src-tauri/src/watcher as soon as the foreground window changes. */
+interface ForegroundWindow {
+  exe: string;
+  title: string;
+}
+
+const STATE_REFRESH_MS = 60_000;
+const GRACE_MS = 5_000;
+const NOTIFY_EVERY_MS = 60_000;
+
+export function isBlocked(state: BlockingState | null, appKey: string): boolean {
+  return state !== null && state.block && state.distractionKeys.includes(appKey);
+}
+
+/** `web:youtube` -> `youtube`, `win:steam.exe` -> `steam.exe` */
+function appLabel(appKey: string): string {
+  return appKey.slice(appKey.indexOf(':') + 1);
+}
+
+export async function startDistractionBlocker(): Promise<() => void> {
+  let state: BlockingState | null = null;
+  let current: ForegroundWindow | null = null;
+  let timer: ReturnType<typeof setTimeout> | null = null;
+  let lastNotifiedAt = 0;
+
+  const cancel = () => {
+    if (timer) clearTimeout(timer);
+    timer = null;
+  };
+
+  const minimize = async (win: ForegroundWindow, appKey: string) => {
+    timer = null;
+    if (current !== win || !isBlocked(state, appKey)) return;
+    const done = await invoke<boolean>('minimize_foreground', { exe: win.exe, title: win.title }).catch(() => false);
+    if (done && Date.now() - lastNotifiedAt > NOTIFY_EVERY_MS) {
+      lastNotifiedAt = Date.now();
+      sendNotification({
+        title: `${appLabel(appKey)} 창을 내렸어요`,
+        body: '공부 중이거나 오늘 할당량을 채우기 전에는 딴짓 창이 5초 뒤에 내려가요. 다 채우면 자유 시간이에요.',
+      });
+    }
+  };
+
+  /** (Re)arms the grace timer for whatever is in front right now. */
+  const evaluate = () => {
+    cancel();
+    const win = current;
+    if (!win) return;
+    const appKey = appKeyFromDesktop(win.exe, win.title);
+    if (!isBlocked(state, appKey)) return;
+    timer = setTimeout(() => void minimize(win, appKey), GRACE_MS);
+  };
+
+  const refresh = async () => {
+    try {
+      state = await api.activity.blockingState();
+    } catch {
+      // Offline or signed out for a moment: keep the last known state.
+      return;
+    }
+    if (!timer) evaluate(); // a distraction may already be in front when blocking starts
+  };
+
+  const unlisten = await listen<ForegroundWindow>('activity://foreground', ({ payload }) => {
+    current = payload;
+    evaluate();
+  });
+  void refresh();
+  const poll = setInterval(() => void refresh(), STATE_REFRESH_MS);
+
+  return () => {
+    clearInterval(poll);
+    cancel();
+    unlisten();
+  };
+}
