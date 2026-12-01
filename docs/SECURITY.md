@@ -59,6 +59,7 @@
 - [ ] Supabase 대시보드 Security Advisor 경고 0개 유지
 - [ ] `.env*` 파일은 커밋 금지 (`.gitignore`에 포함됨). 실수로 올렸다면 키를 즉시 재발급
 - [ ] GitHub 저장소 Secret scanning / Dependabot 켜기
+- [x] CI(`.github/workflows/ci.yml`): 푸시·PR마다 typecheck, core 테스트, DB 규칙 테스트(PGlite). 토큰은 읽기 전용
 - [ ] 새 테이블을 만들면 같은 마이그레이션에서 RLS + 정책 + `revoke` 작성
 - [ ] 기기 목록에서 안 쓰는 기기(옛 PC 빌드, 테스트 기기)는 폐기(`revoke_device`)
 
