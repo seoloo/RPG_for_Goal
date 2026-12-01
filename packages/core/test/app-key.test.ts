@@ -8,6 +8,21 @@ describe('app keys', () => {
     expect(appKeyFromDesktop('msedge.exe', 'My notes')).toBe('web:other');
   });
 
+  it('recognises OTT and community sites', () => {
+    expect(appKeyFromDesktop('chrome.exe', '환승연애 | TVING - Chrome')).toBe('web:tving');
+    expect(appKeyFromDesktop('chrome.exe', '쿠팡플레이 - Chrome')).toBe('web:coupangplay');
+    expect(appKeyFromDesktop('msedge.exe', 'Disney+ | 디즈니+')).toBe('web:disneyplus');
+    expect(appKeyFromDesktop('whale.exe', '야구 갤러리 - 커뮤니티 포털 디시인사이드')).toBe('web:dcinside');
+    expect(appKeyFromDesktop('chrome.exe', '포텐 터짐 - 에펨코리아')).toBe('web:fmkorea');
+    expect(appKeyFromDesktop('chrome.exe', 'Threads - Google Chrome')).toBe('web:threads');
+    expect(appKeyFromDesktop('chrome.exe', '홍길동 (@gildong) on Threads')).toBe('web:threads');
+  });
+
+  it('does not take study pages about threads for the SNS', () => {
+    expect(appKeyFromDesktop('chrome.exe', 'Threads in Java - Tutorial - Chrome')).toBe('web:other');
+    expect(appKeyFromDesktop('chrome.exe', '운영체제 스레드와 프로세스 - Chrome')).toBe('web:other');
+  });
+
   it('keys native apps by executable', () => {
     expect(appKeyFromDesktop('Steam.exe', 'Steam')).toBe('win:steam.exe');
   });

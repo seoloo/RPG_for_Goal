@@ -26,6 +26,19 @@ const WEB_TITLE_HINTS: ReadonlyArray<readonly [RegExp, string]> = [
   [/reddit/i, 'web:reddit'],
   [/\bx\.com\b|twitter/i, 'web:x'],
   [/webtoon|웹툰/i, 'web:webtoon'],
+  // OTT
+  [/tving|티빙/i, 'web:tving'],
+  [/wavve/i, 'web:wavve'],
+  [/coupang\s?play|쿠팡플레이/i, 'web:coupangplay'],
+  [/disney\+|disneyplus|디즈니\+/i, 'web:disneyplus'],
+  [/watcha|왓챠/i, 'web:watcha'],
+  [/laftel|라프텔/i, 'web:laftel'],
+  // Communities / SNS
+  [/dcinside|디시인사이드/i, 'web:dcinside'],
+  [/fmkorea|에펨코리아/i, 'web:fmkorea'],
+  [/facebook|페이스북/i, 'web:facebook'],
+  // "Threads" alone is also a programming topic, so only the site's own title shapes count.
+  [/\bon threads\b|^threads(\s*$|\s+[-–—|•])/i, 'web:threads'],
 ];
 
 export function appKeyFromDesktop(exeName: string, windowTitle: string): string {

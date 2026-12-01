@@ -8,6 +8,16 @@ const state = async () => (await asUser(db, U, 'select public.get_blocking_state
 let s = await state();
 check('no goal: no block', s.block === false, s);
 check('defaults include web:youtube', s.distraction_keys.includes('web:youtube'), s.distraction_keys);
+for (const k of ['web:tving', 'web:coupangplay', 'web:dcinside', 'web:threads', 'win:valorant-win64-shipping.exe', 'win:maplestory.exe']) {
+  check(`defaults include ${k}`, s.distraction_keys.includes(k), s.distraction_keys);
+}
+
+// a distraction app is recorded by name, other apps only as <platform>:other
+const devA = (await asUser(db, U, `select public.register_device('windows', 'pc') id`)).rows[0].id;
+const ev = (k, a, b) => ({ app_key: k, started_at: new Date(Date.now() - a * 60000).toISOString(), ended_at: new Date(Date.now() - b * 60000).toISOString() });
+await asUser(db, U, 'select public.report_activity($1, $2::jsonb)', [devA, JSON.stringify([ev('win:lostark.exe', 5, 4), ev('win:code.exe', 3, 2)])]);
+const keys = (await db.query(`select app_key from public.activity_events where user_id = $1 order by app_key`, [U])).rows.map((r) => r.app_key);
+check('new game kept by name, other app masked', JSON.stringify(keys) === JSON.stringify(['win:lostark.exe', 'win:other']), keys);
 
 const g = (await asUser(db, U, `insert into public.goals (title) values ('리눅스') returning id`)).rows[0].id;
 await asUser(db, U, 'select public.set_daily_commitment($1, 60)', [g]);
