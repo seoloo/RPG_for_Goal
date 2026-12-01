@@ -53,7 +53,7 @@ export async function startDistractionBlocker(): Promise<() => void> {
       lastNotifiedAt = Date.now();
       sendNotification(
         appKey === RESET_APP_KEY
-          ? { title: '리셋', body: '캐릭터가 레벨 1부터 다시 시작합니다.' }
+          ? { title: '리셋', body: '캐릭터, 수집품, 보스, 오늘 공부 시간이 처음부터 다시 시작합니다.' }
           : {
               title: `${appLabel(appKey)} 창을 내렸어요`,
               body: '공부 중이거나 오늘 할당량을 채우기 전에는 딴짓 창이 5초 뒤에 내려가요. 다 채우면 자유 시간이에요.',

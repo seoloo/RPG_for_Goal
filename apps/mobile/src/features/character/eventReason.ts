@@ -41,7 +41,7 @@ export function eventReason(e: StatEvent): string | null {
     case 'correction':
       return '서버 규칙 오류로 잘못 깎인 HP를 돌려받음';
     case 'reset':
-      return 'HP 0 · 레벨 1부터 다시 시작';
+      return 'HP 0 · 레벨 1부터 다시 시작 · 수집품·보스·오늘 공부 시간 초기화';
     default:
       return null;
   }

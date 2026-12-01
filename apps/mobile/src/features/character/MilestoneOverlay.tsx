@@ -60,7 +60,8 @@ export function MilestoneOverlay({ shown, onClose }: { shown: ShownMilestone | n
       ? [
           shown.xpLost !== null ? `XP ${shown.xpLost.toLocaleString()} 잃음` : '모은 XP를 모두 잃었습니다',
           '레벨 1부터 다시 시작 · 연속일 초기화',
-          '목표, 보스전, 수집품은 그대로 남아 있습니다.',
+          '수집품 삭제 · 보스 체력 회복 · 오늘 공부 시간 0',
+          '목표만 그대로 남아 있습니다.',
         ]
       : m.kind === 'death'
       ? [

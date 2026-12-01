@@ -42,7 +42,7 @@ const WEB_TITLE_HINTS: ReadonlyArray<readonly [RegExp, string]> = [
 ];
 
 /**
- * The one key for sites that reset the character to level 1 (adult sites,
+ * The one key for sites that reset all progress (adult sites,
  * docs/GAME_DESIGN.md "리셋"). Deliberately says nothing about the site: records
  * and screens only ever show "리셋". Windows only; the server ignores it from
  * other platforms and no user rule can loosen it.

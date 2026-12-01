@@ -1,6 +1,6 @@
--- Reset rule (docs/GAME_DESIGN.md "리셋"): opening a reset site on the PC sets
--- HP to 0 and starts the character over at level 1 (XP 0, streak 0, full HP).
--- Goals, bosses, collection and records stay. The PC sends the neutral key
+-- Reset rule (docs/GAME_DESIGN.md "리셋"): opening a reset site on the PC wipes
+-- everything in progress. Only the goals (and their commitments) and the records
+-- (ledger, settlements, activity history) stay. The PC sends the neutral key
 -- 'web:reset' (packages/core RESET_APP_KEY); only Windows devices count and no
 -- app rule can loosen it. Records and screens only ever say "리셋".
 
@@ -9,14 +9,21 @@ alter table public.stat_events add constraint stat_events_reason_check check (re
   'day_success', 'day_fail', 'distraction_in_session', 'distraction_before_quota',
   'signal_lost', 'agent_missing', 'death', 'boss_defeated', 'correction', 'reset'));
 
--- Starts the character over. A long visit sends a segment every minute, so a
--- second reset within 10 minutes of the last one is skipped (nothing left to take).
--- Counts as a death, so clients show the fall scene (titled "리셋" there).
-create function app_private.reset_character(p_user uuid, p_day date) returns boolean
+-- What a reset takes:
+--   character  HP 0 -> level 1, XP 0, streak 0, full HP (counted as a fall)
+--   collection every collectible deleted
+--   today      study credited today -> 0 (the quota starts over, combo gone);
+--              an active session ends without credit
+--   bosses     every D-Day boss still standing gets its HP back: it counts as
+--              summoned today, same plan and deadline
+-- A long visit sends a segment every minute, so a second reset within 10
+-- minutes of the last one is skipped (nothing left to take).
+create function app_private.reset_character(p_user uuid) returns boolean
 language plpgsql security definer set search_path = '' as $$
 declare
-  s     public.character_state;
-  v_max int := app_private.max_hp(1);
+  s       public.character_state;
+  v_today date := app_private.local_day(p_user, now());
+  v_max   int := app_private.max_hp(1);
 begin
   select * into s from public.character_state where user_id = p_user for update;
   if not found then
@@ -29,16 +36,30 @@ begin
   end if;
 
   insert into public.stat_events (user_id, xp_delta, hp_delta, reason, local_day)
-  values (p_user, -least(s.xp_total, 2147483647)::int, -greatest(s.hp, 0), 'reset', p_day);
+  values (p_user, -least(s.xp_total, 2147483647)::int, -greatest(s.hp, 0), 'reset', v_today);
 
   update public.character_state
      set xp_total = 0, level = 1, max_hp = v_max, hp = v_max,
          streak = 0, deaths = deaths + 1, updated_at = now()
    where user_id = p_user;
+
+  delete from public.user_collectibles where user_id = p_user;
+
+  update public.study_sessions
+     set status = 'aborted', ended_at = now(), credited_seconds = 0
+   where user_id = p_user and status = 'active';
+  update public.study_sessions
+     set credited_seconds = 0
+   where user_id = p_user and credited_seconds > 0
+     and app_private.local_day(p_user, started_at) = v_today;
+
+  update public.goal_bosses
+     set started_on = v_today
+   where user_id = p_user and defeated_on is null and fled_on is null;
   return true;
 end $$;
 
-revoke all on function app_private.reset_character(uuid, date) from public, anon, authenticated;
+revoke all on function app_private.reset_character(uuid) from public, anon, authenticated;
 
 -- Same as 20261201150000 plus the reset branch.
 create or replace function app_private.record_activity(
@@ -76,7 +97,7 @@ begin
     on conflict (device_id, app_key, started_at) do nothing
     returning id into v_id;
     if v_id is not null then
-      perform app_private.reset_character(p_user, v_day);
+      perform app_private.reset_character(p_user);
     end if;
     return 0;
   end if;
