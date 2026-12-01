@@ -12,3 +12,4 @@ export type {
   WeeklyReport,
 } from './repositories/reports';
 export type { BossStatus, BossStatusKind } from './repositories/bosses';
+export type { PushSubscriptionInput } from './repositories/push';

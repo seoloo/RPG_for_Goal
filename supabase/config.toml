@@ -16,3 +16,6 @@ enable_confirmations = true
 
 [functions.ingest-event]
 verify_jwt = false            # authenticated by x-device-token instead
+
+[functions.send-quota-reminders]
+verify_jwt = false            # authenticated by x-cron-secret (pg_cron via pg_net)

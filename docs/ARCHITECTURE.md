@@ -33,7 +33,8 @@ RPG_for_Goal/
 │     └─ src-tauri/src/      # Rust: watcher/(OS별), secure_store
 └─ supabase/
    ├─ migrations/            # 스키마, RLS, 게임 규칙 함수, cron
-   └─ functions/ingest-event # iOS 단축어용 웹훅
+   ├─ functions/ingest-event # iOS 단축어용 웹훅
+   └─ functions/send-quota-reminders # 할당량 알림 Web Push 발송 (DB 접근 없음)
 ```
 
 ## 의존성 방향 (위반 금지)
@@ -60,6 +61,8 @@ apps/*  ──▶  @rpg/api  ──▶  @rpg/core
                                           ├─ 끊긴 세션 중단 + 패널티
                                           ├─ PC 에이전트 실종 패널티
                                           └─ 지난 게임 날 정산
+                                          pg_cron (5분마다) dispatch_quota_reminders
+                                          └─ 여유 ≤ 1시간인 사용자 선정 → pg_net → send-quota-reminders → Web Push
 ```
 
 ## 규칙이 두 군데 있는 이유

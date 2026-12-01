@@ -57,8 +57,46 @@ npx wrangler@4 pages deploy apps/mobile/dist --project-name rpg-for-goal --branc
 - [x] 캐릭터/수집 도감 화면, 레벨업·사망 연출 (모바일 PWA)
 - [x] 게임 디자인 제안 중 A 보스전, B 집중 콤보 구현 (결정 내용은 GAME_DESIGN.md 8장)
 - [x] 주간 리포트, 오늘 현황(남은 할당량·여유 시간)
-- [ ] 푸시 알림: 여유(마감까지 남은 시간 − 남은 할당량)가 1시간이 되면 알림. iPhone은 Web Push(PWA), PC는 Tauri 알림
+- [x] 푸시 알림(iPhone Web Push, PWA): 여유(마감까지 남은 시간 − 남은 할당량)가 1시간 이하가 되면 하루 한 번 "오늘 할당량까지 1시간 남음". 캐릭터 탭의 **알림 켜기**. 설정은 아래 "푸시 알림 설정"
+- [x] PC(Tauri) Windows 알림: 같은 조건으로 데스크톱 앱에서 띄우기. 앱이 켜져 있는 동안 1분마다 오늘 현황을 확인하고,
+  알린 게임 날은 PC에 기억해 다시 켜도 두 번 뜨지 않는다. 설정 없음
 - [ ] 클라우드 DB에 2단계 마이그레이션 적용, 웹 재배포, 실제 화면 확인
+
+### 푸시 알림 설정 (한 번만)
+
+키 값은 채팅, 저장소, `.env.example`에 붙여 넣지 않는다. 공개키만 앱 환경변수에 들어간다.
+
+1. VAPID 키 생성 (Node 내장 crypto, 다운로드 없음). 출력된 `public`/`private`를 아래에 쓴다.
+
+```powershell
+node -e "const c=require('crypto').createECDH('prime256v1');c.generateKeys();console.log('public ',c.getPublicKey('base64url'));console.log('private',c.getPrivateKey('base64url'))"
+```
+
+2. Edge Function 비밀값 (`<...>`를 직접 채운다)
+
+```powershell
+pnpm exec supabase secrets set VAPID_PUBLIC_KEY=<public> VAPID_PRIVATE_KEY=<private> VAPID_SUBJECT=mailto:<내 이메일>
+```
+
+3. cron → 함수 호출용 공유 비밀값. 같은 값을 함수 비밀값과 Vault 두 곳에 넣는다 (service role 키는 쓰지 않음).
+
+```powershell
+$b = New-Object byte[] 32; [Security.Cryptography.RandomNumberGenerator]::Create().GetBytes($b); $s = -join ($b | ForEach-Object { $_.ToString('x2') }); pnpm exec supabase secrets set PUSH_CRON_SECRET=$s; $s | Set-Clipboard
+```
+
+   Supabase 대시보드 → SQL Editor에서 (두 번째 값은 클립보드 붙여넣기):
+
+```sql
+select vault.create_secret('https://<project-ref>.supabase.co', 'rpg_project_url');
+select vault.create_secret('<붙여넣기>', 'push_cron_secret');
+```
+
+4. 함수 배포: `pnpm exec supabase functions deploy send-quota-reminders --no-verify-jwt`
+5. `apps/mobile/.env.local`에 `EXPO_PUBLIC_VAPID_PUBLIC_KEY=<public>` 추가 → 웹 재배포
+6. iPhone: 홈 화면의 앱 → 캐릭터 탭 → **알림 켜기** → 허용
+
+동작: pg_cron `rpg-push-reminders`가 5분마다 `app_private.dispatch_quota_reminders()`를 실행한다. Vault 값이
+없으면 아무것도 하지 않는다. 푸시 서비스가 404/410으로 거절한 구독은 다음 실행 때 지운다.
 
 ## 3단계: 강한 추적
 

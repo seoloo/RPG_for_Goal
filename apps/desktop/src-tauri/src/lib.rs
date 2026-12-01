@@ -20,6 +20,8 @@ pub fn run() {
             tauri_plugin_autostart::MacosLauncher::LaunchAgent,
             Some(vec!["--minimized"]),
         ))
+        // Quota reminder toast. The web UI decides when; Rust only shows it.
+        .plugin(tauri_plugin_notification::init())
         .invoke_handler(tauri::generate_handler![
             secure_store::secret_get,
             secure_store::secret_set,

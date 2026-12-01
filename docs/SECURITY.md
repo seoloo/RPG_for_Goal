@@ -28,11 +28,14 @@
 | Service role / secret 키 | **Edge Function 환경변수에만** | 절대 앱, 저장소, 로그에 넣지 않음. `createApi`는 `sb_secret_`로 시작하는 키를 거부 |
 | 사용자 세션 토큰 | iOS Keychain / Android Keystore / Windows 자격 증명 관리자 | localStorage 사용 안 함 (PWA 제외) |
 | 단축어용 기기 토큰 | DB에는 SHA-256 해시만 | 원문은 발급 시 1회만 표시, 기기별 폐기 가능 |
+| VAPID 개인키 | **Edge Function 비밀값에만** (`VAPID_PRIVATE_KEY`) | 공개키만 앱(`EXPO_PUBLIC_VAPID_PUBLIC_KEY`)에 들어감 |
+| 푸시 cron 공유 비밀값 | Edge Function 비밀값(`PUSH_CRON_SECRET`) + Supabase Vault(`push_cron_secret`) | SQL에 하드코딩하지 않음. `send-quota-reminders`는 이 값만 확인하고 DB 접근 권한이 없음 |
 
 ### 데스크톱 앱 (Tauri)
 
 - Rust는 OS 접근(포그라운드 창, 자격 증명 저장소)만 담당. 명령은 3개(`secret_get/set/delete`)뿐이며 `sb-` 접두사 키만 허용.
-- Capabilities에 필요한 권한만 명시 (`core:default`, autostart 2개).
+- Capabilities에 필요한 권한만 명시 (`core:default`, autostart 2개, `notification:allow-notify`).
+  데스크톱은 알림 권한 요청이 필요 없어 알림 표시 권한 하나만 둔다. 알림 문구에 개인정보는 없다.
 - CSP로 Supabase 도메인 외 네트워크 차단, `freezePrototype` 활성화.
 - 파일 시스템, 셸 실행 플러그인 없음.
 
@@ -40,6 +43,8 @@
 
 - 네이티브 추적 코드는 `src/platform/tracking`과 `modules/`에만 존재. 나머지 코드는 `ActivityTracker` 인터페이스만 안다.
 - 앱은 Supabase 클라이언트를 직접 만지지 않고 `@rpg/api`의 저장소(repository)만 사용.
+- 푸시 알림 권한은 사용자가 **알림 켜기**를 눌렀을 때만 요청한다. 서버에는 푸시 구독(엔드포인트, 암호화 키)만 저장되고,
+  엔드포인트는 알려진 푸시 서비스(Apple, Google, Mozilla, Microsoft) 주소만 받는다. 알림 문구에 개인정보는 없다.
 
 ## 운영 체크리스트
 
