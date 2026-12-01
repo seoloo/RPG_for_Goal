@@ -1,20 +1,22 @@
-import { Pressable, ScrollView, StyleSheet, Text } from 'react-native';
+import { ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { Link } from 'expo-router';
-import { BossCard } from '@/features/boss/BossCard';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useBosses } from '@/features/boss/useBosses';
-import { CharacterCard } from '@/features/character/CharacterCard';
 import { MilestoneOverlay } from '@/features/character/MilestoneOverlay';
 import { useCharacter } from '@/features/character/useCharacter';
 import { useMilestones } from '@/features/character/useMilestones';
+import { useCompanions } from '@/features/collection/useCollection';
 import { useActiveGoals } from '@/features/goals/useActiveGoals';
+import { BossArena } from '@/features/raid/BossArena';
+import { useRaidClock } from '@/features/raid/useRaidClock';
 import { SettlementReveal } from '@/features/reveal/SettlementReveal';
 import { useSettlementReveal } from '@/features/reveal/useSettlementReveal';
-import { BattleScene } from '@/features/scene/BattleScene';
-import { sceneSetup } from '@/features/scene/sceneTarget';
 import { StudyControls } from '@/features/session/StudyControls';
 import { useStudySession } from '@/features/session/useStudySession';
 import { TodayCard } from '@/features/today/TodayCard';
 import { useTodayStatus } from '@/features/today/useTodayStatus';
+
+const LIVE_REFRESH_MS = 60_000;
 
 export default function HomeScreen() {
   const { character, progress, error, refresh } = useCharacter();
@@ -22,67 +24,73 @@ export default function HomeScreen() {
   const reveal = useSettlementReveal();
   const session = useStudySession();
   const today = useTodayStatus();
-  const { bosses } = useBosses();
-  const { goals, error: goalsError } = useActiveGoals();
-
   const fighting = session.sessionId !== null;
-  const scene = sceneSetup(bosses, fighting, Math.floor(session.creditedSeconds / 60));
+  const bosses = useBosses(fighting ? LIVE_REFRESH_MS : undefined);
+  const { goals, error: goalsError } = useActiveGoals();
+  const level = character?.level ?? 1;
+  const companions = useCompanions(level);
+  const raid = useRaidClock({
+    today: today.status,
+    todayFetchedAt: today.fetchedAt,
+    bosses: bosses.bosses,
+    bossesFetchedAt: bosses.fetchedAt,
+    activeGoalId: fighting ? session.goalId : null,
+    level,
+  });
+  const insets = useSafeAreaInsets();
+  const { height } = useWindowDimensions();
+  const arenaHeight = Math.max(440, Math.min(640, height * 0.64));
 
   return (
-    <ScrollView contentContainerStyle={styles.root}>
-      {character && progress ? (
-        <>
-          <BattleScene
+    <View style={styles.root}>
+      <View style={{ height: arenaHeight }}>
+        {character && progress ? (
+          <BossArena
             character={character}
-            background={scene.background}
-            target={scene.target}
+            progress={progress}
+            view={raid}
             fighting={fighting}
-            creditedSeconds={session.creditedSeconds}
-            kills={scene.kills}
+            companions={companions}
+            topInset={insets.top}
           />
-          <Link href="/character" asChild>
-            <Pressable accessibilityRole="link">
-              <CharacterCard character={character} progress={progress} showImage={false} />
-            </Pressable>
-          </Link>
-        </>
-      ) : (
-        <Text>{error ?? '불러오는 중...'}</Text>
-      )}
+        ) : (
+          <Text style={styles.loading}>{error ?? '불러오는 중...'}</Text>
+        )}
+      </View>
 
-      <StudyControls
-        goals={goals}
-        progress={today.status?.goals}
-        activeGoalId={fighting ? session.goalId : null}
-        onStart={(id) => void session.start(id)}
-        onEnd={() => void session.end().then(() => Promise.all([refresh(), today.refresh()]))}
-      />
-      {session.error ? <Text style={styles.error}>{session.error}</Text> : null}
-      {goalsError ? <Text style={styles.error}>{goalsError}</Text> : null}
+      <ScrollView style={styles.panel} contentContainerStyle={styles.panelContent}>
+        <StudyControls
+          goals={goals}
+          progress={today.status?.goals}
+          activeGoalId={fighting ? session.goalId : null}
+          onStart={(id) => void session.start(id).then(() => Promise.all([today.refresh(), bosses.refresh()]))}
+          onEnd={() => void session.end().then(() => Promise.all([refresh(), today.refresh(), bosses.refresh()]))}
+        />
+        {session.error ? <Text style={styles.error}>{session.error}</Text> : null}
+        {goalsError ? <Text style={styles.error}>{goalsError}</Text> : null}
 
-      {today.status ? <TodayCard status={today.status} /> : null}
-      {today.error ? <Text style={styles.error}>{today.error}</Text> : null}
-      {bosses
-        ?.filter((b) => b.status === 'active')
-        .map((b) => (
-          <Link key={b.goalId} href="/boss" asChild>
-            <Pressable accessibilityRole="link">
-              <BossCard boss={b} compact />
-            </Pressable>
-          </Link>
-        ))}
+        {today.status ? <TodayCard status={today.status} /> : null}
+        {today.error ? <Text style={styles.error}>{today.error}</Text> : null}
 
-      <Link href="/goals">목표 관리</Link>
-      <Link href="/shortcuts">단축어 설정</Link>
+        <View style={styles.links}>
+          <Link href="/goals">목표 관리</Link>
+          <Link href="/boss">보스전 계획</Link>
+          <Link href="/shortcuts">단축어 설정</Link>
+        </View>
+      </ScrollView>
 
       {/* One full-screen scene at a time: the night's results first, then level-up / death. */}
       <SettlementReveal reveal={reveal.reveal} onClose={reveal.dismiss} />
       {reveal.reveal ? null : <MilestoneOverlay shown={milestones.current} onClose={milestones.dismiss} />}
-    </ScrollView>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  root: { padding: 16, gap: 14 },
+  root: { flex: 1, backgroundColor: '#140f22' },
+  loading: { color: '#fff', padding: 24, paddingTop: 80 },
+  panel: { flex: 1, marginTop: -14, borderTopLeftRadius: 18, borderTopRightRadius: 18, backgroundColor: '#f5f1e8' },
+  panelContent: { padding: 14, gap: 12 },
+  links: { flexDirection: 'row', flexWrap: 'wrap', gap: 16 },
   error: { color: '#d33' },
 });

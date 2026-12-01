@@ -1,0 +1,165 @@
+import { BALANCE } from '@rpg/core';
+import type { BossStatus, TodayStatus } from '@rpg/api';
+import type { ImageSourcePropType } from 'react-native';
+import { BOSS, BOSS_ENRAGED, DAILY_BOSSES, MONSTERS } from '@/features/art/images';
+
+/** Overtime blocks that still pay XP (docs/GAME_DESIGN.md 2장: 초과 30분마다 +50 XP, 최대 8블록). */
+const OVERTIME_BLOCKS = 8;
+
+export type FoeKind = 'daily' | 'raid' | 'overtime';
+
+export interface Foe {
+  /** stable id: when the front foe's key changes mid-fight, the last one fell */
+  key: string;
+  kind: FoeKind;
+  name: string;
+  /** small line under the name */
+  caption: string;
+  image: ImageSourcePropType;
+  enraged: boolean;
+  /** display HP (study seconds x power) */
+  hp: number;
+  hpMax: number;
+}
+
+export interface RaidView {
+  /** the foe being hit, null when there is nothing left to fight today */
+  front: Foe | null;
+  /** the exam boss looming behind today's boss */
+  backdrop: Foe | null;
+  /** today's quota is done (the daily boss is down) */
+  cleared: boolean;
+  hasGoals: boolean;
+  /** display damage per credited study second */
+  power: number;
+}
+
+export interface RaidClock {
+  /** goal of the running session, null when resting */
+  goalId: string | null;
+  /** predicted seconds since the last today-status refresh (0 when resting) */
+  todayExtra: number;
+  /** predicted seconds since the last boss refresh (0 when resting) */
+  bossExtra: number;
+}
+
+/**
+ * Big idle-game numbers without touching the rules: every study second is
+ * `power` damage, and every foe's HP is scaled by the same power, so the
+ * study time needed never changes. Power grows with level only for show.
+ */
+export function damagePower(level: number): number {
+  return Math.round(100 * (1 + 0.1 * Math.max(0, level - 1)));
+}
+
+/** Weekday (0 = Sunday) of the server's game day "YYYY-MM-DD". */
+function weekdayOf(localDay: string): number {
+  const [y, m, d] = localDay.split('-').map(Number);
+  if (!y || !m || !d) return 0;
+  return new Date(Date.UTC(y, m - 1, d)).getUTCDay();
+}
+
+function raidFoe(boss: BossStatus, clock: RaidClock, power: number): Foe {
+  const total = boss.totalMinutes * 60;
+  const extra = clock.goalId === boss.goalId ? clock.bossExtra : 0;
+  const left = Math.max(0, total - (boss.damageMinutes * 60 + extra));
+  const daysLeft = boss.daysLeft > 0 ? `D-${boss.daysLeft}` : 'D-Day';
+  return {
+    key: `raid-${boss.goalId}`,
+    kind: 'raid',
+    name: `시험의 군주 · ${boss.title}`,
+    caption: left > 0 ? `레이드 ${daysLeft} · ${Math.ceil(left / 3600)}시간 남음` : '쓰러지기 직전 · 정산 때 처치',
+    image: boss.enraged ? BOSS_ENRAGED : BOSS,
+    enraged: boss.enraged,
+    hp: left * power,
+    hpMax: Math.max(1, total) * power,
+  };
+}
+
+/**
+ * Who the hero fights on the home screen. "Only bosses": today's boss has
+ * today's promised study time as HP; the exam boss (D-Day) is a raid boss
+ * behind it. Once the quota is done the raid boss steps up, or, without one,
+ * overtime foes that mirror the overtime XP blocks. Display only: every
+ * number comes from server values plus a short prediction (see useRaidClock).
+ */
+export function raidView(
+  today: TodayStatus | null,
+  bosses: BossStatus[] | null,
+  clock: RaidClock,
+  level: number,
+): RaidView {
+  const power = damagePower(level);
+  const goals = today?.goals ?? [];
+  const boss = bosses?.find((b) => b.status === 'active') ?? null;
+  const raid = boss ? raidFoe(boss, clock, power) : null;
+
+  let target = 0;
+  let done = 0;
+  let over = 0;
+  for (const g of goals) {
+    const studied = g.studiedMinutes * 60 + (clock.goalId === g.goalId ? clock.todayExtra : 0);
+    target += g.targetMinutes * 60;
+    done += Math.min(g.targetMinutes * 60, studied);
+    over += Math.max(0, studied - g.targetMinutes * 60);
+  }
+  const hasGoals = goals.length > 0;
+  const cleared = hasGoals && done >= target;
+
+  if (hasGoals && !cleared && today) {
+    const weekday = weekdayOf(today.localDay);
+    const look = DAILY_BOSSES[weekday] ?? MONSTERS[0];
+    return {
+      front: {
+        key: `daily-${today.localDay}`,
+        kind: 'daily',
+        name: look?.name ?? '오늘의 보스',
+        caption: `오늘의 보스 · 할당량 ${Math.ceil((target - done) / 60)}분 남음`,
+        image: look?.image ?? BOSS,
+        enraged: false,
+        hp: (target - done) * power,
+        hpMax: Math.max(1, target) * power,
+      },
+      backdrop: raid,
+      cleared,
+      hasGoals,
+      power,
+    };
+  }
+
+  if (raid && raid.hp > 0) return { front: raid, backdrop: null, cleared, hasGoals, power };
+
+  if (cleared) {
+    const blockSec = BALANCE.studyBlockMinutes * 60;
+    const block = Math.floor(over / blockSec);
+    const monster = MONSTERS[block % MONSTERS.length];
+    if (block < OVERTIME_BLOCKS && monster) {
+      return {
+        front: {
+          key: `over-${today?.localDay ?? ''}-${block}`,
+          kind: 'overtime',
+          name: monster.name,
+          caption: `추가 전투 ${block + 1}/${OVERTIME_BLOCKS} · 30분마다 XP +50`,
+          image: monster.image,
+          enraged: false,
+          hp: (blockSec - (over % blockSec)) * power,
+          hpMax: blockSec * power,
+        },
+        backdrop: null,
+        cleared,
+        hasGoals,
+        power,
+      };
+    }
+  }
+  return { front: raid, backdrop: null, cleared, hasGoals, power };
+}
+
+/** 1234567 -> "1.23M", 45600 -> "45.6K" (idle-game style). */
+export function formatDamage(n: number): string {
+  const v = Math.max(0, Math.round(n));
+  if (v >= 1e9) return `${(v / 1e9).toFixed(2)}B`;
+  if (v >= 1e6) return `${(v / 1e6).toFixed(2)}M`;
+  if (v >= 1e4) return `${(v / 1e3).toFixed(1)}K`;
+  return v.toLocaleString('en-US');
+}

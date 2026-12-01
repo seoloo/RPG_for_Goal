@@ -1,0 +1,78 @@
+import { useEffect, useRef, useState } from 'react';
+import type { BossStatus, TodayStatus } from '@rpg/api';
+import { raidView, type RaidView } from './raidModel';
+
+/** Never predict further than this past the last server value. */
+const MAX_PREDICT_S = 90;
+const TICK_MS = 1000;
+
+/** Seconds to predict: from the later of the last refresh and the start of this fight. */
+function since(fetchedAt: number, fightStart: number, now: number): number {
+  if (fetchedAt <= 0) return 0;
+  const from = Math.max(fetchedAt, fightStart);
+  return Math.max(0, Math.min(MAX_PREDICT_S, (now - from) / 1000));
+}
+
+/**
+ * The raid as it should look right now. The server credits study time once a
+ * minute; in between, the boss HP keeps draining at one study second per
+ * second (capped, see MAX_PREDICT_S) and snaps back to the server on the next
+ * refresh. A foe's HP is only ever shown going down, so a refresh that lands
+ * a little behind the prediction does not make the boss heal on screen.
+ */
+export function useRaidClock({
+  today,
+  todayFetchedAt,
+  bosses,
+  bossesFetchedAt,
+  activeGoalId,
+  level,
+}: {
+  today: TodayStatus | null;
+  todayFetchedAt: number;
+  bosses: BossStatus[] | null;
+  bossesFetchedAt: number;
+  activeGoalId: string | null;
+  level: number;
+}): RaidView {
+  const [now, setNow] = useState(() => Date.now());
+  const fighting = activeGoalId !== null;
+
+  // When the current fight began on this device: time before it was not study time.
+  const fight = useRef<{ goal: string | null; at: number }>({ goal: null, at: 0 });
+  if (fight.current.goal !== activeGoalId) fight.current = { goal: activeGoalId, at: Date.now() };
+  const fightStart = fight.current.at;
+
+  useEffect(() => {
+    if (!fighting) return;
+    const timer = setInterval(() => setNow(Date.now()), TICK_MS);
+    return () => clearInterval(timer);
+  }, [fighting]);
+
+  const view = raidView(
+    today,
+    bosses,
+    {
+      goalId: activeGoalId,
+      todayExtra: fighting ? since(todayFetchedAt, fightStart, now) : 0,
+      bossExtra: fighting ? since(bossesFetchedAt, fightStart, now) : 0,
+    },
+    level,
+  );
+
+  // Lowest HP shown so far per foe (reset when the power changes, e.g. level up).
+  const lowest = useRef(new Map<string, number>());
+  const lastPower = useRef(view.power);
+  if (lastPower.current !== view.power) {
+    lowest.current.clear();
+    lastPower.current = view.power;
+  }
+  const clamp = <T extends { key: string; hp: number }>(foe: T | null): T | null => {
+    if (!foe) return null;
+    const prev = lowest.current.get(foe.key);
+    const hp = prev === undefined ? foe.hp : Math.min(prev, foe.hp);
+    lowest.current.set(foe.key, hp);
+    return hp === foe.hp ? foe : { ...foe, hp };
+  };
+  return { ...view, front: clamp(view.front), backdrop: clamp(view.backdrop) };
+}

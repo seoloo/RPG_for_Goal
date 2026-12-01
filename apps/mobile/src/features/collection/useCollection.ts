@@ -1,6 +1,7 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { errorText, type CollectionEntry } from '@rpg/api';
 import { api } from '@/lib/api';
+import { companionSlots, pickCompanions, type Companion } from './companion';
 
 export function useCollection() {
   const [entries, setEntries] = useState<CollectionEntry[] | null>(null);
@@ -21,4 +22,11 @@ export function useCollection() {
 
   const owned = entries?.filter((e) => e.count > 0).length ?? 0;
   return { entries, owned, total: entries?.length ?? 0, error, refresh };
+}
+
+/** Collectibles fighting beside a character of `level` on the home raid. */
+export function useCompanions(level: number): Companion[] {
+  const { entries } = useCollection();
+  const slots = companionSlots(level);
+  return useMemo(() => pickCompanions(entries, slots), [entries, slots]);
 }

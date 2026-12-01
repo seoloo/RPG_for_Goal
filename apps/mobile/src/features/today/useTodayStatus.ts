@@ -9,10 +9,13 @@ const REFRESH_MS = 60_000;
 export function useTodayStatus() {
   const [status, setStatus] = useState<TodayStatus | null>(null);
   const [error, setError] = useState<string | null>(null);
+  /** device time the status arrived; only used to animate between refreshes */
+  const [fetchedAt, setFetchedAt] = useState(0);
 
   const refresh = useCallback(async () => {
     try {
       setStatus(await api.reports.today());
+      setFetchedAt(Date.now());
       setError(null);
     } catch (e) {
       setError(errorText('오늘 현황을 불러오지 못했습니다.', e));
@@ -31,5 +34,5 @@ export function useTodayStatus() {
     };
   }, [refresh]);
 
-  return { status, error, refresh };
+  return { status, fetchedAt, error, refresh };
 }

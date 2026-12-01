@@ -54,6 +54,24 @@ export const MONSTERS: readonly Monster[] = [
   { image: require<ImageSourcePropType>('../../../assets/art/monsters/couch_golem.png'), name: '소파 골렘' },
 ];
 
+function monsterImage(i: number): ImageSourcePropType {
+  return (MONSTERS[i] ?? MONSTERS[0] ?? { image: BOSS }).image;
+}
+
+/**
+ * "Today's boss", one per weekday (index 0 = Sunday). Until Codex draws the
+ * dedicated art (docs/ART_SPEC_RAID.md) each one wears a regular monster's image.
+ */
+export const DAILY_BOSSES: readonly Monster[] = [
+  { image: monsterImage(0), name: '졸음 슬라임 킹' },
+  { image: monsterImage(5), name: '월요병 골렘' },
+  { image: monsterImage(4), name: '미루기 대왕거북' },
+  { image: monsterImage(2), name: '잡념 박쥐 군주' },
+  { image: monsterImage(3), name: '알림 유령 여왕' },
+  { image: monsterImage(1), name: '불금 임프 대장' },
+  { image: monsterImage(5), name: '주말 소파 거인' },
+];
+
 /** White effect sprites (tinted in code), except the chests. */
 export const FX = {
   slash: require<ImageSourcePropType>('../../../assets/art/fx/slash.png'),
