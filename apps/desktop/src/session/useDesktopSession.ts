@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { listen } from '@tauri-apps/api/event';
 import { BALANCE } from '@rpg/core';
-import { errorText, type Goal } from '@rpg/api';
+import { errorCode, errorText, type Goal } from '@rpg/api';
 import { api } from '../lib/api';
 
 interface ActiveSession {
@@ -59,7 +59,11 @@ export function useDesktopSession(deviceId: string | null) {
       api.sessions
         .heartbeat(session.id)
         .then((s) => setSession((cur) => (cur && cur.id === session.id ? { ...cur, creditedSeconds: s } : cur)))
-        .catch((e: unknown) => setError(errorText('공부 시간을 서버에 보내지 못했습니다.', e)));
+        .catch((e: unknown) => {
+          // P0002: the server already ended it (long gap, or a reset); show the real state.
+          if (errorCode(e) === 'P0002') void load();
+          else setError(errorText('공부 시간을 서버에 보내지 못했습니다.', e));
+        });
     });
     return () => void un.then((f) => f());
   }, [session, load]);

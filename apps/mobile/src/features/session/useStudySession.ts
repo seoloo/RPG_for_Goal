@@ -2,11 +2,13 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { AppState } from 'react-native';
 import { activateKeepAwakeAsync, deactivateKeepAwake } from 'expo-keep-awake';
 import { BALANCE } from '@rpg/core';
-import { errorText } from '@rpg/api';
+import { errorCode, errorText } from '@rpg/api';
 import { api } from '@/lib/api';
 import { ensureDeviceId } from '@/lib/device';
 
 const KEEP_AWAKE_TAG = 'study-session';
+/** credit_session: the session is not active any more (ended by the server). */
+const SESSION_GONE = 'P0002';
 
 /**
  * Drives a study session. The server credits time only while heartbeats keep
@@ -21,18 +23,28 @@ export function useStudySession() {
   const [error, setError] = useState<string | null>(null);
   const timer = useRef<ReturnType<typeof setInterval> | null>(null);
 
-  const beat = useCallback(async (id: string) => {
-    try {
-      setCreditedSeconds(await api.sessions.heartbeat(id));
-    } catch (e) {
-      setError(errorText('공부 시간을 서버에 보내지 못했습니다.', e));
-    }
-  }, []);
-
   const stopTimer = () => {
     if (timer.current) clearInterval(timer.current);
     timer.current = null;
   };
+
+  const beat = useCallback(async (id: string) => {
+    try {
+      setCreditedSeconds(await api.sessions.heartbeat(id));
+    } catch (e) {
+      if (errorCode(e) === SESSION_GONE) {
+        // The server already ended it (cut off after a long gap, or a reset): stop the fight here too.
+        stopTimer();
+        setSessionId(null);
+        setGoalId(null);
+        setCreditedSeconds(0);
+        void deactivateKeepAwake(KEEP_AWAKE_TAG);
+        setError('서버에서 끝난 공부 세션입니다. 다시 시작해 주세요.');
+        return;
+      }
+      setError(errorText('공부 시간을 서버에 보내지 못했습니다.', e));
+    }
+  }, []);
 
   const startTimer = useCallback(
     (id: string) => {
