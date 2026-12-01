@@ -57,6 +57,7 @@ npx wrangler@4 pages deploy apps/mobile/dist --project-name rpg-for-goal --branc
 - [x] 캐릭터/수집 도감 화면, 레벨업·사망 연출 (모바일 PWA)
 - [x] 게임 디자인 제안 중 A 보스전, B 집중 콤보 구현 (결정 내용은 GAME_DESIGN.md 8장)
 - [x] 주간 리포트, 오늘 현황(남은 할당량·여유 시간)
+- [x] 홈을 보스만 잡는 방치형 레이드 화면으로 (GAME_DESIGN.md 9장). 전용 아트는 docs/ART_SPEC_RAID.md (Codex 대기)
 - [ ] 푸시 알림: 여유(마감까지 남은 시간 − 남은 할당량)가 1시간이 되면 알림. iPhone은 Web Push(PWA), PC는 Tauri 알림
 - [ ] 클라우드 DB에 2단계 마이그레이션 적용, 웹 재배포, 실제 화면 확인
 
