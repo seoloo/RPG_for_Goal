@@ -5,6 +5,8 @@ import type { BossStatus, CollectionEntry, TodayStatus } from '@rpg/api';
 import { MilestoneOverlay } from '@/features/character/MilestoneOverlay';
 import type { ShownMilestone } from '@/features/character/useMilestones';
 import { companionSlots, pickCompanions } from '@/features/collection/companion';
+import { PowerSaveScreen } from '@/features/power/PowerSaveScreen';
+import { usePowerSave } from '@/features/power/usePowerSave';
 import { BossArena } from '@/features/raid/BossArena';
 import { useRaidClock } from '@/features/raid/useRaidClock';
 import { SettlementReveal } from '@/features/reveal/SettlementReveal';
@@ -115,11 +117,20 @@ export function ScenePlayground() {
   const character = characterAt(level, hp);
   const progress = levelProgress(character.xpTotal);
   const companions = useMemo(() => pickCompanions(FAKE_COLLECTION, companionSlots(level)), [level]);
+  const power = usePowerSave(fighting);
 
   return (
-    <View style={styles.root}>
+    <View
+      style={styles.root}
+      onStartShouldSetResponderCapture={() => {
+        power.poke();
+        return false;
+      }}
+    >
       <View style={styles.arena}>
-        <BossArena character={character} progress={progress} view={raid} fighting={fighting} companions={companions} topInset={0} />
+        {power.asleep ? null : (
+          <BossArena character={character} progress={progress} view={raid} fighting={fighting} companions={companions} topInset={0} />
+        )}
       </View>
       <ScrollView contentContainerStyle={styles.panel}>
         <Text style={styles.info}>
@@ -140,8 +151,10 @@ export function ScenePlayground() {
           <Btn label="레벨업 연출" onPress={() => setMilestone({ milestone: { kind: 'level_up', from: level, to: level + 1 }, xpLost: null })} />
           <Btn label="사망 연출" onPress={() => setMilestone({ milestone: { kind: 'death', times: 1, level }, xpLost: 420 })} />
           <Btn label="정산 연출" onPress={() => setReveal(FAKE_REVEAL)} />
+          <Btn label="절전 모드" onPress={power.sleep} />
         </View>
       </ScrollView>
+      <PowerSaveScreen visible={power.asleep} view={raid} onWake={power.wake} />
       <SettlementReveal reveal={reveal} onClose={() => setReveal(null)} />
       <MilestoneOverlay shown={milestone} onClose={() => setMilestone(null)} />
     </View>

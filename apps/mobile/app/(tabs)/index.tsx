@@ -1,4 +1,4 @@
-import { ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { Link } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useBosses } from '@/features/boss/useBosses';
@@ -7,6 +7,8 @@ import { useCharacter } from '@/features/character/useCharacter';
 import { useMilestones } from '@/features/character/useMilestones';
 import { useCompanions } from '@/features/collection/useCollection';
 import { useActiveGoals } from '@/features/goals/useActiveGoals';
+import { PowerSaveScreen } from '@/features/power/PowerSaveScreen';
+import { usePowerSave } from '@/features/power/usePowerSave';
 import { BossArena } from '@/features/raid/BossArena';
 import { useRaidClock } from '@/features/raid/useRaidClock';
 import { SettlementReveal } from '@/features/reveal/SettlementReveal';
@@ -37,14 +39,22 @@ export default function HomeScreen() {
     activeGoalId: fighting ? session.goalId : null,
     level,
   });
+  const power = usePowerSave(fighting);
   const insets = useSafeAreaInsets();
   const { height } = useWindowDimensions();
   const arenaHeight = Math.max(440, Math.min(640, height * 0.64));
 
   return (
-    <View style={styles.root}>
+    <View
+      style={styles.root}
+      onStartShouldSetResponderCapture={() => {
+        power.poke();
+        return false;
+      }}
+    >
       <View style={{ height: arenaHeight }}>
-        {character && progress ? (
+        {/* Power save unmounts the raid: nothing animates or repaints under the black screen. */}
+        {power.asleep ? null : character && progress ? (
           <BossArena
             character={character}
             progress={progress}
@@ -66,6 +76,11 @@ export default function HomeScreen() {
           onStart={(id) => void session.start(id).then(() => Promise.all([today.refresh(), bosses.refresh()]))}
           onEnd={() => void session.end().then(() => Promise.all([refresh(), today.refresh(), bosses.refresh()]))}
         />
+        {fighting ? (
+          <Pressable onPress={power.sleep} accessibilityRole="button" style={styles.powerSave}>
+            <Text style={styles.powerSaveText}>🌙 절전 모드 켜기 · 1분간 터치가 없으면 자동으로 켜져요</Text>
+          </Pressable>
+        ) : null}
         {session.error ? <Text style={styles.error}>{session.error}</Text> : null}
         {goalsError ? <Text style={styles.error}>{goalsError}</Text> : null}
 
@@ -79,6 +94,8 @@ export default function HomeScreen() {
         </View>
       </ScrollView>
 
+      <PowerSaveScreen visible={power.asleep} view={raid} onWake={power.wake} />
+
       {/* One full-screen scene at a time: the night's results first, then level-up / death. */}
       <SettlementReveal reveal={reveal.reveal} onClose={reveal.dismiss} />
       {reveal.reveal ? null : <MilestoneOverlay shown={milestones.current} onClose={milestones.dismiss} />}
@@ -91,6 +108,8 @@ const styles = StyleSheet.create({
   loading: { color: '#fff', padding: 24, paddingTop: 80 },
   panel: { flex: 1, marginTop: -14, borderTopLeftRadius: 18, borderTopRightRadius: 18, backgroundColor: '#f5f1e8' },
   panelContent: { padding: 14, gap: 12 },
+  powerSave: { paddingVertical: 8, paddingHorizontal: 12, borderRadius: 10, backgroundColor: '#1f1a2e' },
+  powerSaveText: { color: '#e5e7eb', fontSize: 12, fontWeight: '700' },
   links: { flexDirection: 'row', flexWrap: 'wrap', gap: 16 },
   error: { color: '#d33' },
 });
