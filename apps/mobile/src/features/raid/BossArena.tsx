@@ -18,6 +18,8 @@ import { useRaidDirector } from './useRaidDirector';
 
 const ART_RATIO = 1920 / 1080; // portrait scene art (docs/ART_SPEC_IDLE.md)
 const CROP_BOTTOM = 0.12;
+/** Box the hero stands in. */
+const HERO_BOX = { position: 'absolute', left: '9%', top: '46%', width: '38%', height: '32%' } as const;
 const ALLY_SPOTS = [
   { left: '30%', top: '38%' },
   { left: '1%', top: '34%' },
@@ -59,7 +61,6 @@ export function BossArena({
   });
   const heroBob = useBreathing(fighting ? 3 : 4, fighting ? 1200 : 2400, running);
   const bossBob = useBreathing(fighting ? 5 : 7, fighting ? 1500 : 3000, running);
-  const backBob = useBreathing(10, 5200, running && !!backdrop);
   const rage = usePulse(1400, running && !!front?.enraged);
   const spin = useSpin(9000, running);
   const idle = useHeroIdle(running && !fighting);
@@ -91,13 +92,6 @@ export function BossArena({
         ) : null}
         <AmbientMotes mood={mood} running={running} />
 
-        {backdrop ? (
-          <Animated.Image
-            source={backdrop.image}
-            style={[styles.backdrop, { transform: [{ translateY: backBob }] }]}
-            resizeMode="contain"
-          />
-        ) : null}
 
         {/* light burst behind the boss (big skills, defeats) */}
         <Animated.Image
@@ -118,7 +112,6 @@ export function BossArena({
 
         {front ? (
           <>
-            <View style={[styles.shadow, styles.bossShadow]} />
             <BossFigure
               foe={front}
               enter={d.boss.enter}
@@ -156,10 +149,9 @@ export function BossArena({
           />
         ))}
 
-        <View style={[styles.shadow, styles.heroShadow]} />
         <Animated.View
           style={[
-            styles.hero,
+            HERO_BOX,
             {
               transform: [
                 { translateX: d.hero.x },
@@ -241,12 +233,7 @@ const styles = StyleSheet.create({
   red: { backgroundColor: '#ef4444' },
   gold: { backgroundColor: '#fde68a' },
   topShade: { position: 'absolute', top: 0, left: 0, right: 0, height: '30%', backgroundColor: '#0b071866' },
-  backdrop: { position: 'absolute', left: '26%', top: '18%', width: '84%', height: '54%', opacity: 0.55, tintColor: '#1a0f2e' },
   burst: { position: 'absolute', left: '28%', top: '22%', width: '72%', height: '52%', tintColor: '#fde68a' },
-  bossShadow: { left: '46%', top: '61%', width: '38%' },
-  hero: { position: 'absolute', left: '9%', top: '46%', width: '38%', height: '32%' },
-  heroShadow: { left: '17%', top: '71%', width: '22%' },
-  shadow: { position: 'absolute', height: 14, borderRadius: 50, backgroundColor: '#0006' },
   pillar: { position: 'absolute', left: '52%', top: 0, width: '26%', bottom: '24%', backgroundColor: '#fde68a' },
   taunt: {
     position: 'absolute',
