@@ -148,8 +148,9 @@ export function ScenePlayground() {
           <Btn label="Lv 1" onPress={() => setLevel(1)} />
           <Btn label="Lv 10" onPress={() => setLevel(10)} />
           <Btn label="Lv 20" onPress={() => setLevel(20)} />
-          <Btn label="레벨업 연출" onPress={() => setMilestone({ milestone: { kind: 'level_up', from: level, to: level + 1 }, xpLost: null })} />
-          <Btn label="사망 연출" onPress={() => setMilestone({ milestone: { kind: 'death', times: 1, level }, xpLost: 420 })} />
+          <Btn label="레벨업 연출" onPress={() => setMilestone({ milestone: { kind: 'level_up', from: level, to: level + 1 }, xpLost: null, reset: false })} />
+          <Btn label="사망 연출" onPress={() => setMilestone({ milestone: { kind: 'death', times: 1, level }, xpLost: 420, reset: false })} />
+          <Btn label="리셋 연출" onPress={() => setMilestone({ milestone: { kind: 'death', times: 1, level: 1 }, xpLost: 5200, reset: true })} />
           <Btn label="정산 연출" onPress={() => setReveal(FAKE_REVEAL)} />
           <Btn label="절전 모드" onPress={power.sleep} />
         </View>

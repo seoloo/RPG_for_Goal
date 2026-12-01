@@ -23,6 +23,8 @@ export interface ShownMilestone {
   milestone: Milestone;
   /** XP lost by the latest death (death milestones only). */
   xpLost: number | null;
+  /** The fall was a reset (back to level 1), not an ordinary death. */
+  reset: boolean;
 }
 
 /**
@@ -43,12 +45,14 @@ export function useMilestones(character: CharacterState | null) {
       const shown: ShownMilestone[] = [];
       for (const m of found) {
         let xpLost: number | null = null;
+        let reset = false;
         if (m.kind === 'death') {
           const events = await api.character.recentEvents(30).catch(() => []);
-          const death = events.find((e) => e.reason === 'death');
-          xpLost = death ? -death.xpDelta : null;
+          const fall = events.find((e) => e.reason === 'death' || e.reason === 'reset');
+          xpLost = fall ? -fall.xpDelta : null;
+          reset = fall?.reason === 'reset';
         }
-        shown.push({ milestone: m, xpLost });
+        shown.push({ milestone: m, xpLost, reset });
       }
       if (!cancelled) setQueue((q) => [...q, ...shown]);
     })();

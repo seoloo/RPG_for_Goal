@@ -40,6 +40,8 @@ export function eventReason(e: StatEvent): string | null {
       return 'HP가 0이 되어 XP 일부와 연속일을 잃고 부활';
     case 'correction':
       return '서버 규칙 오류로 잘못 깎인 HP를 돌려받음';
+    case 'reset':
+      return 'HP 0 · 레벨 1부터 다시 시작';
     default:
       return null;
   }

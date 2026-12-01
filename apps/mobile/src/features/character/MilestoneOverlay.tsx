@@ -54,9 +54,15 @@ export function MilestoneOverlay({ shown, onClose }: { shown: ShownMilestone | n
   const m = shown.milestone;
 
   const image = m.kind === 'death' ? DEAD_CHARACTER : characterImage(characterStage(m.to));
-  const title = death ? '쓰러졌습니다' : '레벨 업!';
+  const title = shown.reset ? '리셋' : death ? '쓰러졌습니다' : '레벨 업!';
   const lines: string[] =
-    m.kind === 'death'
+    m.kind === 'death' && shown.reset
+      ? [
+          shown.xpLost !== null ? `XP ${shown.xpLost.toLocaleString()} 잃음` : '모은 XP를 모두 잃었습니다',
+          '레벨 1부터 다시 시작 · 연속일 초기화',
+          '목표, 보스전, 수집품은 그대로 남아 있습니다.',
+        ]
+      : m.kind === 'death'
       ? [
           shown.xpLost !== null ? `XP ${shown.xpLost.toLocaleString()} 잃음` : '모은 XP의 일부를 잃었습니다',
           '연속일 초기화 · HP 절반으로 부활',

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { appKeyFromAndroidPackage, appKeyFromDesktop, appKeyFromIosLabel } from '../src';
+import { RESET_APP_KEY, appKeyFromAndroidPackage, appKeyFromDesktop, appKeyFromIosLabel } from '../src';
 
 describe('app keys', () => {
   it('recognises sites inside browsers without keeping the title', () => {
@@ -21,6 +21,15 @@ describe('app keys', () => {
   it('does not take study pages about threads for the SNS', () => {
     expect(appKeyFromDesktop('chrome.exe', 'Threads in Java - Tutorial - Chrome')).toBe('web:other');
     expect(appKeyFromDesktop('chrome.exe', '운영체제 스레드와 프로세스 - Chrome')).toBe('web:other');
+  });
+
+  it('maps reset sites to one neutral key, in any browser', () => {
+    expect(RESET_APP_KEY).toBe('web:reset');
+    expect(appKeyFromDesktop('chrome.exe', 'Free Videos - Pornhub.com - Chrome')).toBe(RESET_APP_KEY);
+    expect(appKeyFromDesktop('msedge.exe', 'XVIDEOS.COM')).toBe(RESET_APP_KEY);
+    expect(appKeyFromDesktop('whale.exe', '야동 모음 - Whale')).toBe(RESET_APP_KEY);
+    // only browsers: a native app with the same word is keyed by its exe
+    expect(appKeyFromDesktop('notepad.exe', 'pornhub.txt')).toBe('win:notepad.exe');
   });
 
   it('keys native apps by executable', () => {

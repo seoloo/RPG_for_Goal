@@ -9,6 +9,7 @@ const LABELS: Readonly<Record<string, string>> = {
   death: '사망',
   boss_defeated: '보스 처치',
   correction: '오류 보정',
+  reset: '리셋',
 };
 
 export function eventLabel(reason: string): string {

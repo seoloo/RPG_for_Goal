@@ -1,5 +1,5 @@
 import { listen } from '@tauri-apps/api/event';
-import { appKeyFromDesktop, type ActivitySegment } from '@rpg/core';
+import { RESET_APP_KEY, appKeyFromDesktop, type ActivitySegment } from '@rpg/core';
 import { api } from '../lib/api';
 import { hasDistractionKeys, maskAppKey } from './distraction-keys';
 
@@ -24,9 +24,12 @@ export async function startActivitySync(deviceId: string): Promise<() => void> {
   let flushing = false;
 
   const unlisten = await listen<ForegroundSegment>('activity://segment', ({ payload }) => {
-    if (payload.endedAtMs - payload.startedAtMs < MIN_SEGMENT_MS) return;
+    const appKey = appKeyFromDesktop(payload.exe, payload.title);
+    // A reset site counts however short the visit: the blocker hides it within a poll.
+    if (appKey !== RESET_APP_KEY && payload.endedAtMs - payload.startedAtMs < MIN_SEGMENT_MS) return;
+    if (payload.endedAtMs <= payload.startedAtMs) return;
     buffer.push({
-      appKey: appKeyFromDesktop(payload.exe, payload.title),
+      appKey,
       startedAt: new Date(payload.startedAtMs).toISOString(),
       endedAt: new Date(payload.endedAtMs).toISOString(),
     });

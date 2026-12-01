@@ -1,7 +1,7 @@
 import { invoke } from '@tauri-apps/api/core';
 import { listen } from '@tauri-apps/api/event';
 import { sendNotification } from '@tauri-apps/plugin-notification';
-import { appKeyFromDesktop } from '@rpg/core';
+import { RESET_APP_KEY, appKeyFromDesktop } from '@rpg/core';
 import type { BlockingState } from '@rpg/api';
 import { api } from '../lib/api';
 import { setDistractionKeys } from './distraction-keys';
@@ -10,6 +10,7 @@ import { setDistractionKeys } from './distraction-keys';
  * Minimizes a distraction window when the server would charge HP for it: during
  * a study session or before today's quota is done (docs/GAME_DESIGN.md ch.3).
  * A short grace lets the user close the tab or switch away by themselves.
+ * Reset sites are the exception: always, at once, with no grace.
  * The window title only decides the app key here; it never leaves the PC.
  */
 
@@ -24,6 +25,7 @@ const GRACE_MS = 5_000;
 const NOTIFY_EVERY_MS = 60_000;
 
 export function isBlocked(state: BlockingState | null, appKey: string): boolean {
+  if (appKey === RESET_APP_KEY) return true;
   return state !== null && state.block && state.distractionKeys.includes(appKey);
 }
 
@@ -49,10 +51,14 @@ export async function startDistractionBlocker(): Promise<() => void> {
     const done = await invoke<boolean>('minimize_foreground', { exe: win.exe, title: win.title }).catch(() => false);
     if (done && Date.now() - lastNotifiedAt > NOTIFY_EVERY_MS) {
       lastNotifiedAt = Date.now();
-      sendNotification({
-        title: `${appLabel(appKey)} 창을 내렸어요`,
-        body: '공부 중이거나 오늘 할당량을 채우기 전에는 딴짓 창이 5초 뒤에 내려가요. 다 채우면 자유 시간이에요.',
-      });
+      sendNotification(
+        appKey === RESET_APP_KEY
+          ? { title: '리셋', body: '캐릭터가 레벨 1부터 다시 시작합니다.' }
+          : {
+              title: `${appLabel(appKey)} 창을 내렸어요`,
+              body: '공부 중이거나 오늘 할당량을 채우기 전에는 딴짓 창이 5초 뒤에 내려가요. 다 채우면 자유 시간이에요.',
+            },
+      );
     }
   };
 
@@ -63,7 +69,7 @@ export async function startDistractionBlocker(): Promise<() => void> {
     if (!win) return;
     const appKey = appKeyFromDesktop(win.exe, win.title);
     if (!isBlocked(state, appKey)) return;
-    timer = setTimeout(() => void minimize(win, appKey), GRACE_MS);
+    timer = setTimeout(() => void minimize(win, appKey), appKey === RESET_APP_KEY ? 0 : GRACE_MS);
   };
 
   const refresh = async () => {

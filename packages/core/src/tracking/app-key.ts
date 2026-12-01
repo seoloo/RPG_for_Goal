@@ -41,9 +41,23 @@ const WEB_TITLE_HINTS: ReadonlyArray<readonly [RegExp, string]> = [
   [/\bon threads\b|^threads(\s*$|\s+[-–—|•])/i, 'web:threads'],
 ];
 
+/**
+ * The one key for sites that reset the character to level 1 (adult sites,
+ * docs/GAME_DESIGN.md "리셋"). Deliberately says nothing about the site: records
+ * and screens only ever show "리셋". Windows only; the server ignores it from
+ * other platforms and no user rule can loosen it.
+ */
+export const RESET_APP_KEY = 'web:reset';
+
+// Site names as they appear in tab titles. Kept to names that are unambiguous,
+// because a match wipes all progress: a generic word could hit a study page.
+const RESET_TITLE_HINT =
+  /pornhub|xvideos|xnxx|xhamster|redtube|youporn|spankbang|eporner|chaturbate|stripchat|bongacams|nhentai|hanime\.tv|hitomi\.la|missav|jable\.tv|avsee|야동/i;
+
 export function appKeyFromDesktop(exeName: string, windowTitle: string): string {
   const exe = exeName.trim().toLowerCase();
   if (BROWSER_EXES.has(exe)) {
+    if (RESET_TITLE_HINT.test(windowTitle)) return RESET_APP_KEY;
     for (const [pattern, key] of WEB_TITLE_HINTS) {
       if (pattern.test(windowTitle)) return key;
     }
