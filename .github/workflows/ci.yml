@@ -1,0 +1,58 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+# Read-only token: CI only checks, it never writes to the repository.
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    name: typecheck + tests (core, DB rules)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm typecheck
+      - run: pnpm test
+
+  desktop-rust:
+    name: desktop agent (cargo check)
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dorny/paths-filter@v3
+        id: changes
+        with:
+          filters: |
+            desktop:
+              - 'apps/desktop/**'
+      - if: steps.changes.outputs.desktop == 'true'
+        uses: pnpm/action-setup@v4
+      - if: steps.changes.outputs.desktop == 'true'
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - if: steps.changes.outputs.desktop == 'true'
+        run: pnpm install --frozen-lockfile
+      # tauri::generate_context! embeds the built web UI, so it must exist first.
+      - if: steps.changes.outputs.desktop == 'true'
+        run: pnpm --filter @rpg/desktop build
+      - if: steps.changes.outputs.desktop == 'true'
+        working-directory: apps/desktop/src-tauri
+        run: cargo check --locked
