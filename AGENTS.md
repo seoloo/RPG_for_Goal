@@ -38,6 +38,7 @@ docs/         설계 문서
 
 - 숫자는 `app_private.balance()`(SQL)와 `packages/core/src/balance.ts`에 **둘 다** 있다. 항상 같은 커밋에서 같이 바꾼다.
 - 계산식을 바꾸면 SQL 함수(`settle_goal_day`, `record_activity`, `level_for_xp`)와 core 함수, `packages/core/test`를 함께 수정한다.
+- SQL 규칙을 바꾸면 `supabase/tests/*.test.mjs`(PGlite)에 테스트를 추가한다.
 - `docs/GAME_DESIGN.md`의 표도 갱신한다.
 
 ## 5. 데이터베이스 규칙
@@ -78,7 +79,8 @@ docs/         설계 문서
 
 ```powershell
 pnpm install                            # 의존성 설치
-pnpm test                               # 전체 테스트
+pnpm test                               # 전체 테스트 (core + DB 규칙)
+pnpm test:db                            # DB 규칙 테스트만 (PGlite, Docker 불필요)
 pnpm typecheck                          # 전체 타입 검사
 pnpm mobile                             # Expo 개발 서버
 pnpm desktop                            # Tauri 개발 실행

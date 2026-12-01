@@ -7,12 +7,14 @@
   },
   "scripts": {
     "typecheck": "pnpm -r typecheck",
-    "test": "pnpm -r test",
+    "test": "pnpm -r test && pnpm test:db",
     "mobile": "pnpm --filter @rpg/mobile start",
     "desktop": "pnpm --filter @rpg/desktop tauri dev",
-    "db:types": "supabase gen types typescript --local > packages/api/src/database.types.ts"
+    "db:types": "supabase gen types typescript --local > packages/api/src/database.types.ts",
+    "test:db": "node supabase/tests/run.mjs"
   },
   "devDependencies": {
+    "@electric-sql/pglite": "^0.6.1",
     "supabase": "^2.0.0",
     "typescript": "^5.6.0"
   }
