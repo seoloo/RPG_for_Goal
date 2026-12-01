@@ -3,7 +3,8 @@ import { Animated, Button, Easing, Image, ImageBackground, Modal, StyleSheet, Te
 import type { CollectionEntry, StatEvent } from '@rpg/api';
 import { FX, RARITY_COLOR, RARITY_LABEL, SCENE, collectibleImage } from '@/features/art/images';
 import { eventLabel } from '@/features/character/eventLabels';
-import { NATIVE, shake } from '@/features/scene/motion';
+import { Particles, useParticles } from '@/features/scene/Particles';
+import { NATIVE, shake, useSpin } from '@/features/scene/motion';
 import type { Reveal } from './useSettlementReveal';
 
 const STAGGER_MS = 350;
@@ -44,6 +45,8 @@ function ItemPop({ item, index }: { item: CollectionEntry; index: number }) {
   const v = useEntrance(index);
   const image = collectibleImage(item.id);
   const color = RARITY_COLOR[item.rarity];
+  const shiny = item.rarity === 'epic' || item.rarity === 'legendary';
+  const spin = useSpin(item.rarity === 'legendary' ? 4000 : 7000, shiny);
   return (
     <Animated.View
       style={[
@@ -51,6 +54,16 @@ function ItemPop({ item, index }: { item: CollectionEntry; index: number }) {
         { borderColor: color, shadowColor: color, opacity: v, transform: [{ scale: v.interpolate({ inputRange: [0, 1], outputRange: [0.3, 1] }) }] },
       ]}
     >
+      {shiny ? (
+        <Animated.Image
+          source={FX.lightBurst}
+          style={[
+            styles.itemGlow,
+            { tintColor: color, transform: [{ rotate: spin.interpolate({ inputRange: [0, 1], outputRange: ['0deg', '360deg'] }) }] },
+          ]}
+          resizeMode="contain"
+        />
+      ) : null}
       {image ? <Image source={image} style={styles.itemImage} resizeMode="contain" accessibilityLabel={item.name} /> : null}
       <Text style={[styles.itemRarity, { color }]}>{RARITY_LABEL[item.rarity]}</Text>
       <Text style={styles.itemName}>{item.name}</Text>
@@ -64,12 +77,15 @@ function Chest() {
   const wobble = useRef(new Animated.Value(0)).current;
   const spin = useRef(new Animated.Value(0)).current;
   const pop = useRef(new Animated.Value(1)).current;
+  const particles = useParticles();
+  const fire = particles.fire;
 
   useEffect(() => {
     const w1 = setTimeout(() => shake(wobble, 6), 250);
     const w2 = setTimeout(() => shake(wobble, 9), 600);
     const o = setTimeout(() => {
       setOpen(true);
+      fire({ x: 50, y: 45, color: '#fde68a', image: FX.sparkle, count: 16, spread: 150, size: 24, durationMs: 1200, fall: 50 });
       pop.setValue(0.7);
       Animated.spring(pop, { toValue: 1, friction: 4, useNativeDriver: NATIVE }).start();
     }, CHEST_OPENS_AT_MS);
@@ -83,7 +99,7 @@ function Chest() {
       clearTimeout(o);
       loop.stop();
     };
-  }, [wobble, spin, pop]);
+  }, [wobble, spin, pop, fire]);
 
   return (
     <View style={styles.chestBox}>
@@ -103,6 +119,7 @@ function Chest() {
         resizeMode="contain"
         accessibilityLabel={open ? '열린 보물상자' : '닫힌 보물상자'}
       />
+      <Particles bursts={particles.bursts} onDone={particles.remove} />
     </View>
   );
 }
@@ -160,8 +177,10 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.9,
     shadowRadius: 14,
     shadowOffset: { width: 0, height: 0 },
+    overflow: 'visible',
   },
   itemImage: { width: 90, height: 90 },
+  itemGlow: { position: 'absolute', top: -10, left: -10, width: 130, height: 130, opacity: 0.55 },
   itemRarity: { fontSize: 11, fontWeight: '800' },
   itemName: { color: '#fff', fontWeight: '700', fontSize: 13 },
   button: { marginTop: 10 },

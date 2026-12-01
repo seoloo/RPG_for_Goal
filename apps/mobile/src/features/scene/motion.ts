@@ -4,23 +4,6 @@ import { Animated, Easing, Platform } from 'react-native';
 // The native driver is not available on web; transforms still animate there.
 export const NATIVE = Platform.OS !== 'web';
 
-/** Endless gentle up-down bob ("breathing") for idle characters. */
-export function useBreathing(amplitude = 4, periodMs = 2400): Animated.Value {
-  const v = useRef(new Animated.Value(0)).current;
-  useEffect(() => {
-    const half = periodMs / 2;
-    const loop = Animated.loop(
-      Animated.sequence([
-        Animated.timing(v, { toValue: -amplitude, duration: half, easing: Easing.inOut(Easing.sin), useNativeDriver: NATIVE }),
-        Animated.timing(v, { toValue: 0, duration: half, easing: Easing.inOut(Easing.sin), useNativeDriver: NATIVE }),
-      ]),
-    );
-    loop.start();
-    return () => loop.stop();
-  }, [v, amplitude, periodMs]);
-  return v;
-}
-
 /** Quick horizontal shake, e.g. when hit. */
 export function shake(v: Animated.Value, distance = 8): void {
   Animated.sequence(
@@ -28,6 +11,18 @@ export function shake(v: Animated.Value, distance = 8): void {
       Animated.timing(v, { toValue, duration: 50, useNativeDriver: NATIVE }),
     ),
   ).start();
+}
+
+/** Two-axis jolt for the whole scene (a kill, a heavy hit). */
+export function screenShake(v: Animated.ValueXY, strength = 6): void {
+  const steps = [
+    { x: strength, y: -strength * 0.5 },
+    { x: -strength * 0.8, y: strength * 0.6 },
+    { x: strength * 0.5, y: strength * 0.3 },
+    { x: -strength * 0.3, y: -strength * 0.3 },
+    { x: 0, y: 0 },
+  ];
+  Animated.sequence(steps.map((toValue) => Animated.timing(v, { toValue, duration: 45, useNativeDriver: NATIVE }))).start();
 }
 
 /** Lunge forward and back (an attack). */
@@ -38,10 +33,70 @@ export function lunge(v: Animated.Value, distance: number): void {
   ]).start();
 }
 
+/**
+ * A full swing: short wind-up back, a fast lunge while leaning forward, then
+ * a settle. `x` is the horizontal offset, `lean` goes -1 (wind-up) .. 1 (strike).
+ * Returns the delay in ms until the blow lands.
+ */
+export function swing(x: Animated.Value, lean: Animated.Value, distance: number): number {
+  const windUp = 140;
+  const strike = 110;
+  Animated.parallel([
+    Animated.sequence([
+      Animated.timing(x, { toValue: -distance * 0.25, duration: windUp, easing: Easing.out(Easing.quad), useNativeDriver: NATIVE }),
+      Animated.timing(x, { toValue: distance, duration: strike, easing: Easing.in(Easing.quad), useNativeDriver: NATIVE }),
+      Animated.timing(x, { toValue: 0, duration: 320, easing: Easing.inOut(Easing.quad), useNativeDriver: NATIVE }),
+    ]),
+    Animated.sequence([
+      Animated.timing(lean, { toValue: -1, duration: windUp, useNativeDriver: NATIVE }),
+      Animated.timing(lean, { toValue: 1, duration: strike, useNativeDriver: NATIVE }),
+      Animated.spring(lean, { toValue: 0, friction: 4, useNativeDriver: NATIVE }),
+    ]),
+  ]).start();
+  return windUp + strike;
+}
+
+/** Pushed back by a blow, then recovers with a little wobble. */
+export function knockback(x: Animated.Value, distance: number): void {
+  Animated.sequence([
+    Animated.timing(x, { toValue: distance, duration: 70, easing: Easing.out(Easing.quad), useNativeDriver: NATIVE }),
+    Animated.spring(x, { toValue: 0, friction: 5, tension: 90, useNativeDriver: NATIVE }),
+  ]).start();
+}
+
+/** Small jump with a squash on landing. `y` is the vertical offset, `squash` 0 = normal. */
+export function hop(y: Animated.Value, squash: Animated.Value, height = 16): void {
+  Animated.sequence([
+    Animated.timing(squash, { toValue: 1, duration: 90, useNativeDriver: NATIVE }),
+    Animated.parallel([
+      Animated.timing(squash, { toValue: -0.6, duration: 120, useNativeDriver: NATIVE }),
+      Animated.timing(y, { toValue: -height, duration: 200, easing: Easing.out(Easing.quad), useNativeDriver: NATIVE }),
+    ]),
+    Animated.timing(y, { toValue: 0, duration: 200, easing: Easing.in(Easing.quad), useNativeDriver: NATIVE }),
+    Animated.timing(squash, { toValue: 0.8, duration: 70, useNativeDriver: NATIVE }),
+    Animated.spring(squash, { toValue: 0, friction: 4, useNativeDriver: NATIVE }),
+  ]).start();
+}
+
 /** Brief fade-in-and-out pulse from 0 to 1 and back. */
 export function flash(v: Animated.Value, durationMs = 180): void {
   Animated.sequence([
     Animated.timing(v, { toValue: 1, duration: durationMs / 2, useNativeDriver: NATIVE }),
     Animated.timing(v, { toValue: 0, duration: durationMs / 2, useNativeDriver: NATIVE }),
   ]).start();
+}
+
+/** Endless linear 0 → 1 (rotations in short overlays; ambient loops use LoopView). */
+export function useSpin(periodMs: number, running = true): Animated.Value {
+  const v = useRef(new Animated.Value(0)).current;
+  useEffect(() => {
+    if (!running) return;
+    v.setValue(0);
+    const loop = Animated.loop(
+      Animated.timing(v, { toValue: 1, duration: periodMs, easing: Easing.linear, useNativeDriver: NATIVE }),
+    );
+    loop.start();
+    return () => loop.stop();
+  }, [v, periodMs, running]);
+  return v;
 }

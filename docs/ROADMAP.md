@@ -57,6 +57,7 @@ npx wrangler@4 pages deploy apps/mobile/dist --project-name rpg-for-goal --branc
 - [x] 캐릭터/수집 도감 화면, 레벨업·사망 연출 (모바일 PWA)
 - [x] 게임 디자인 제안 중 A 보스전, B 집중 콤보 구현 (결정 내용은 GAME_DESIGN.md 8장)
 - [x] 주간 리포트, 오늘 현황(남은 할당량·여유 시간)
+- [x] 홈을 보스만 잡는 방치형 레이드 화면으로 (GAME_DESIGN.md 9장). 전용 아트는 docs/ART_SPEC_RAID.md (Codex 대기)
 - [x] 푸시 알림(iPhone Web Push, PWA): 여유(마감까지 남은 시간 − 남은 할당량)가 1시간 이하가 되면 하루 한 번 "오늘 할당량까지 1시간 남음". 캐릭터 탭의 **알림 켜기**. 설정은 아래 "푸시 알림 설정"
 - [x] PC(Tauri) Windows 알림: 같은 조건으로 데스크톱 앱에서 띄우기. 앱이 켜져 있는 동안 1분마다 오늘 현황을 확인하고,
   알린 게임 날은 PC에 기억해 다시 켜도 두 번 뜨지 않는다. 설정 없음

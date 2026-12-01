@@ -6,7 +6,12 @@ export default function TabsLayout() {
     <Tabs screenOptions={TAB_THEME}>
       <Tabs.Screen
         name="index"
-        options={{ title: '오늘의 퀘스트', tabBarLabel: '홈', tabBarIcon: (p) => <TabIcon name="home" {...p} /> }}
+        options={{
+          title: '오늘의 퀘스트',
+          tabBarLabel: '홈',
+          headerShown: false,
+          tabBarIcon: (p) => <TabIcon name="home" {...p} />,
+        }}
       />
       <Tabs.Screen
         name="character"
