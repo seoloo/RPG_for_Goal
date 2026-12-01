@@ -77,7 +77,8 @@ export function useRaidDirector({
     pillar: useBurstValue(),
     banner: useBurstValue(),
   };
-  const cooldowns = useRef(new Map<SkillId, Animated.Value>(SKILLS.map((s) => [s.id, new Animated.Value(0)]))).current;
+  /** how many times each skill's cooldown has restarted in this fight (0 = idle) */
+  const [cooldowns, setCooldowns] = useState<Partial<Record<SkillId, number>>>({});
   const [fallen, setFallen] = useState<FallenFoe | null>(null);
   const [banner, setBanner] = useState<string | null>(null);
   const numbers = useDamageNumbers();
@@ -171,34 +172,30 @@ export function useRaidDirector({
   );
 
   // Skills fire on their own as soon as their cooldown runs out (idle-game AUTO).
+  // Plain timers: the cooldown curtain is a CSS animation restarted per cycle.
   useEffect(() => {
     if (!active) {
-      cooldowns.forEach((v) => v.setValue(0));
+      setCooldowns({});
       return;
     }
-    const loops: Array<Animated.CompositeAnimation> = [];
     const timers: Array<ReturnType<typeof setTimeout>> = [];
     SKILLS.forEach((skill, i) => {
-      const cd = cooldowns.get(skill.id);
-      if (!cd || level < skill.level) return;
+      if (level < skill.level) return;
       const run = () => {
-        cd.setValue(1);
-        const a = Animated.timing(cd, { toValue: 0, duration: skill.cooldownMs, easing: Easing.linear, useNativeDriver: false });
-        loops.push(a);
-        a.start(({ finished }) => {
-          if (!finished) return;
-          cast(skill);
-          run();
-        });
+        setCooldowns((c) => ({ ...c, [skill.id]: (c[skill.id] ?? 0) + 1 }));
+        timers.push(
+          setTimeout(() => {
+            cast(skill);
+            run();
+          }, skill.cooldownMs),
+        );
+        if (timers.length > 16) timers.splice(0, timers.length - 16);
       };
       // Stagger the first casts so skills do not all go off together.
       timers.push(setTimeout(run, i * 1300));
     });
-    return () => {
-      loops.forEach((a) => a.stop());
-      timers.forEach(clearTimeout);
-    };
-  }, [active, level, cast, cooldowns]);
+    return () => timers.forEach(clearTimeout);
+  }, [active, level, cast]);
 
   // Allies (companions) chip in.
   useEffect(() => {

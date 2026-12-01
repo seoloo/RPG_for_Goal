@@ -1,38 +1,8 @@
-import { useEffect, useRef } from 'react';
-import { Animated, Easing, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Link } from 'expo-router';
 import type { CharacterState, LevelProgress } from '@rpg/core';
 import { formatDamage, type Foe } from './raidModel';
-
-/** Bar whose fill follows `ratio`; a pale trail lags behind like action-game HP bars. */
-function TrailBar({ ratio, color, height, trail = true }: { ratio: number; color: string; height: number; trail?: boolean }) {
-  const r = Math.max(0, Math.min(1, ratio));
-  const fill = useRef(new Animated.Value(r)).current;
-  const lag = useRef(new Animated.Value(r)).current;
-  const shown = useRef(r);
-  useEffect(() => {
-    const up = r > shown.current;
-    shown.current = r;
-    if (up) {
-      lag.setValue(r);
-      Animated.timing(fill, { toValue: r, duration: 400, useNativeDriver: false }).start();
-      return;
-    }
-    Animated.timing(fill, { toValue: r, duration: 250, easing: Easing.out(Easing.quad), useNativeDriver: false }).start();
-    Animated.sequence([
-      Animated.delay(300),
-      Animated.timing(lag, { toValue: r, duration: 600, easing: Easing.out(Easing.quad), useNativeDriver: false }),
-    ]).start();
-  }, [r, fill, lag]);
-  const pct = (v: Animated.Value) => v.interpolate({ inputRange: [0, 1], outputRange: ['0%', '100%'] });
-  return (
-    <View style={[styles.track, { height, borderRadius: height / 2 }]}>
-      {trail ? <Animated.View style={[styles.lag, { width: pct(lag) }]} /> : null}
-      <Animated.View style={[styles.fillBar, { width: pct(fill), backgroundColor: color }]} />
-      <View style={[styles.shine, { height: Math.max(2, height / 3) }]} />
-    </View>
-  );
-}
+import { TrailBar } from './TrailBar';
 
 function PlayerPanel({ character, progress }: { character: CharacterState; progress: LevelProgress }) {
   return (
@@ -120,10 +90,6 @@ const shadow = { textShadowColor: '#000', textShadowRadius: 3, textShadowOffset:
 const styles = StyleSheet.create({
   root: { gap: 8, paddingHorizontal: 10 },
   flex: { flex: 1 },
-  track: { width: '100%', backgroundColor: '#000a', borderWidth: 1, borderColor: '#0009', overflow: 'hidden' },
-  lag: { position: 'absolute', left: 0, top: 0, bottom: 0, backgroundColor: '#fde68a' },
-  fillBar: { position: 'absolute', left: 0, top: 0, bottom: 0 },
-  shine: { position: 'absolute', left: 0, right: 0, top: 0, backgroundColor: '#ffffff38' },
   player: {
     flexDirection: 'row',
     alignItems: 'center',

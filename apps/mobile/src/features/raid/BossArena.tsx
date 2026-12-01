@@ -7,7 +7,7 @@ import type { Companion as CompanionInfo } from '@/features/collection/companion
 import { AmbientLight, AmbientMotes, type SceneMood } from '@/features/scene/AmbientLayer';
 import { Companion } from '@/features/scene/Companion';
 import { Particles } from '@/features/scene/Particles';
-import { useBreathing, usePulse, useSpin } from '@/features/scene/motion';
+import { LoopView, bobLoop } from '@/features/scene/LoopView';
 import { useHeroIdle } from '@/features/scene/useHeroIdle';
 import { ArenaHud } from './ArenaHud';
 import { BossFigure, FallingFoe } from './BossFigure';
@@ -21,6 +21,8 @@ const ART_RATIO = 1920 / 1080; // portrait scene art (docs/ART_SPEC_IDLE.md)
 const CROP_BOTTOM = 0.12;
 /** Box the hero stands in. */
 const HERO_BOX = { position: 'absolute', left: '9%', top: '46%', width: '38%', height: '32%' } as const;
+const HERO_BOB_REST = bobLoop(4, 2400);
+const HERO_BOB_FIGHT = bobLoop(3, 1200);
 const ALLY_SPOTS = [
   { left: '30%', top: '38%' },
   { left: '1%', top: '34%' },
@@ -60,10 +62,6 @@ export function BossArena({
     allies: companions.length,
     running,
   });
-  const heroBob = useBreathing(fighting ? 3 : 4, fighting ? 1200 : 2400, running);
-  const bossBob = useBreathing(fighting ? 5 : 7, fighting ? 1500 : 3000, running);
-  const rage = usePulse(1400, running && !!front?.enraged);
-  const spin = useSpin(9000, running);
   const idle = useHeroIdle(running && !fighting);
 
   const mood: SceneMood = !fighting ? 'calm' : front?.kind === 'raid' ? 'arena' : 'dungeon';
@@ -119,7 +117,7 @@ export function BossArena({
               opacity: d.fx.burst.v.interpolate({ inputRange: [0, 0.2, 1], outputRange: [0, 0.9, 0] }),
               transform: [
                 { scale: d.fx.burst.v.interpolate({ inputRange: [0, 1], outputRange: [0.4, 1.6] }) },
-                { rotate: spin.interpolate({ inputRange: [0, 1], outputRange: ['0deg', '360deg'] }) },
+                { rotate: d.fx.burst.v.interpolate({ inputRange: [0, 1], outputRange: ['0deg', '90deg'] }) },
               ],
             },
           ]}
@@ -132,11 +130,11 @@ export function BossArena({
               foe={front}
               enter={d.boss.enter}
               x={d.boss.x}
-              bob={bossBob}
               white={d.boss.white}
-              rage={rage}
               slashes={d.fx.slash.map((b) => b.v)}
               spark={d.fx.spark.v}
+              fighting={fighting}
+              running={running}
             />
           </>
         ) : null}
@@ -165,27 +163,29 @@ export function BossArena({
           />
         ))}
 
-        <Animated.View
-          style={[
-            HERO_BOX,
-            {
-              transform: [
-                { translateX: d.hero.x },
-                { translateY: Animated.add(heroBob, idle.y) },
-                { rotate: heroRotate },
-                { scaleX: idle.scaleX },
-                { scaleY: idle.scaleY },
-              ],
-            },
-          ]}
-        >
-          <Image source={heroImage} style={styles.fill} resizeMode="contain" accessibilityLabel="내 캐릭터" />
-          <Animated.Image
-            source={heroImage}
-            style={[styles.overlay, { tintColor: '#ef4444', opacity: Animated.multiply(d.hero.hurt, 0.7) }]}
-            resizeMode="contain"
-          />
-        </Animated.View>
+        <LoopView loop={fighting ? HERO_BOB_FIGHT : HERO_BOB_REST} running={running} style={HERO_BOX}>
+          <Animated.View
+            style={[
+              styles.fill,
+              {
+                transform: [
+                  { translateX: d.hero.x },
+                  { translateY: idle.y },
+                  { rotate: heroRotate },
+                  { scaleX: idle.scaleX },
+                  { scaleY: idle.scaleY },
+                ],
+              },
+            ]}
+          >
+            <Image source={heroImage} style={styles.fill} resizeMode="contain" accessibilityLabel="내 캐릭터" />
+            <Animated.Image
+              source={heroImage}
+              style={[styles.overlay, { tintColor: '#ef4444', opacity: Animated.multiply(d.hero.hurt, 0.7) }]}
+              resizeMode="contain"
+            />
+          </Animated.View>
+        </LoopView>
 
         {taunt ? (
           <View style={styles.taunt} pointerEvents="none">

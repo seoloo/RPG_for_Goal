@@ -4,24 +4,6 @@ import { Animated, Easing, Platform } from 'react-native';
 // The native driver is not available on web; transforms still animate there.
 export const NATIVE = Platform.OS !== 'web';
 
-/** Endless gentle up-down bob ("breathing") for idle characters. */
-export function useBreathing(amplitude = 4, periodMs = 2400, running = true): Animated.Value {
-  const v = useRef(new Animated.Value(0)).current;
-  useEffect(() => {
-    if (!running) return;
-    const half = periodMs / 2;
-    const loop = Animated.loop(
-      Animated.sequence([
-        Animated.timing(v, { toValue: -amplitude, duration: half, easing: Easing.inOut(Easing.sin), useNativeDriver: NATIVE }),
-        Animated.timing(v, { toValue: 0, duration: half, easing: Easing.inOut(Easing.sin), useNativeDriver: NATIVE }),
-      ]),
-    );
-    loop.start();
-    return () => loop.stop();
-  }, [v, amplitude, periodMs, running]);
-  return v;
-}
-
 /** Quick horizontal shake, e.g. when hit. */
 export function shake(v: Animated.Value, distance = 8): void {
   Animated.sequence(
@@ -104,28 +86,7 @@ export function flash(v: Animated.Value, durationMs = 180): void {
   ]).start();
 }
 
-/** Endless 0 → 1 → 0 pulse (glows, rage). Stopped while `running` is false. */
-export function usePulse(periodMs: number, running = true): Animated.Value {
-  const v = useRef(new Animated.Value(0)).current;
-  useEffect(() => {
-    if (!running) {
-      v.setValue(0);
-      return;
-    }
-    const half = periodMs / 2;
-    const loop = Animated.loop(
-      Animated.sequence([
-        Animated.timing(v, { toValue: 1, duration: half, easing: Easing.inOut(Easing.sin), useNativeDriver: NATIVE }),
-        Animated.timing(v, { toValue: 0, duration: half, easing: Easing.inOut(Easing.sin), useNativeDriver: NATIVE }),
-      ]),
-    );
-    loop.start();
-    return () => loop.stop();
-  }, [v, periodMs, running]);
-  return v;
-}
-
-/** Endless linear 0 → 1 (rotations). */
+/** Endless linear 0 → 1 (rotations in short overlays; ambient loops use LoopView). */
 export function useSpin(periodMs: number, running = true): Animated.Value {
   const v = useRef(new Animated.Value(0)).current;
   useEffect(() => {
