@@ -33,7 +33,7 @@ export interface RaidView {
   /** display damage per credited study second */
   power: number;
   /** today's numbers as the server reported them (for the boss's lines) */
-  today: { studiedMinutes: number; remainingMinutes: number; slackMinutes: number | null };
+  today: { studiedMinutes: number; remainingMinutes: number; slackMinutes: number | null; goalTitle: string | null };
   raidDaysLeft: number | null;
   raidEnraged: boolean;
 }
@@ -114,6 +114,7 @@ export function raidView(
       studiedMinutes: goals.reduce((sum, g) => sum + g.studiedMinutes, 0),
       remainingMinutes: today?.remainingMinutes ?? 0,
       slackMinutes: today ? today.slackMinutes : null,
+      goalTitle: (goals.find((g) => g.remainingMinutes > 0) ?? goals[0])?.title ?? boss?.title ?? null,
     },
     raidDaysLeft: boss ? boss.daysLeft : null,
     raidEnraged: boss?.enraged ?? false,
