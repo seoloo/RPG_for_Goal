@@ -14,6 +14,7 @@ import { BossFigure, FallingFoe } from './BossFigure';
 import { DamageNumbers } from './DamageNumbers';
 import type { RaidView } from './raidModel';
 import { SkillBar } from './SkillBar';
+import { useBossTaunts } from './useBossTaunts';
 import { useRaidDirector } from './useRaidDirector';
 
 const ART_RATIO = 1920 / 1080; // portrait scene art (docs/ART_SPEC_IDLE.md)
@@ -70,6 +71,21 @@ export function BossArena({
   const heroImage = characterImage(characterStage(character.level));
   const heroRotate = d.hero.lean.interpolate({ inputRange: [-1, 0, 1], outputRange: ['-8deg', '0deg', '10deg'] });
   const bossAlive = !!front && front.hp > 0;
+  const taunt = useBossTaunts({
+    running,
+    fighting,
+    alive: bossAlive,
+    hpRatio: front ? front.hp / front.hpMax : 0,
+    context: {
+      ...view.today,
+      streak: character.streak,
+      hp: character.hp,
+      maxHp: character.maxHp,
+      raidDaysLeft: view.raidDaysLeft,
+      raidEnraged: view.raidEnraged,
+      hour: new Date().getHours(),
+    },
+  });
   const bw = width + 24;
 
   const hint = !view.hasGoals
@@ -171,9 +187,9 @@ export function BossArena({
           />
         </Animated.View>
 
-        {d.taunt ? (
+        {taunt ? (
           <View style={styles.taunt} pointerEvents="none">
-            <Text style={styles.tauntText}>{d.taunt}</Text>
+            <Text style={styles.tauntText}>{taunt}</Text>
           </View>
         ) : null}
 
@@ -237,14 +253,15 @@ const styles = StyleSheet.create({
   pillar: { position: 'absolute', left: '52%', top: 0, width: '26%', bottom: '24%', backgroundColor: '#fde68a' },
   taunt: {
     position: 'absolute',
-    left: '38%',
+    left: '34%',
     top: '36%',
+    maxWidth: '58%',
     paddingHorizontal: 10,
     paddingVertical: 6,
     borderRadius: 12,
     backgroundColor: '#fffffff0',
   },
-  tauntText: { color: '#1f1a2e', fontWeight: '800', fontSize: 13 },
+  tauntText: { color: '#1f1a2e', fontWeight: '800', fontSize: 13, lineHeight: 18 },
   banner: { position: 'absolute', left: 0, right: 0, top: '40%', alignItems: 'center' },
   bannerText: { color: '#fcd34d', fontSize: 30, fontWeight: '900', fontStyle: 'italic', ...text },
   hud: { position: 'absolute', left: 0, right: 0 },

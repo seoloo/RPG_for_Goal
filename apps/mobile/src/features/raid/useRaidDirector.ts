@@ -9,7 +9,6 @@ import { SKILLS, type Skill, type SkillId } from './skills';
 
 const ATTACK_EVERY_MS = 900;
 const ALLY_EVERY_MS = 2600;
-const TAUNT_EVERY_MS = 6500;
 const CRIT_CHANCE = 0.15;
 
 /** Where things stand in the arena, in % of its box (see BossArena layout). */
@@ -17,15 +16,6 @@ export const SPOT = {
   boss: { x: 65, y: 46 },
   hero: { x: 28, y: 60 },
 } as const;
-
-const TAUNTS = [
-  '공부 안 하냐?',
-  '오늘도 미룰 거지?',
-  '폰이나 보자~',
-  '내일 하면 되잖아',
-  '할당량은 안 줄어든다…',
-  '조금만 쉬었다 하자~',
-];
 
 export interface FallenFoe {
   foe: Foe;
@@ -90,7 +80,6 @@ export function useRaidDirector({
   const cooldowns = useRef(new Map<SkillId, Animated.Value>(SKILLS.map((s) => [s.id, new Animated.Value(0)]))).current;
   const [fallen, setFallen] = useState<FallenFoe | null>(null);
   const [banner, setBanner] = useState<string | null>(null);
-  const [taunt, setTaunt] = useState<string | null>(null);
   const numbers = useDamageNumbers();
   const particles = useParticles();
   const { pop } = numbers;
@@ -221,29 +210,6 @@ export function useRaidDirector({
     return () => clearInterval(loop);
   }, [active, allies, power, impact, burst]);
 
-  // The boss taunts while nobody studies.
-  const alive = !!front && front.hp > 0;
-  useEffect(() => {
-    if (!running || fighting || !alive) {
-      setTaunt(null);
-      return;
-    }
-    let i = Math.floor(Math.random() * TAUNTS.length);
-    let hide: ReturnType<typeof setTimeout> | undefined;
-    const show = () => {
-      i = (i + 1) % TAUNTS.length;
-      setTaunt(TAUNTS[i] ?? null);
-      hide = setTimeout(() => setTaunt(null), 2600);
-    };
-    const first = setTimeout(show, 1500);
-    const loop = setInterval(show, TAUNT_EVERY_MS);
-    return () => {
-      clearTimeout(first);
-      clearTimeout(hide);
-      clearInterval(loop);
-    };
-  }, [running, fighting, alive, frontKey]);
-
   // A foe change mid-fight means the last one went down.
   const lastFront = useRef<Foe | null>(null);
   useEffect(() => {
@@ -292,5 +258,5 @@ export function useRaidDirector({
     }
   }, [hp]);
 
-  return { hero, boss, camera, redFlash, goldFlash, leave, fx, cooldowns, fallen, banner, taunt, numbers, particles };
+  return { hero, boss, camera, redFlash, goldFlash, leave, fx, cooldowns, fallen, banner, numbers, particles };
 }

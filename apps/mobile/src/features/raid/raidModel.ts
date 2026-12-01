@@ -32,6 +32,10 @@ export interface RaidView {
   hasGoals: boolean;
   /** display damage per credited study second */
   power: number;
+  /** today's numbers as the server reported them (for the boss's lines) */
+  today: { studiedMinutes: number; remainingMinutes: number; slackMinutes: number | null };
+  raidDaysLeft: number | null;
+  raidEnraged: boolean;
 }
 
 export interface RaidClock {
@@ -105,6 +109,15 @@ export function raidView(
   }
   const hasGoals = goals.length > 0;
   const cleared = hasGoals && done >= target;
+  const facts = {
+    today: {
+      studiedMinutes: goals.reduce((sum, g) => sum + g.studiedMinutes, 0),
+      remainingMinutes: today?.remainingMinutes ?? 0,
+      slackMinutes: today ? today.slackMinutes : null,
+    },
+    raidDaysLeft: boss ? boss.daysLeft : null,
+    raidEnraged: boss?.enraged ?? false,
+  };
 
   if (hasGoals && !cleared && today) {
     const weekday = weekdayOf(today.localDay);
@@ -124,10 +137,11 @@ export function raidView(
       cleared,
       hasGoals,
       power,
+      ...facts,
     };
   }
 
-  if (raid && raid.hp > 0) return { front: raid, backdrop: null, cleared, hasGoals, power };
+  if (raid && raid.hp > 0) return { front: raid, backdrop: null, cleared, hasGoals, power, ...facts };
 
   if (cleared) {
     const blockSec = BALANCE.studyBlockMinutes * 60;
@@ -149,10 +163,11 @@ export function raidView(
         cleared,
         hasGoals,
         power,
+        ...facts,
       };
     }
   }
-  return { front: raid, backdrop: null, cleared, hasGoals, power };
+  return { front: raid, backdrop: null, cleared, hasGoals, power, ...facts };
 }
 
 /** 1234567 -> "1.23M", 45600 -> "45.6K" (idle-game style). */
