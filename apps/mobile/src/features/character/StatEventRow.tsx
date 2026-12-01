@@ -1,14 +1,17 @@
 import { StyleSheet, Text, View } from 'react-native';
 import type { StatEvent } from '@rpg/api';
 import { eventLabel } from './eventLabels';
+import { eventReason } from './eventReason';
 
 const fmt = new Intl.DateTimeFormat('ko-KR', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' });
 
 export function StatEventRow({ event }: { event: StatEvent }) {
+  const why = eventReason(event);
   return (
     <View style={styles.row}>
       <View style={styles.left}>
         <Text style={styles.label}>{eventLabel(event.reason)}</Text>
+        {why ? <Text style={styles.why}>{why}</Text> : null}
         <Text style={styles.time}>{fmt.format(new Date(event.occurredAt))}</Text>
       </View>
       <View style={styles.right}>
@@ -37,7 +40,8 @@ const styles = StyleSheet.create({
     borderBottomWidth: StyleSheet.hairlineWidth,
     borderColor: '#8886',
   },
-  left: { gap: 2 },
+  left: { gap: 2, flex: 1, paddingRight: 8 },
+  why: { fontSize: 13, opacity: 0.85 },
   right: { alignItems: 'flex-end', gap: 2 },
   label: { fontWeight: '600' },
   time: { fontSize: 12, opacity: 0.6 },

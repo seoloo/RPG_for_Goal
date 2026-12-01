@@ -17,7 +17,7 @@ export default function CharacterScreen() {
         <Text>{error ?? '불러오는 중...'}</Text>
       )}
       <QuotaReminderToggle />
-      <Text style={styles.heading}>최근 기록</Text>
+      <Text style={styles.heading}>최근 기록 (XP·HP가 바뀐 이유)</Text>
       {eventsError ? <Text style={styles.error}>{eventsError}</Text> : null}
       {events?.length === 0 ? <Text style={styles.empty}>아직 기록이 없습니다.</Text> : null}
       {events?.map((e, i) => <StatEventRow key={`${e.occurredAt}-${i}`} event={e} />)}

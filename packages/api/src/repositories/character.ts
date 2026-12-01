@@ -11,12 +11,61 @@ interface CharacterRow {
   deaths: number;
 }
 
+/** Why an XP/HP change happened. Which fields are set depends on `reason`. */
+export interface StatEventDetail {
+  /** distraction: normalized app key such as `web:youtube` */
+  appKey?: string;
+  /** distraction: minutes used; signal_lost: minutes without signal */
+  minutes?: number;
+  /** distraction: when the app was opened */
+  startedAt?: string;
+  /** signal_lost: the gap hit the damage cap, so it was at least `minutes` */
+  capped?: boolean;
+  goalTitle?: string;
+  /** agent_missing: the PC whose agent stopped answering */
+  deviceName?: string;
+  targetMinutes?: number;
+  studiedMinutes?: number;
+}
+
 export interface StatEvent {
   occurredAt: string;
   xpDelta: number;
   hpDelta: number;
   reason: string;
+  detail: StatEventDetail | null;
 }
+
+interface StatEventRow {
+  occurred_at: string;
+  xp_delta: number;
+  hp_delta: number;
+  reason: string;
+  detail: {
+    app_key?: string;
+    minutes?: number;
+    started_at?: string;
+    capped?: boolean;
+    goal_title?: string;
+    device_name?: string | null;
+    target_minutes?: number | null;
+    studied_minutes?: number | null;
+  } | null;
+}
+
+const toDetail = (d: StatEventRow['detail']): StatEventDetail | null =>
+  d
+    ? {
+        appKey: d.app_key,
+        minutes: d.minutes,
+        startedAt: d.started_at,
+        capped: d.capped,
+        goalTitle: d.goal_title,
+        deviceName: d.device_name ?? undefined,
+        targetMinutes: d.target_minutes ?? undefined,
+        studiedMinutes: d.studied_minutes ?? undefined,
+      }
+    : null;
 
 /** Read-only by design: XP/HP are changed exclusively by the server. */
 export function createCharacterRepository(sb: SupabaseClient) {
@@ -35,19 +84,15 @@ export function createCharacterRepository(sb: SupabaseClient) {
       };
     },
 
+    /** Newest first, each with the reason behind it (server: get_stat_history). */
     async recentEvents(limit = 30): Promise<StatEvent[]> {
-      const rows = unwrap<Array<{ occurred_at: string; xp_delta: number; hp_delta: number; reason: string }>>(
-        await sb
-          .from('stat_events')
-          .select('occurred_at, xp_delta, hp_delta, reason')
-          .order('occurred_at', { ascending: false })
-          .limit(limit),
-      );
+      const rows = unwrap<StatEventRow[]>(await sb.rpc('get_stat_history', { p_limit: limit }));
       return rows.map((r) => ({
         occurredAt: r.occurred_at,
         xpDelta: r.xp_delta,
         hpDelta: r.hp_delta,
         reason: r.reason,
+        detail: toDetail(r.detail),
       }));
     },
   };

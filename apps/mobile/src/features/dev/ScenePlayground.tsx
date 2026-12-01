@@ -38,8 +38,8 @@ const FAKE_COLLECTION: CollectionEntry[] = [
 
 const FAKE_REVEAL: Reveal = {
   events: [
-    { occurredAt: '2026-12-01T00:00:00Z', xpDelta: 520, hpDelta: 20, reason: 'day_success' },
-    { occurredAt: '2026-12-01T00:00:01Z', xpDelta: 60, hpDelta: 0, reason: 'combo_bonus' },
+    { occurredAt: '2026-12-01T00:00:00Z', xpDelta: 520, hpDelta: 20, reason: 'day_success', detail: null },
+    { occurredAt: '2026-12-01T00:00:01Z', xpDelta: 60, hpDelta: 0, reason: 'combo_bonus', detail: null },
   ],
   newItems: [
     { id: 'dragon_deadline', name: '마감 드래곤', rarity: 'epic', count: 1, firstObtained: '2026-12-01' },
