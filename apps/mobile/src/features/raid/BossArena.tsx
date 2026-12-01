@@ -250,8 +250,8 @@ const styles = StyleSheet.create({
   pillar: { position: 'absolute', left: '52%', top: 0, width: '26%', bottom: '24%', backgroundColor: '#fde68a' },
   taunt: {
     position: 'absolute',
-    left: '40%',
-    top: '30%',
+    left: '38%',
+    top: '36%',
     paddingHorizontal: 10,
     paddingVertical: 6,
     borderRadius: 12,
