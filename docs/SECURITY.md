@@ -18,7 +18,10 @@
   - 사용자 ID를 인자로 받지 않고 `auth.uid()`에서만 가져옴
   - 받은 모든 ID(기기, 목표, 세션)의 소유권을 확인
 - 시간은 전부 DB의 `now()`. 클라이언트가 보낸 시각은 활동 기록의 범위(24시간 이내, 미래 불가, 최대 12시간)를 통과해야만 쓴다.
-- `stat_events`는 추가만 되는 감사 로그 — 모든 XP/HP 변화의 이유가 남는다.
+- `stat_events`는 추가만 되는 감사 로그 — 모든 XP/HP 변화의 이유가 남는다. 앱의 캐릭터 탭은
+  `get_stat_history()`로 각 변화의 이유(어떤 딴짓 앱 몇 분, 신호 끊김 몇 분, 어느 목표 몇 분 부족)를 보여 준다.
+- **최소 수집(서버가 보장)**: `record_activity`는 딴짓으로 분류된 앱만 이름으로 저장하고 나머지는
+  `<플랫폼>:other`로 저장한다. 오래된 클라이언트가 이름을 보내도 서버에 남지 않는다.
 
 ### 키 관리
 
@@ -36,7 +39,7 @@
 - Rust는 OS 접근(포그라운드 창, 자격 증명 저장소)만 담당. 명령은 4개다. `secret_get/set/delete`는 `sb-` 접두사 키만 허용.
   `minimize_foreground(exe, title)`는 지금 맨 앞 창의 exe와 제목이 받은 값과 정확히 같을 때만 그 창을 최소화한다
   (길이·경로 문자·NUL 검사, 감시 앱 자신의 창은 건드리지 않음). 창을 닫거나 프로세스를 끝내는 명령은 없다.
-- Capabilities에 필요한 권한만 명시 (`core:default`, autostart 2개, `notification:allow-notify`).
+- Capabilities에 필요한 권한만 명시 (`core:default`, `autostart:allow-enable`, `notification:allow-notify`).
   데스크톱은 알림 권한 요청이 필요 없어 알림 표시 권한 하나만 둔다. 알림 문구에 개인정보는 없다.
 - CSP로 Supabase 도메인 외 네트워크 차단, `freezePrototype` 활성화.
 - 파일 시스템, 셸 실행 플러그인 없음.
@@ -55,3 +58,17 @@
 - [ ] `.env*` 파일은 커밋 금지 (`.gitignore`에 포함됨). 실수로 올렸다면 키를 즉시 재발급
 - [ ] GitHub 저장소 Secret scanning / Dependabot 켜기
 - [ ] 새 테이블을 만들면 같은 마이그레이션에서 RLS + 정책 + `revoke` 작성
+- [ ] 기기 목록에서 안 쓰는 기기(옛 PC 빌드, 테스트 기기)는 폐기(`revoke_device`)
+
+## 변경할 때마다 (사람이든 AI든)
+
+새 기능이 아래 중 하나라도 건드리면 커밋 전에 확인하고, 해당하면 이 문서를 같은 커밋에서 고친다.
+
+| 건드리는 것 | 확인할 것 |
+| --- | --- |
+| 기기 밖으로 나가는 데이터 | 앱 키와 시각 말고 새로 나가는 값이 있는가? 있으면 왜 꼭 필요한가? 딴짓이 아닌 앱 이름은 안 나가는가? |
+| 새 public RPC | `security definer` + `set search_path = ''` + `auth.uid()` + 받은 ID 소유권 확인 + anon revoke. 다른 사용자로 호출해 빈 결과인지 PGlite로 확인 |
+| 새 테이블 | RLS + 본인 행 select + anon revoke + authenticated의 insert/update/delete revoke |
+| Tauri 명령 / capability | 입력 검증, 할 수 있는 일이 최소인가(닫기·종료·파일 접근 없음), 권한 하나씩만 추가 |
+| 비밀값 | 코드·로그·채팅·커밋에 안 나오는가. 비밀값은 사용자가 직접 넣는다 |
+| 화면의 오류 문구 | `errorText()`로 오류 코드만. DB 원문 없음 |

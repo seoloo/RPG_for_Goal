@@ -4,6 +4,7 @@ import { sendNotification } from '@tauri-apps/plugin-notification';
 import { appKeyFromDesktop } from '@rpg/core';
 import type { BlockingState } from '@rpg/api';
 import { api } from '../lib/api';
+import { setDistractionKeys } from './distraction-keys';
 
 /**
  * Minimizes a distraction window when the server would charge HP for it: during
@@ -68,6 +69,7 @@ export async function startDistractionBlocker(): Promise<() => void> {
   const refresh = async () => {
     try {
       state = await api.activity.blockingState();
+      setDistractionKeys(state.distractionKeys);
     } catch {
       // Offline or signed out for a moment: keep the last known state.
       return;

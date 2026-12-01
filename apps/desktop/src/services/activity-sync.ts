@@ -1,6 +1,7 @@
 import { listen } from '@tauri-apps/api/event';
 import { appKeyFromDesktop, type ActivitySegment } from '@rpg/core';
 import { api } from '../lib/api';
+import { hasDistractionKeys, maskAppKey } from './distraction-keys';
 
 /** Payload emitted by src-tauri/src/watcher. Title stays on this machine. */
 interface ForegroundSegment {
@@ -33,12 +34,17 @@ export async function startActivitySync(deviceId: string): Promise<() => void> {
   });
 
   const flush = async () => {
-    if (flushing || buffer.length === 0) return;
+    // Wait for the distraction list: without it every app would be masked.
+    if (flushing || buffer.length === 0 || !hasDistractionKeys()) return;
     flushing = true;
     const batch = buffer;
     buffer = [];
     try {
-      await api.activity.report(deviceId, batch);
+      // Only distraction apps leave this PC by name; everything else is `<platform>:other`.
+      await api.activity.report(
+        deviceId,
+        batch.map((s) => ({ ...s, appKey: maskAppKey(s.appKey) })),
+      );
     } catch {
       buffer = batch.concat(buffer); // retry next round; server dedupes
     } finally {
