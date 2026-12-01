@@ -52,6 +52,27 @@ const IDLE_LINES = [
   '결심은 매일 하지. 실천은 언제 해?',
   '변명은 벌써 준비해 뒀지?',
   '시작이 반이라며. 넌 아직 0이야.',
+  // mockery
+  '또 폰 들었네. 손이 먼저 기억하는구나.',
+  '네 의지력은 알림 하나보다 약해.',
+  '오늘도 "내일부터"야? 그 내일은 언제 와?',
+  '스크롤 내리는 손가락만 부지런하네.',
+  '책상 앞에 앉는 게 시험보다 어렵지?',
+  '계획 세우는 게 취미야? 실행은 안 하고.',
+  '지금 쉬는 거 아니야. 도망치는 거야.',
+  '넌 시험이 무서운 게 아니라 노력이 귀찮은 거야.',
+  '이러다 또 시험 전날 밤새겠네. 익숙하지?',
+  '오늘 공부 시간, 누구한테 자랑할 수 있어?',
+  '열정은 접수하던 날에만 있었지.',
+  '지금 보는 그 영상, 시험엔 안 나와.',
+  '게으름도 재능이라면 넌 천재야.',
+  '너 같은 응시자 덕분에 합격률이 유지되는 거야.',
+  '포기도 습관이야. 넌 벌써 프로고.',
+  '나한테 지는 애가 시험은 이기겠어?',
+  '네 HP 깎이는 소리, 듣기 좋다.',
+  '침대, 폰, 그리고 나. 셋이서 널 이기는 중이야.',
+  '이 순간에도 합격 확률이 떨어지는 중이야.',
+  '한숨 쉴 시간에 한 줄이라도 읽어.',
 ];
 
 /** Lines built from today's numbers and your goal: the ones that sting. */
@@ -110,19 +131,57 @@ export function idleTaunts(c: TauntContext): string[] {
   return [...IDLE_LINES, ...own, ...own];
 }
 
-/** What the boss groans while you hit it, by how much HP it has left (0..1). */
-export function hurtLines(hpRatio: number): string[] {
-  if (hpRatio > 0.6) return ['겨우 그거야? 합격은 한참 멀었어.', '금방 지칠걸?', '폰 알림 왔다~ 안 봐?'];
-  if (hpRatio > 0.25) return ['윽… 제법인데?', '잠깐! 조금만 쉬었다 해!', '이, 이럴 리가…'];
-  return ['안 돼… 여기서 끝낼 순 없어!', '폰 한 번만 보고 와…!', '제발… 내일 해…!'];
-}
+/** What the boss says while you hit it, by how much HP it has left: sneering, then rattled, then begging. */
+const HURT_LINES: Readonly<Record<'strong' | 'shaken' | 'desperate', readonly string[]>> = {
+  strong: [
+    '겨우 그거야? 합격은 한참 멀었어.',
+    '금방 지칠걸?',
+    '폰 알림 왔다~ 안 봐?',
+    '집중하는 척 그만해. 다 보여.',
+    '그 문제 3분째 보고 있지? 모르는 거 맞잖아.',
+    '이 정도 공격으로 날 쓰러뜨리겠다고? 웃기네.',
+    '어차피 오늘 본 거 내일이면 까먹어.',
+    '눈은 책에, 머리는 딴 데. 다 들켰어.',
+    '방금 하품했지? 벌써 한계야?',
+    '이 페이스면 시험 끝나고 나서야 날 잡겠다.',
+    '유튜브에 더 쉬운 설명 있을걸? 찾아보러 가.',
+    '공부하는 시간보다 시계 보는 시간이 더 길어.',
+    '한 대 칠 때마다 너도 지치는 거 알아?',
+  ],
+  shaken: [
+    '윽… 제법인데?',
+    '잠깐! 조금만 쉬었다 해!',
+    '이, 이럴 리가…',
+    '어, 어쩌다 맞은 거야. 실력 아니야.',
+    '물 한 잔만 마시고 와. 딱 5분만.',
+    '이 정도 했으면 오늘은 충분하지 않아?',
+    '너무 무리하면 내일 못 해. 그러니까 그만해.',
+    '단톡방에 메시지 쌓였을걸? 궁금하지?',
+    '잠깐, 휴전하자. 10분만.',
+    '끈질기네… 그래 봤자 시험은 못 붙어.',
+    '아까 그 문제 틀렸지? 그거 시험에 나온다.',
+    '네가 이렇게 오래 앉아 있을 리가 없는데…',
+    '침대가 널 부르고 있어. 들리지?',
+  ],
+  desperate: [
+    '안 돼… 여기서 끝낼 순 없어!',
+    '폰 한 번만 보고 와…!',
+    '제발… 내일 해…!',
+    '그만! 오늘 할 만큼 했잖아!',
+    '쇼츠 하나만… 딱 하나만 보고 와!',
+    '이렇게 열심히 하면 반칙이지!',
+    '내일의 네가 대신 해 줄 거야… 제발…',
+    '이번 한 번만 봐줘… 응?',
+    '여기까지 온 것도 대단해. 이제 쉬어도 돼.',
+    '너, 원래 이런 애 아니었잖아…!',
+    '조금만 쉬면 더 잘될 거야. 진짜야…!',
+    '떨어질 사람이 왜 이렇게 열심이야…!',
+    '마지막 한 대는 내일 때려… 부탁이야…',
+  ],
+};
 
-/** Random pick that avoids repeating the last line. */
-export function pickLine(lines: readonly string[], last: string | null): string | null {
-  if (lines.length === 0) return null;
-  for (let i = 0; i < 4; i += 1) {
-    const line = lines[Math.floor(Math.random() * lines.length)] ?? null;
-    if (line !== last) return line;
-  }
-  return lines[0] ?? null;
+export function hurtLines(hpRatio: number): readonly string[] {
+  if (hpRatio > 0.6) return HURT_LINES.strong;
+  if (hpRatio > 0.25) return HURT_LINES.shaken;
+  return HURT_LINES.desperate;
 }

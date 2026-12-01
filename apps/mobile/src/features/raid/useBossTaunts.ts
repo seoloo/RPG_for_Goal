@@ -1,9 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
-import { hurtLines, idleTaunts, pickLine, type TauntContext } from './taunts';
+import { pickFresh } from './pickFresh';
+import { hurtLines, idleTaunts, type TauntContext } from './taunts';
 
 const IDLE_EVERY_MS = 6000;
 const FIGHT_EVERY_MS = 11000;
 const SHOWN_MS = 3200;
+/** Lines said lately, across fights and rests, so a new fight does not reopen with the same line. */
+const RECENT_MAX = 40;
 
 /**
  * The boss's speech bubble: needling lines built from today's numbers while
@@ -27,17 +30,18 @@ export function useBossTaunts({
   // Latest inputs without restarting the timer every clock tick.
   const latest = useRef({ context, hpRatio, fighting });
   latest.current = { context, hpRatio, fighting };
+  const recent = useRef<string[]>([]);
 
   useEffect(() => {
     // A new situation (fight started or ended) clears whatever was being said.
     setLine(null);
     if (!running || !alive) return;
-    let last: string | null = null;
     let hide: ReturnType<typeof setTimeout> | undefined;
     const say = () => {
       const now = latest.current;
-      last = pickLine(now.fighting ? hurtLines(now.hpRatio) : idleTaunts(now.context), last);
-      setLine(last);
+      const next = pickFresh(now.fighting ? hurtLines(now.hpRatio) : idleTaunts(now.context), recent.current);
+      if (next) recent.current = [...recent.current, next].slice(-RECENT_MAX);
+      setLine(next);
       clearTimeout(hide);
       hide = setTimeout(() => setLine(null), SHOWN_MS);
     };
