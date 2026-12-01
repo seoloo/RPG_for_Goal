@@ -42,7 +42,8 @@ export default function HomeScreen() {
   const power = usePowerSave(fighting);
   const insets = useSafeAreaInsets();
   const { height } = useWindowDimensions();
-  const arenaHeight = Math.max(440, Math.min(640, height * 0.64));
+  // A bit under 60% of the screen: the study button and today's card stay in view on a phone.
+  const arenaHeight = Math.max(400, Math.min(600, height * 0.58));
 
   return (
     <View
