@@ -2,9 +2,13 @@ import { useEffect, useMemo, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { levelForXp, levelProgress, maxHpForLevel, xpAtLevelStart, type CharacterState } from '@rpg/core';
 import type { BossStatus, CollectionEntry, TodayStatus } from '@rpg/api';
+import { MilestoneOverlay } from '@/features/character/MilestoneOverlay';
+import type { ShownMilestone } from '@/features/character/useMilestones';
 import { companionSlots, pickCompanions } from '@/features/collection/companion';
 import { BossArena } from '@/features/raid/BossArena';
 import { useRaidClock } from '@/features/raid/useRaidClock';
+import { SettlementReveal } from '@/features/reveal/SettlementReveal';
+import type { Reveal } from '@/features/reveal/useSettlementReveal';
 
 const TARGET_MIN = 120;
 const HEARTBEAT_MS = 60_000;
@@ -29,6 +33,19 @@ const FAKE_COLLECTION: CollectionEntry[] = [
   { id: 'dragon_deadline', name: '마감 드래곤', rarity: 'epic', count: 1, firstObtained: '2026-11-25' },
   { id: 'slime_ink', name: '잉크 슬라임', rarity: 'common', count: 5, firstObtained: '2026-11-10' },
 ];
+
+const FAKE_REVEAL: Reveal = {
+  events: [
+    { occurredAt: '2026-12-01T00:00:00Z', xpDelta: 520, hpDelta: 20, reason: 'day_success' },
+    { occurredAt: '2026-12-01T00:00:01Z', xpDelta: 60, hpDelta: 0, reason: 'combo_bonus' },
+  ],
+  newItems: [
+    { id: 'dragon_deadline', name: '마감 드래곤', rarity: 'epic', count: 1, firstObtained: '2026-12-01' },
+    { id: 'crown_pass', name: '합격의 왕관', rarity: 'legendary', count: 1, firstObtained: '2026-12-01' },
+  ],
+  seenAt: '2026-12-01T00:00:01Z',
+  snapshot: {},
+};
 
 function Btn({ label, onPress }: { label: string; onPress: () => void }) {
   return (
@@ -55,6 +72,8 @@ export function ScenePlayground() {
   const [studied, setStudied] = useState(37);
   const [fetchedAt, setFetchedAt] = useState(() => Date.now());
   const [boss, setBoss] = useState<'none' | 'calm' | 'enraged'>('calm');
+  const [milestone, setMilestone] = useState<ShownMilestone | null>(null);
+  const [reveal, setReveal] = useState<Reveal | null>(null);
 
   const credit = (minutes: number) => {
     setStudied((m) => m + minutes);
@@ -118,8 +137,13 @@ export function ScenePlayground() {
           <Btn label="Lv 1" onPress={() => setLevel(1)} />
           <Btn label="Lv 10" onPress={() => setLevel(10)} />
           <Btn label="Lv 20" onPress={() => setLevel(20)} />
+          <Btn label="레벨업 연출" onPress={() => setMilestone({ milestone: { kind: 'level_up', from: level, to: level + 1 }, xpLost: null })} />
+          <Btn label="사망 연출" onPress={() => setMilestone({ milestone: { kind: 'death', times: 1, level }, xpLost: 420 })} />
+          <Btn label="정산 연출" onPress={() => setReveal(FAKE_REVEAL)} />
         </View>
       </ScrollView>
+      <SettlementReveal reveal={reveal} onClose={() => setReveal(null)} />
+      <MilestoneOverlay shown={milestone} onClose={() => setMilestone(null)} />
     </View>
   );
 }

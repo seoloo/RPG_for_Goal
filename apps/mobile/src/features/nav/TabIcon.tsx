@@ -1,11 +1,13 @@
-import { Image, type ColorValue } from 'react-native';
+import { useEffect, useRef } from 'react';
+import { Animated, type ColorValue } from 'react-native';
 import { TAB_ICON } from '@/features/art/images';
+import { NATIVE } from '@/features/scene/motion';
 
 const ACTIVE = '#fcd34d';
 const INACTIVE = '#9ca3af';
 const BAR = '#1f1a2e';
 
-/** Shared look for the tab screens: dark game-style header and tab bar. */
+/** Shared look for the tab screens: dark game-style header and tab bar, cross-fade between tabs. */
 export const TAB_THEME = {
   headerStyle: { backgroundColor: BAR },
   headerTintColor: '#fff',
@@ -14,9 +16,44 @@ export const TAB_THEME = {
   tabBarActiveTintColor: ACTIVE,
   tabBarInactiveTintColor: INACTIVE,
   tabBarLabelStyle: { fontWeight: '700' as const, fontSize: 11 },
+  animation: 'fade' as const,
 };
 
-/** White silhouette icon (docs/ART_SPEC_IDLE.md) tinted by the tab state. */
-export function TabIcon({ name, color, size }: { name: keyof typeof TAB_ICON; color: ColorValue; size: number }) {
-  return <Image source={TAB_ICON[name]} style={{ width: size, height: size, tintColor: color }} resizeMode="contain" />;
+/** White silhouette icon (docs/ART_SPEC_IDLE.md) tinted by the tab state; it hops when its tab is picked. */
+export function TabIcon({
+  name,
+  color,
+  size,
+  focused,
+}: {
+  name: keyof typeof TAB_ICON;
+  color: ColorValue;
+  size: number;
+  focused: boolean;
+}) {
+  const v = useRef(new Animated.Value(focused ? 1 : 0)).current;
+  useEffect(() => {
+    if (!focused) {
+      Animated.timing(v, { toValue: 0, duration: 150, useNativeDriver: NATIVE }).start();
+      return;
+    }
+    v.setValue(0);
+    Animated.spring(v, { toValue: 1, friction: 3, tension: 160, useNativeDriver: NATIVE }).start();
+  }, [focused, v]);
+
+  return (
+    <Animated.Image
+      source={TAB_ICON[name]}
+      style={{
+        width: size,
+        height: size,
+        tintColor: color,
+        transform: [
+          { translateY: v.interpolate({ inputRange: [0, 0.5, 1], outputRange: [0, -6, -2] }) },
+          { scale: v.interpolate({ inputRange: [0, 0.5, 1], outputRange: [1, 1.3, 1.12] }) },
+        ],
+      }}
+      resizeMode="contain"
+    />
+  );
 }
