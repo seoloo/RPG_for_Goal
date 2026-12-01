@@ -2,6 +2,7 @@
 //! which classifies and uploads them. Rust owns only OS access; game logic
 //! stays in TypeScript (@rpg/core) so every platform shares it.
 
+mod power;
 mod secure_store;
 mod watcher;
 
@@ -27,9 +28,11 @@ pub fn run() {
             secure_store::secret_set,
             secure_store::secret_delete,
             watcher::minimize_foreground,
+            power::ack_offline,
         ])
         .setup(|app| {
             watcher::spawn(app.handle().clone());
+            power::spawn(app.handle().clone());
             Ok(())
         })
         // Closing the window only hides it; the watcher keeps running.

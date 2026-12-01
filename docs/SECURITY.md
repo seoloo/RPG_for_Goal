@@ -36,9 +36,11 @@
 
 ### 데스크톱 앱 (Tauri)
 
-- Rust는 OS 접근(포그라운드 창, 자격 증명 저장소)만 담당. 명령은 4개다. `secret_get/set/delete`는 `sb-` 접두사 키만 허용.
+- Rust는 OS 접근(포그라운드 창, 자격 증명 저장소)만 담당. 명령은 5개다. `secret_get/set/delete`는 `sb-` 접두사 키만 허용.
   `minimize_foreground(exe, title)`는 지금 맨 앞 창의 exe와 제목이 받은 값과 정확히 같을 때만 그 창을 최소화한다
   (길이·경로 문자·NUL 검사, 감시 앱 자신의 창은 건드리지 않음). 창을 닫거나 프로세스를 끝내는 명령은 없다.
+  `ack_offline()`은 인자가 없고, Windows 종료·로그오프·절전 직전에 "정상 오프라인" 신호를 보냈다는 확인만 받는다
+  (숨은 최상위 창이 `WM_QUERYENDSESSION`/`WM_POWERBROADCAST`를 받아 최대 3.5초 기다림). 강제 종료는 신호를 못 보내므로 여전히 감점된다.
 - Capabilities에 필요한 권한만 명시 (`core:default`, `autostart:allow-enable`, `notification:allow-notify`).
   데스크톱은 알림 권한 요청이 필요 없어 알림 표시 권한 하나만 둔다. 알림 문구에 개인정보는 없다.
 - CSP로 Supabase 도메인 외 네트워크 차단, `freezePrototype` 활성화.

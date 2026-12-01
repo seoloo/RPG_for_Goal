@@ -61,7 +61,7 @@ npx wrangler@4 pages deploy apps/mobile/dist --project-name rpg-for-goal --branc
 - [x] 푸시 알림(iPhone Web Push, PWA): 여유(마감까지 남은 시간 − 남은 할당량)가 1시간 이하가 되면 하루 한 번 "오늘 할당량까지 1시간 남음". 캐릭터 탭의 **알림 켜기**. 설정은 아래 "푸시 알림 설정"
 - [x] PC(Tauri) Windows 알림: 같은 조건으로 데스크톱 앱에서 띄우기. 앱이 켜져 있는 동안 1분마다 오늘 현황을 확인하고,
   알린 게임 날은 PC에 기억해 다시 켜도 두 번 뜨지 않는다. 설정 없음
-- [ ] 클라우드 DB에 2단계 마이그레이션 적용, 웹 재배포, 실제 화면 확인
+- [x] 클라우드 DB에 2단계 마이그레이션 적용, 웹 재배포, 실제 화면 확인
 
 ### 푸시 알림 설정 (한 번만)
 
@@ -104,7 +104,8 @@ select vault.create_secret('<붙여넣기>', 'push_cron_secret');
 - [x] 0원 차단: PC 감시 앱이 딴짓 창을 5초 뒤 최소화, iPhone 단축어에 "홈 화면으로 이동" 안내 (GAME_DESIGN.md 3장)
 - [ ] (결정 시 $99) iOS Screen Time 네이티브 모듈 + 차단 모드
 - [ ] Android UsageStats 모듈 + APK 배포
-- [ ] PC: 브라우저 확장으로 정확한 도메인, 유휴 감지, OS 종료 시 정상 오프라인 신호
+- [x] PC: OS 종료·로그오프·절전 시 정상 오프라인 신호 (공부 중 PC를 꺼도 감점 없음)
+- [ ] PC: 브라우저 확장으로 정확한 도메인, 유휴 감지
 - [ ] macOS 포그라운드 감지
 
 ## 비용 정리

@@ -38,7 +38,7 @@ function Agent() {
       await enable();
       const deviceId = await ensureDeviceId();
       setDeviceId(deviceId);
-      stopPresence = startPresence(deviceId);
+      stopPresence = await startPresence(deviceId);
       stopSync = await startActivitySync(deviceId);
       stopBlocker = await startDistractionBlocker();
       setStatus('watching');
