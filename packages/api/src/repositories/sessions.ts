@@ -17,15 +17,17 @@ export function createSessionRepository(sb: SupabaseClient) {
       return unwrap<number>(await sb.rpc('end_session', { p_session: sessionId }));
     },
 
-    async active(): Promise<{ id: string; goalId: string; creditedSeconds: number } | null> {
-      const row = unwrap<{ id: string; goal_id: string; credited_seconds: number } | null>(
+    async active(): Promise<{ id: string; goalId: string; deviceId: string; creditedSeconds: number } | null> {
+      const row = unwrap<{ id: string; goal_id: string; device_id: string; credited_seconds: number } | null>(
         await sb
           .from('study_sessions')
-          .select('id, goal_id, credited_seconds')
+          .select('id, goal_id, device_id, credited_seconds')
           .eq('status', 'active')
           .maybeSingle(),
       );
-      return row ? { id: row.id, goalId: row.goal_id, creditedSeconds: row.credited_seconds } : null;
+      return row
+        ? { id: row.id, goalId: row.goal_id, deviceId: row.device_id, creditedSeconds: row.credited_seconds }
+        : null;
     },
   };
 }

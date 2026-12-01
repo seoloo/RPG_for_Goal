@@ -6,6 +6,7 @@ import { api } from './lib/api';
 import { ensureDeviceId, startPresence } from './services/device';
 import { startActivitySync } from './services/activity-sync';
 import { startDistractionBlocker } from './services/distraction-blocker';
+import { StudyPanel } from './session/StudyPanel';
 import { startQuotaReminder } from './services/quota-reminder';
 
 export function App() {
@@ -23,6 +24,7 @@ export function App() {
 function Agent() {
   const [character, setCharacter] = useState<CharacterState | null>(null);
   const [status, setStatus] = useState('starting');
+  const [deviceId, setDeviceId] = useState<string | null>(null);
   // Only the error code is shown: raw server messages stay out of the UI.
   const [loadError, setLoadError] = useState<string | null>(null);
 
@@ -35,6 +37,7 @@ function Agent() {
       // it points the startup entry at this exe, replacing one left by an older build.
       await enable();
       const deviceId = await ensureDeviceId();
+      setDeviceId(deviceId);
       stopPresence = startPresence(deviceId);
       stopSync = await startActivitySync(deviceId);
       stopBlocker = await startDistractionBlocker();
@@ -75,6 +78,10 @@ function Agent() {
         </section>
       ) : null}
       {loadError ? <p style={{ color: '#d33' }}>캐릭터 정보를 불러오지 못했습니다. (오류 코드: {loadError})</p> : null}
+      <StudyPanel deviceId={deviceId} />
+      <p style={{ opacity: 0.7, fontSize: 13 }}>
+        딴짓 목록에 있는 앱만 이름이 서버로 갑니다. 나머지 프로그램은 '기타'로만 기록되고, 창 제목은 이 PC 밖으로 나가지 않습니다.
+      </p>
       <p style={{ opacity: 0.7 }}>창을 닫아도 백그라운드에서 계속 감시합니다. 강제 종료하면 HP가 깎입니다.</p>
     </main>
   );

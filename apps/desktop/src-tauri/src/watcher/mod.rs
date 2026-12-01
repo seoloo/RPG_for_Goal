@@ -15,6 +15,10 @@ use tauri::{AppHandle, Emitter};
 pub const SEGMENT_EVENT: &str = "activity://segment";
 /// Emitted as soon as the foreground window changes, for the distraction blocker.
 pub const FOREGROUND_EVENT: &str = "activity://foreground";
+/// Steady clock for the web UI (study-session heartbeats). A hidden webview
+/// throttles its own timers; an event from this thread still arrives on time.
+pub const TICK_EVENT: &str = "app://tick";
+const TICK_MS: u64 = 30_000;
 const POLL_INTERVAL: Duration = Duration::from_secs(2);
 const MAX_SEGMENT_MS: u64 = 60_000;
 const MAX_EXE_LEN: usize = 260;
@@ -44,8 +48,13 @@ struct SegmentPayload {
 pub fn spawn(app: AppHandle) {
     std::thread::spawn(move || {
         let mut current: Option<(Foreground, u64)> = None;
+        let mut last_tick = 0u64;
         loop {
             let now = now_ms();
+            if now.saturating_sub(last_tick) >= TICK_MS {
+                last_tick = now;
+                let _ = app.emit(TICK_EVENT, ());
+            }
             let fg = read_foreground();
 
             let changed = match (&current, &fg) {
