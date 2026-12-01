@@ -7,23 +7,27 @@ import { Platform } from 'react-native';
  * switcher, so it can keep running an old build for days. Screens are loaded
  * lazily as hashed chunks, and after a deploy the old chunks are gone: the host
  * answers with index.html, which the browser refuses to run, and the screen
- * stays white. So: when the app comes back to the screen, compare the entry
- * script of the live index.html with the one running and reload if they differ.
+ * stays white. So: when the app comes back to the screen, compare the bundles
+ * the live index.html loads with the ones running and reload if they differ.
  */
 
-const ENTRY_RE = /\/_expo\/static\/js\/web\/entry-[0-9a-f]+\.js/;
+// The bundles index.html loads up front. Shared code lands in __common and the
+// route table in entry, so together they change with every deploy that matters.
+// Lazily loaded screen chunks are left out: they are added to the page later.
+const BUNDLE_RE = /\/_expo\/static\/js\/web\/(?:entry|__common)-[0-9a-f]+\.js/g;
+
+function signature(text: string): string {
+  return Array.from(text.matchAll(BUNDLE_RE), (m) => m[0]).sort().join('|');
+}
+
 const MIN_CHECK_INTERVAL_MS = 30_000;
 const RELOAD_GUARD_KEY = 'rpg-update-reloaded-at';
 const RELOAD_GUARD_MS = 60_000;
 
 const isWeb = Platform.OS === 'web' && typeof document !== 'undefined';
 
-function runningEntry(): string | null {
-  for (const s of Array.from(document.scripts)) {
-    const m = ENTRY_RE.exec(s.src);
-    if (m) return m[0];
-  }
-  return null; // dev server: nothing to compare
+function runningSignature(): string {
+  return signature(Array.from(document.scripts, (s) => s.src).join(' '));
 }
 
 /**
@@ -47,7 +51,7 @@ async function checkForUpdate(current: string): Promise<void> {
   try {
     const res = await fetch('/', { cache: 'no-store' });
     if (!res.ok) return;
-    const live = ENTRY_RE.exec(await res.text())?.[0];
+    const live = signature(await res.text());
     if (live && live !== current) reloadOnce();
   } catch {
     // Offline: try again next time the app is shown.
@@ -57,8 +61,8 @@ async function checkForUpdate(current: string): Promise<void> {
 /** Starts watching for new deploys. Returns the cleanup function. */
 export function watchForUpdates(): () => void {
   if (!isWeb) return () => {};
-  const current = runningEntry();
-  if (!current) return () => {};
+  const current = runningSignature();
+  if (!current) return () => {}; // dev server: nothing to compare
 
   let lastCheck = 0;
   const onVisible = () => {
