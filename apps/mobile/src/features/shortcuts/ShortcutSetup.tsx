@@ -3,11 +3,14 @@ import { CopyField } from './CopyField';
 import { INGEST_URL, SHORTCUT_APPS, TOKEN_HEADER, bodyFor } from './config';
 import { useShortcutSetup } from './useShortcutSetup';
 
+const GO_HOME_ACTION = '"홈 화면으로 이동"';
+
 const STEPS = [
   '단축어 앱 → 자동화 → 새 자동화 → 앱을 고르세요.',
   '딴짓 앱(예: YouTube)을 선택하고 "열림"을 체크한 뒤 "즉시 실행"으로 두세요.',
   '동작으로 "URL의 콘텐츠 가져오기"를 추가하세요.',
   '아래 URL을 넣고, 방법은 POST, 헤더는 아래 값, 요청 본문은 JSON으로 아래 내용을 넣으세요.',
+  `그 아래에 ${GO_HOME_ACTION} 동작을 추가하세요. 딴짓 앱을 열면 기록이 먼저 보내지고 바로 홈 화면으로 튕겨 나옵니다.`,
   '앱마다 자동화를 하나씩 만들고, 본문의 app_key만 바꾸세요.',
 ];
 
@@ -22,6 +25,13 @@ export function ShortcutSetup() {
       <Text style={styles.note}>
         토큰은 지금 한 번만 보입니다. 다시 발급하면 이전 토큰은 즉시 쓸 수 없게 됩니다.
       </Text>
+      <View style={styles.tip}>
+        <Text style={styles.label}>이미 자동화를 만들었다면 (토큰 다시 발급 필요 없음)</Text>
+        <Text>
+          단축어 앱 → 자동화에서 딴짓 앱 자동화를 하나씩 열고, "URL의 콘텐츠 가져오기" 아래에 {GO_HOME_ACTION} 동작을
+          추가하세요. 딴짓 앱을 열자마자 홈 화면으로 튕겨 나옵니다.
+        </Text>
+      </View>
 
       <Button
         title={token ? '다시 발급 (이전 토큰 무효)' : '이 기기용 토큰 발급'}
@@ -57,6 +67,7 @@ export function ShortcutSetup() {
 const styles = StyleSheet.create({
   root: { padding: 20, gap: 14 },
   section: { gap: 14 },
+  tip: { gap: 6, padding: 12, borderRadius: 10, backgroundColor: '#fef3c7' },
   label: { fontWeight: '600' },
   note: { opacity: 0.7 },
   error: { color: '#d33' },
