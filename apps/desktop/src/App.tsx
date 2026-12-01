@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { enable, isEnabled } from '@tauri-apps/plugin-autostart';
+import { enable } from '@tauri-apps/plugin-autostart';
 import { levelProgress, type CharacterState } from '@rpg/core';
 import { errorCode, errorText } from '@rpg/api';
 import { api } from './lib/api';
@@ -31,8 +31,9 @@ function Agent() {
     let stopSync = () => {};
     let stopBlocker = () => {};
     void (async () => {
-      // Start with Windows so tracking cannot be "forgotten".
-      if (!(await isEnabled())) await enable();
+      // Start with Windows so tracking cannot be "forgotten". Always re-register:
+      // it points the startup entry at this exe, replacing one left by an older build.
+      await enable();
       const deviceId = await ensureDeviceId();
       stopPresence = startPresence(deviceId);
       stopSync = await startActivitySync(deviceId);
