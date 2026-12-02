@@ -3,7 +3,8 @@ import { join } from 'node:path';
 import { MIG, setup, newUser, check, done } from './harness.mjs';
 
 const FIX = join(MIG, '20261130130000_day_reset_9am.sql');
-const db = await setup({ skip: ['day_reset_9am'] });
+// the later 06:00 switch is left out: this checks the 9am one on its own
+const db = await setup({ skip: ['day_reset_9am', 'day_reset_6am'] });
 const U = 'dddddddd-0000-0000-0000-000000000004';
 await newUser(db, U, { realResetHour: true });
 

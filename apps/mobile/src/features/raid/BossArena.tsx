@@ -89,7 +89,7 @@ export function BossArena({
   const hint = !view.hasGoals
     ? '목표를 만들면 오늘의 보스가 나타납니다'
     : !front
-      ? '오늘의 전투 완료 · 아침 9시 정산을 기다리는 중'
+      ? '오늘의 전투 완료 · 새벽 6시 정산을 기다리는 중'
       : fighting
         ? null
         : '⚔ 공부를 시작하면 자동 전투가 시작됩니다';

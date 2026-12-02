@@ -97,7 +97,7 @@ function contextLines(c: TauntContext): string[] {
     }
     lines.push(`할당량 ${formatMinutes(c.remainingMinutes)} 남았는데 여유 부릴 때야?`);
     if (c.slackMinutes !== null && c.slackMinutes < 0) {
-      lines.push('오늘은 실패 확정. 아침 9시에 네 HP 가져간다.', '이제 와서 해도 늦었어. 내 승리야.');
+      lines.push('오늘은 실패 확정. 새벽 6시에 네 HP 가져간다.', '이제 와서 해도 늦었어. 내 승리야.');
     } else if (c.slackMinutes !== null && c.slackMinutes <= 120) {
       lines.push(
         `여유 ${formatMinutes(c.slackMinutes)}. 놓치면 HP 깎이는 거 알지?`,
