@@ -45,7 +45,8 @@ export const BALANCE = {
   // anti-tamper
   heartbeatIntervalSeconds: 60,
   heartbeatMaxGapSeconds: 180,
-  signalLostDamagePerMinute: 1,
+  /** 0: a lost signal (locked screen, other app) is only not credited; distraction apps are charged on their own. */
+  signalLostDamagePerMinute: 0,
   signalLostDamageCap: 30,
   agentMissingAfterSeconds: 300,
   agentMissingDamage: 20,

@@ -22,10 +22,11 @@ check('non-distraction names never stored', !keys.some((r) => /kakaotalk|bank/.t
 check('masked as win:other', keys.filter((r) => r.app_key === 'win:other').length === 2);
 check('distractions kept by name', keys.some((r) => r.app_key === 'web:youtube') && keys.some((r) => r.app_key === 'win:steam.exe'));
 
-// a signal_lost event on a session
+// a signal_lost event from before 20261202190000 (no longer charged, still shown)
 const s = (await db.query(`insert into public.study_sessions (user_id, goal_id, device_id, started_at, last_heartbeat_at)
-  values ($1, $2, $3, now() - interval '40 minutes', now() - interval '12 minutes') returning id`, [U, g, dev])).rows[0].id;
-await asUser(db, U, 'select public.session_heartbeat($1)', [s]);
+  values ($1, $2, $3, now() - interval '40 minutes', now()) returning id`, [U, g, dev])).rows[0].id;
+await db.query(`insert into public.stat_events (user_id, hp_delta, reason, ref_id, local_day)
+  values ($1, -12, 'signal_lost', $2, app_private.local_day($1, now()))`, [U, s]);
 
 const h = (await asUser(db, U, 'select public.get_stat_history(50) h')).rows[0].h;
 console.log(JSON.stringify(h, null, 1));

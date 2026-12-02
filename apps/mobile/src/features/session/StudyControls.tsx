@@ -32,7 +32,7 @@ export function StudyControls({ goals, progress, bosses, activeGoalId, selectedG
     return (
       <View style={styles.card}>
         <Text style={styles.studying}>'{title}' 공부 중</Text>
-        <Text>앱을 벗어나면 시간이 인정되지 않고 HP가 깎입니다.</Text>
+        <Text>화면을 잠그거나 앱을 벗어난 시간은 공부로 인정되지 않아요. 딴짓 앱을 열면 HP가 깎입니다.</Text>
         <Button title="공부 종료" onPress={onEnd} />
       </View>
     );

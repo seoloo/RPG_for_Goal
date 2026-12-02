@@ -12,8 +12,9 @@ const SESSION_GONE = 'P0002';
 
 /**
  * Drives a study session. The server credits time only while heartbeats keep
- * arriving, so leaving the app (iOS suspends JS in the background) stops the
- * credit and, after the allowed gap, costs HP. The screen is kept awake so the
+ * arriving, so leaving the app or locking the screen (iOS suspends JS in the
+ * background) stops the credit. The gap itself costs no HP; distraction apps
+ * opened meanwhile are charged on their own. The screen is kept awake so the
  * phone can lie face-down on the desk while studying.
  */
 export function useStudySession() {

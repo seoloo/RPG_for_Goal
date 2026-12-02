@@ -21,7 +21,7 @@ export function eventReason(e: StatEvent): string | null {
     case 'signal_lost': {
       const goal = d?.goalTitle ? `'${d.goalTitle}' 공부 중 ` : '공부 중 ';
       const minutes = d?.minutes ?? Math.abs(e.hpDelta);
-      return `${goal}앱 신호가 ${formatMinutes(minutes)}${d?.capped ? ' 이상' : ''} 끊김 (앱을 벗어나거나 화면이 꺼짐) · 1분에 -1`;
+      return `${goal}앱 신호가 ${formatMinutes(minutes)}${d?.capped ? ' 이상' : ''} 끊김 (앱을 벗어나거나 화면이 꺼짐) · 1분에 -1 (12/2 이전 규칙)`;
     }
     case 'agent_missing':
       return `공부 중 PC 감시 앱${d?.deviceName ? `(${d.deviceName})` : ''}이 5분 넘게 응답하지 않음`;
