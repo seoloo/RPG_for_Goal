@@ -45,8 +45,21 @@ export async function startDistractionBlocker(): Promise<() => void> {
     timer = null;
   };
 
+  /** Latest blocking state from the server; on failure (offline) the last known one stays. */
+  const loadState = async () => {
+    try {
+      state = await api.activity.blockingState();
+      setDistractionKeys(state.distractionKeys);
+    } catch {
+      // Offline or signed out for a moment: keep the last known state.
+    }
+  };
+
   const minimize = async (win: ForegroundWindow, appKey: string) => {
     timer = null;
+    // Ask again right before acting: the session may have ended since the last poll,
+    // and a window must never be closed on a stale "blocked" state.
+    if (appKey !== RESET_APP_KEY) await loadState();
     if (current !== win || !isBlocked(state, appKey)) return;
     const done = await invoke<boolean>('minimize_foreground', { exe: win.exe, title: win.title }).catch(() => false);
     if (done && Date.now() - lastNotifiedAt > NOTIFY_EVERY_MS) {
@@ -73,13 +86,7 @@ export async function startDistractionBlocker(): Promise<() => void> {
   };
 
   const refresh = async () => {
-    try {
-      state = await api.activity.blockingState();
-      setDistractionKeys(state.distractionKeys);
-    } catch {
-      // Offline or signed out for a moment: keep the last known state.
-      return;
-    }
+    await loadState();
     if (!timer) evaluate(); // a distraction may already be in front when blocking starts
   };
 
