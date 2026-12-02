@@ -85,7 +85,7 @@ function Agent() {
       <StudyPanel deviceId={deviceId} />
       {adultFilter === false ? (
         <p style={{ color: '#d33', fontWeight: 600 }}>
-          성인 사이트 차단(DNS)이 꺼져 있습니다. 이 앱이 꺼져 있을 때도 막으려면 apps/desktop/scripts/block-adult-sites.ps1을
+          성인 사이트 차단(DNS)이 꺼져 있습니다. 이 앱이 꺼져 있을 때도 막으려면 apps/desktop/scripts/block-sites.ps1을
           관리자 권한으로 실행하세요.
         </p>
       ) : null}

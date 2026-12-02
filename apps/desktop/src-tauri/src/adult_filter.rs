@@ -1,5 +1,5 @@
 //! Checks that this PC's DNS blocks adult sites (Cloudflare for Families, set up
-//! once by apps/desktop/scripts/block-adult-sites.ps1). That block works even
+//! once by apps/desktop/scripts/block-sites.ps1). That block works even
 //! when this agent is not running; the agent only warns when it is gone.
 
 use std::net::ToSocketAddrs;

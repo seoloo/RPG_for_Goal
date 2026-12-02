@@ -114,11 +114,18 @@ PC에서 리셋 사이트 ─▶ 리셋: HP 0 → 레벨 1부터, 수집품 삭�
 - Windows 기기에서 온 기록만 센다(iPhone·Android에서는 동작하지 않는다). 사용자 앱 규칙으로 풀 수 없다.
 - 같은 방문이 1분마다 기록을 보내므로, 마지막 리셋 후 10분 안의 리셋은 다시 적용하지 않는다(잃을 것이 없음).
 - 판별은 창 제목의 사이트 이름(`packages/core/src/tracking/app-key.ts`)이라 제목에 이름이 없는 사이트는 놓칠 수 있다.
-- **감시 앱이 꺼져 있어도** 막는다: `apps/desktop/scripts/block-adult-sites.ps1`을 관리자 권한으로 한 번
+- **감시 앱이 꺼져 있어도** 막는다: `apps/desktop/scripts/block-sites.ps1`을 관리자 권한으로 한 번
   실행하면 Windows DNS가 Cloudflare 가족용(1.1.1.3)으로 고정되고, Chrome·Edge·Brave·Firefox의 보안 DNS도
   같은 필터로 잠긴다(세이프서치 강제). 성인 사이트는 주소가 0.0.0.0으로 돌아와 아예 열리지 않는다.
   되돌리는 스위치는 없다. 감시 앱은 10분마다 이 차단이 살아 있는지 확인하고, 꺼져 있으면 화면과 알림으로
   경고한다. 이 차단은 사이트를 막을 뿐 리셋은 감시 앱이 켜져 있을 때만 일어난다.
+
+**차단 사이트 (PC 전용)**
+
+- X(트위터)는 딴짓 목록과 별개로 **항상 접속할 수 없다**(공부 중·자유 시간 구분 없음). HP 패널티는 없다.
+- `apps/desktop/scripts/block-sites.ps1`이 Chrome·Edge·Brave·Whale·Firefox의 주소 차단 목록(`x.com`,
+  `twitter.com`과 하위 주소)과 hosts 파일에 넣는다. 감시 앱이 꺼져 있어도 막힌다.
+- 목록을 바꾸려면 스크립트의 `$blockedDomains`·`$blockedHosts`를 고치고 다시 실행한다. 되돌리는 스위치는 없다.
 
 ## 4. 빠져나갈 구멍 막기 (안티치트)
 
