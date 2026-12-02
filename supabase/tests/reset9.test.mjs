@@ -5,7 +5,7 @@ import { MIG, setup, newUser, check, done } from './harness.mjs';
 const FIX = join(MIG, '20261130130000_day_reset_9am.sql');
 const db = await setup({ skip: ['day_reset_9am'] });
 const U = 'dddddddd-0000-0000-0000-000000000004';
-await newUser(db, U);
+await newUser(db, U, { realResetHour: true });
 
 const q1 = async (sql, p = []) => Object.values((await db.query(sql, p)).rows[0])[0];
 const todayOld = await q1(`select app_private.local_day($1, now())::text`, [U]);
@@ -37,7 +37,7 @@ check('later days end 09:00', (await ends(await plus(S, 1))) === `${await plus(S
 
 // a brand-new player gets 09:00 with no switch
 const V = 'eeeeeeee-0000-0000-0000-000000000005';
-await newUser(db, V);
+await newUser(db, V, { realResetHour: true });
 const pv = (await db.query('select day_reset_hour, day_reset_changed_on from public.profiles where id = $1', [V])).rows[0];
 check('new player: 9, no switch', pv.day_reset_hour === 9 && pv.day_reset_changed_on === null, pv);
 check('new player 08:59 belongs to previous day', (await q1(`select app_private.local_day($1, ${at(S, 1, '08:59')})::text`, [V])) === S);

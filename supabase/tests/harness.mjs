@@ -36,12 +36,25 @@ export async function setup({ skip = [] } = {}) {
   return db;
 }
 
-export async function newUser(db, id, { createdDaysAgo = 30 } = {}) {
+/**
+ * `realResetHour`: keep the default day-end hour. Otherwise the user's day ends
+ * 12 hours away from now, so data like "50 minutes ago" lands on today whatever
+ * time the tests run (right after the real day end it would be yesterday).
+ */
+export async function newUser(db, id, { createdDaysAgo = 30, realResetHour = false } = {}) {
   await db.query('insert into auth.users (id) values ($1)', [id]);
   await db.query(`update public.profiles set created_at = now() - make_interval(days => $2) where id = $1`, [
     id,
     createdDaysAgo,
   ]);
+  if (!realResetHour) {
+    await db.query(
+      `update public.profiles
+          set day_reset_hour = (extract(hour from now() at time zone timezone)::int + 12) % 24
+        where id = $1`,
+      [id],
+    );
+  }
 }
 
 /** Runs fn as an authenticated client (role + JWT sub). */

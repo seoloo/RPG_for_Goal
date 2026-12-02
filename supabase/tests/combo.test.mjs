@@ -2,7 +2,8 @@ import { setup, newUser, asUser, check, done } from './harness.mjs';
 
 const db = await setup();
 const U = '22222222-2222-2222-2222-222222222222';
-await newUser(db, U, { createdDaysAgo: 3 });
+// fixed local clock times (noon), so keep the real day-end hour
+await newUser(db, U, { createdDaysAgo: 3, realResetHour: true });
 const g = (await asUser(db, U, `insert into public.goals (title) values ('정처기') returning id`)).rows[0].id;
 await db.query(`insert into public.daily_commitments (user_id, goal_id, effective_from, target_minutes)
   values ($1, $2, app_private.local_day($1, now()) - 2, 60)`, [U, g]);
