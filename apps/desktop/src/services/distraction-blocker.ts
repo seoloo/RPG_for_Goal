@@ -11,7 +11,8 @@ import { desktopAppKey, setStudyKeywords } from './study-keywords';
  * Minimizes a distraction window when the server would charge HP for it: during
  * a study session or before today's quota is done (docs/GAME_DESIGN.md ch.3).
  * A short grace lets the user close the tab or switch away by themselves.
- * Reset sites are the exception: always, at once, with no grace.
+ * Reset sites are the exception: always, at once, with no grace, and the window
+ * is closed rather than minimized.
  * The window title only decides the app key here; it never leaves the PC.
  */
 
@@ -63,12 +64,13 @@ export async function startDistractionBlocker(): Promise<() => void> {
     // and a window must never be closed on a stale "blocked" state.
     if (appKey !== RESET_APP_KEY) await loadState();
     if (current !== win || !isBlocked(state, appKey)) return;
-    const done = await invoke<boolean>('minimize_foreground', { exe: win.exe, title: win.title }).catch(() => false);
+    const command = appKey === RESET_APP_KEY ? 'close_foreground' : 'minimize_foreground';
+    const done = await invoke<boolean>(command, { exe: win.exe, title: win.title }).catch(() => false);
     if (done && Date.now() - lastNotifiedAt > NOTIFY_EVERY_MS) {
       lastNotifiedAt = Date.now();
       sendNotification(
         appKey === RESET_APP_KEY
-          ? { title: '리셋', body: '캐릭터, 수집품, 보스, 오늘 공부 시간이 처음부터 다시 시작합니다.' }
+          ? { title: '리셋', body: '창을 닫았습니다. 캐릭터, 수집품, 보스, 오늘 공부 시간이 처음부터 다시 시작합니다.' }
           : {
               title: `${appLabel(appKey)} 창을 내렸어요`,
               body: '공부 중(하드 모드면 오늘 할당량을 채우기 전까지)에는 딴짓 창이 5초 뒤에 내려가요. 다 채우면 자유 시간이에요.',

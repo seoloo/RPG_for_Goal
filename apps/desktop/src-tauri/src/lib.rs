@@ -2,6 +2,7 @@
 //! which classifies and uploads them. Rust owns only OS access; game logic
 //! stays in TypeScript (@rpg/core) so every platform shares it.
 
+mod adult_filter;
 mod power;
 mod secure_store;
 mod watcher;
@@ -28,6 +29,8 @@ pub fn run() {
             secure_store::secret_set,
             secure_store::secret_delete,
             watcher::minimize_foreground,
+            watcher::close_foreground,
+            adult_filter::adult_filter_active,
             power::ack_offline,
         ])
         .setup(|app| {

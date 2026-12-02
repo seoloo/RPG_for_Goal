@@ -1,14 +1,15 @@
-//! Win32 foreground window lookup and minimize. Needs no special permission on Windows.
+//! Win32 foreground window lookup, minimize and close. Needs no special permission on Windows.
 
 use super::Foreground;
 use std::path::Path;
 use windows::core::PWSTR;
-use windows::Win32::Foundation::{CloseHandle, HWND};
+use windows::Win32::Foundation::{CloseHandle, HWND, LPARAM, WPARAM};
 use windows::Win32::System::Threading::{
     OpenProcess, QueryFullProcessImageNameW, PROCESS_NAME_WIN32, PROCESS_QUERY_LIMITED_INFORMATION,
 };
 use windows::Win32::UI::WindowsAndMessaging::{
-    GetForegroundWindow, GetWindowTextW, GetWindowThreadProcessId, ShowWindow, SW_MINIMIZE,
+    GetForegroundWindow, GetWindowTextW, GetWindowThreadProcessId, PostMessageW, ShowWindow, SW_MINIMIZE,
+    WM_CLOSE,
 };
 
 pub fn foreground() -> Option<Foreground> {
@@ -23,6 +24,24 @@ pub fn minimize_if_foreground(expected: &Foreground) -> bool {
             // SAFETY: hwnd was just returned by GetForegroundWindow. ShowWindow
             // returns the previous visibility, not an error, so it is ignored.
             unsafe {
+                let _ = ShowWindow(hwnd, SW_MINIMIZE);
+            }
+            true
+        }
+        _ => false,
+    }
+}
+
+/// Asks the foreground window to close if it is still exactly `expected`, and
+/// minimizes it too, so it is out of sight even if the app asks "close all tabs?".
+pub fn close_if_foreground(expected: &Foreground) -> bool {
+    match foreground_window() {
+        Some((hwnd, fg)) if &fg == expected => {
+            // SAFETY: hwnd was just returned by GetForegroundWindow. WM_CLOSE is
+            // the same request as the window's own X button. A failed post still
+            // leaves the minimize below.
+            unsafe {
+                let _ = PostMessageW(hwnd, WM_CLOSE, WPARAM(0), LPARAM(0));
                 let _ = ShowWindow(hwnd, SW_MINIMIZE);
             }
             true

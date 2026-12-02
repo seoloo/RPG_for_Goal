@@ -100,6 +100,25 @@ pub fn spawn(app: AppHandle) {
 /// touches this agent's own windows. Returns whether a window was minimized.
 #[tauri::command]
 pub fn minimize_foreground(exe: String, title: String) -> Result<bool, String> {
+    let expected = validate(exe, title)?;
+    if is_own_exe(&expected.exe) {
+        return Ok(false);
+    }
+    Ok(minimize_if_foreground(&expected))
+}
+
+/// Closes the foreground window (reset sites, docs/GAME_DESIGN.md "리셋") on the
+/// same terms as `minimize_foreground`. Returns whether a window was closed.
+#[tauri::command]
+pub fn close_foreground(exe: String, title: String) -> Result<bool, String> {
+    let expected = validate(exe, title)?;
+    if is_own_exe(&expected.exe) {
+        return Ok(false);
+    }
+    Ok(close_if_foreground(&expected))
+}
+
+fn validate(exe: String, title: String) -> Result<Foreground, String> {
     if exe.is_empty()
         || exe.len() > MAX_EXE_LEN
         || title.len() > MAX_TITLE_LEN * 4
@@ -108,10 +127,7 @@ pub fn minimize_foreground(exe: String, title: String) -> Result<bool, String> {
     {
         return Err("invalid window".into());
     }
-    if is_own_exe(&exe) {
-        return Ok(false);
-    }
-    Ok(minimize_if_foreground(&Foreground { exe, title }))
+    Ok(Foreground { exe, title })
 }
 
 fn is_own_exe(exe: &str) -> bool {
@@ -128,6 +144,16 @@ fn minimize_if_foreground(expected: &Foreground) -> bool {
 
 #[cfg(not(windows))]
 fn minimize_if_foreground(_expected: &Foreground) -> bool {
+    false
+}
+
+#[cfg(windows)]
+fn close_if_foreground(expected: &Foreground) -> bool {
+    win32::close_if_foreground(expected)
+}
+
+#[cfg(not(windows))]
+fn close_if_foreground(_expected: &Foreground) -> bool {
     false
 }
 

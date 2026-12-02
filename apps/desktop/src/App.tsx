@@ -5,6 +5,7 @@ import { errorCode, errorText } from '@rpg/api';
 import { api } from './lib/api';
 import { ensureDeviceId, startPresence } from './services/device';
 import { startActivitySync } from './services/activity-sync';
+import { startAdultFilterCheck } from './services/adult-filter';
 import { startDistractionBlocker } from './services/distraction-blocker';
 import { StudyPanel } from './session/StudyPanel';
 import { startQuotaReminder } from './services/quota-reminder';
@@ -27,6 +28,7 @@ function Agent() {
   const [deviceId, setDeviceId] = useState<string | null>(null);
   // Only the error code is shown: raw server messages stay out of the UI.
   const [loadError, setLoadError] = useState<string | null>(null);
+  const [adultFilter, setAdultFilter] = useState<boolean | null>(null);
 
   useEffect(() => {
     let stopPresence = () => {};
@@ -55,9 +57,11 @@ function Agent() {
     refresh();
     const timer = setInterval(refresh, 60_000);
     const stopReminder = startQuotaReminder();
+    const stopFilterCheck = startAdultFilterCheck(setAdultFilter);
     return () => {
       clearInterval(timer);
       stopReminder();
+      stopFilterCheck();
       stopPresence();
       stopSync();
       stopBlocker();
@@ -79,6 +83,13 @@ function Agent() {
       ) : null}
       {loadError ? <p style={{ color: '#d33' }}>캐릭터 정보를 불러오지 못했습니다. (오류 코드: {loadError})</p> : null}
       <StudyPanel deviceId={deviceId} />
+      {adultFilter === false ? (
+        <p style={{ color: '#d33', fontWeight: 600 }}>
+          성인 사이트 차단(DNS)이 꺼져 있습니다. 이 앱이 꺼져 있을 때도 막으려면 apps/desktop/scripts/block-adult-sites.ps1을
+          관리자 권한으로 실행하세요.
+        </p>
+      ) : null}
+      {adultFilter === true ? <p style={{ opacity: 0.7 }}>성인 사이트 차단: 켜짐 (이 앱이 꺼져 있어도 열리지 않음)</p> : null}
       <p style={{ opacity: 0.7, fontSize: 13 }}>
         딴짓 목록에 있는 앱만 이름이 서버로 갑니다. 나머지 프로그램은 '기타'로만 기록되고, 창 제목은 이 PC 밖으로 나가지 않습니다.
       </p>
