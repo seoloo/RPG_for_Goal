@@ -1,7 +1,8 @@
 export { createApi, type Api, type ApiConfig } from './client';
 export { createChunkedStorage, type SecureStorage } from './storage';
 export { ApiError, errorCode, errorText } from './errors';
-export type { Goal, GoalKind } from './repositories/goals';
+export type { Commitment, Goal, GoalKind } from './repositories/goals';
+export { goalOpenOn } from './repositories/goals';
 export type { StatEvent, StatEventDetail } from './repositories/character';
 export type { CollectionEntry } from './repositories/collection';
 export type {

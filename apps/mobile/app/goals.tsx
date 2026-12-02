@@ -1,47 +1,61 @@
-import { useState } from 'react';
-import { Button, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
-import { commitmentXp, settleGoalDay, targetOptions } from '@rpg/core';
-import { errorText } from '@rpg/api';
-import { api } from '@/lib/api';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { goalOpenOn } from '@rpg/api';
+import { GoalItem } from '@/features/goals/GoalItem';
+import { NewGoalForm } from '@/features/goals/NewGoalForm';
+import { goalPlan } from '@/features/goals/plan';
+import { useGoalBook } from '@/features/goals/useGoalBook';
 
 export default function GoalsScreen() {
-  const [title, setTitle] = useState('');
-  const [target, setTarget] = useState(60);
-  const [message, setMessage] = useState<string | null>(null);
+  const { book, error, refresh } = useGoalBook();
 
-  const failPreview = settleGoalDay({ targetMinutes: target, studiedMinutes: 0, streak: 0 }).hpDelta;
-
-  const save = async () => {
-    try {
-      const goal = await api.goals.create({ title: title.trim(), kind: 'certification' });
-      const from = await api.goals.setDailyTarget(goal.id, target);
-      setMessage(`저장됨. ${from}부터 하루 ${target}분이 적용됩니다.`);
-    } catch (e) {
-      setMessage(errorText('목표를 저장하지 못했습니다.', e));
-    }
-  };
+  if (!book) {
+    return <Text style={styles.loading}>{error ?? '불러오는 중...'}</Text>;
+  }
+  const open = book.goals.filter((g) => goalOpenOn(g, book.localDay));
+  const past = book.goals.filter((g) => !goalOpenOn(g, book.localDay));
 
   return (
     <ScrollView contentContainerStyle={styles.root}>
-      <TextInput style={styles.input} placeholder="예: 정보처리기사" value={title} onChangeText={setTitle} />
-      <Text style={styles.label}>하루 목표 (30분 단위)</Text>
-      <View style={styles.row}>
-        {targetOptions().slice(0, 12).map((m) => (
-          <Button key={m} title={`${m}`} color={m === target ? '#2a7' : undefined} onPress={() => setTarget(m)} />
-        ))}
-      </View>
-      <Text>성공 시 +{commitmentXp(target, 0)} XP · 전부 실패 시 {failPreview} HP</Text>
-      <Text style={styles.note}>오늘의 목표는 한번 정하면 바꿀 수 없고, 변경은 내일부터 적용됩니다.</Text>
-      <Button title="저장" disabled={!title.trim()} onPress={() => void save()} />
-      {message ? <Text>{message}</Text> : null}
+      <Text style={styles.intro}>
+        목표마다 따로 정산합니다. 연속일은 모든 목표를 채운 날에만 이어지고, 딴짓 자유시간도 모든 목표를 채운 뒤부터입니다.
+      </Text>
+      {error ? <Text style={styles.error}>{error}</Text> : null}
+
+      <Text style={styles.heading}>내 목표</Text>
+      {open.length === 0 ? <Text style={styles.muted}>아직 목표가 없어요.</Text> : null}
+      {open.map((g) => (
+        <GoalItem
+          key={g.id}
+          goal={g}
+          plan={goalPlan(book.commitments, g.id, book.localDay)}
+          localDay={book.localDay}
+          onChanged={() => void refresh()}
+        />
+      ))}
+
+      <Text style={styles.heading}>새 목표 추가</Text>
+      <NewGoalForm localDay={book.localDay} minutesLeftInDay={book.minutesLeftInDay} onCreated={() => void refresh()} />
+
+      {past.length > 0 ? (
+        <View style={styles.past}>
+          <Text style={styles.heading}>끝난 목표</Text>
+          {past.map((g) => (
+            <Text key={g.id} style={styles.muted}>
+              {g.title} · {g.status === 'achieved' ? '합격·달성' : '그만둠'}
+            </Text>
+          ))}
+        </View>
+      ) : null}
     </ScrollView>
   );
 }
 
 const styles = StyleSheet.create({
-  root: { padding: 20, gap: 12 },
-  input: { borderWidth: 1, borderColor: '#8884', borderRadius: 8, padding: 12 },
-  label: { fontWeight: '600' },
-  row: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
-  note: { opacity: 0.7 },
+  root: { padding: 16, gap: 12 },
+  loading: { padding: 20 },
+  intro: { opacity: 0.75, fontSize: 13 },
+  heading: { fontSize: 16, fontWeight: '700', marginTop: 8 },
+  muted: { opacity: 0.6 },
+  error: { color: '#d33' },
+  past: { gap: 4 },
 });

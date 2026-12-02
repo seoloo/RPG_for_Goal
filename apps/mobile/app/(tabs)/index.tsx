@@ -28,7 +28,7 @@ export default function HomeScreen() {
   const today = useTodayStatus();
   const fighting = session.sessionId !== null;
   const bosses = useBosses(fighting ? LIVE_REFRESH_MS : undefined);
-  const { goals, error: goalsError } = useActiveGoals();
+  const { goals, error: goalsError } = useActiveGoals(today.status?.localDay);
   const level = character?.level ?? 1;
   const companions = useCompanions(level);
   const raid = useRaidClock({

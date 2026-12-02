@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { listen } from '@tauri-apps/api/event';
 import { BALANCE } from '@rpg/core';
-import { errorCode, errorText, type Goal } from '@rpg/api';
+import { errorCode, errorText, goalOpenOn, type Goal } from '@rpg/api';
 import { api } from '../lib/api';
 
 interface ActiveSession {
@@ -30,8 +30,9 @@ export function useDesktopSession(deviceId: string | null) {
   const load = useCallback(async () => {
     if (!deviceId) return;
     try {
-      const [all, active] = await Promise.all([api.goals.list(), api.sessions.active()]);
-      setGoals(all.filter((g) => g.status === 'active'));
+      const [all, active, today] = await Promise.all([api.goals.list(), api.sessions.active(), api.reports.today()]);
+      // a goal closed today is still settled today, so it can still be studied
+      setGoals(all.filter((g) => goalOpenOn(g, today.localDay)));
       setSession(
         active
           ? { id: active.id, goalId: active.goalId, ours: active.deviceId === deviceId, creditedSeconds: active.creditedSeconds }
