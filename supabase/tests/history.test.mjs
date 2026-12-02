@@ -8,12 +8,13 @@ await newUser(db, O);
 const g = (await asUser(db, U, `insert into public.goals (title) values ('리눅스마스터') returning id`)).rows[0].id;
 await asUser(db, U, 'select public.set_daily_commitment($1, 60)', [g]);
 const dev = (await asUser(db, U, `select public.register_device('windows', 'My PC') id`)).rows[0].id;
+await asUser(db, U, 'select public.set_hard_mode(true)'); // outside a session only hard mode charges
 
 // one batch: a neutral app, two distractions, a study-ish app
 const ev = (k, a, b) => ({ app_key: k, started_at: new Date(Date.now() - a * 60000).toISOString(), ended_at: new Date(Date.now() - b * 60000).toISOString() });
 const batch = [ev('win:kakaotalk.exe', 30, 25), ev('web:youtube', 20, 17), ev('win:bank.exe', 16, 15), ev('win:steam.exe', 10, 6)];
 const charged = (await asUser(db, U, 'select public.report_activity($1, $2::jsonb) c', [dev, JSON.stringify(batch)])).rows[0].c;
-check('charged 3 + 4 = 7 (before quota, 1/min)', charged === 7, charged);
+check('charged 3 + 4 = 7 (hard mode, before quota, 1/min)', charged === 7, charged);
 
 const keys = (await db.query('select app_key, category from public.activity_events where user_id = $1 order by started_at', [U])).rows;
 console.log(keys);

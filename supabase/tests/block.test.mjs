@@ -22,7 +22,10 @@ check('new game kept by name, other app masked', JSON.stringify(keys) === JSON.s
 const g = (await asUser(db, U, `insert into public.goals (title) values ('리눅스') returning id`)).rows[0].id;
 await asUser(db, U, 'select public.set_daily_commitment($1, 60)', [g]);
 s = await state();
-check('quota open: block', s.block === true, s);
+check('quota open, no session, normal mode: no block', s.block === false, s);
+await asUser(db, U, 'select public.set_hard_mode(true)');
+s = await state();
+check('quota open, hard mode: block', s.block === true, s);
 
 // user loosens youtube -> applies tomorrow, so still a distraction today
 await asUser(db, U, `select public.set_app_rule('web:youtube', 'neutral')`);
