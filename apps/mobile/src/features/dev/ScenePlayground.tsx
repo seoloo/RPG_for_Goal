@@ -112,6 +112,7 @@ export function ScenePlayground() {
     bosses,
     bossesFetchedAt: fetchedAt,
     activeGoalId: fighting ? 'dev-goal' : null,
+    focusGoalId: 'dev-goal',
     level,
   });
   const character = characterAt(level, hp);

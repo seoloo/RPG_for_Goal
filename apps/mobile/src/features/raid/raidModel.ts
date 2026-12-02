@@ -41,6 +41,8 @@ export interface RaidView {
 export interface RaidClock {
   /** goal of the running session, null when resting */
   goalId: string | null;
+  /** goal whose bosses are shown: the running session's, else the one picked on the home screen */
+  focusGoalId: string | null;
   /** predicted seconds since the last today-status refresh (0 when resting) */
   todayExtra: number;
   /** predicted seconds since the last boss refresh (0 when resting) */
@@ -81,8 +83,8 @@ function raidFoe(boss: BossStatus, clock: RaidClock, power: number): Foe {
 }
 
 /**
- * Who the hero fights on the home screen. "Only bosses": today's boss has
- * today's promised study time as HP; the exam boss (D-Day) is a raid boss
+ * Who the hero fights on the home screen, for the focused goal. "Only bosses":
+ * today's boss has that goal's promised study time for today as HP; the exam boss (D-Day) is a raid boss
  * behind it. Once the quota is done the raid boss steps up, or, without one,
  * overtime foes that mirror the overtime XP blocks. Display only: every
  * number comes from server values plus a short prediction (see useRaidClock).
@@ -94,8 +96,11 @@ export function raidView(
   level: number,
 ): RaidView {
   const power = damagePower(level);
-  const goals = today?.goals ?? [];
-  const boss = bosses?.find((b) => b.status === 'active') ?? null;
+  const allGoals = today?.goals ?? [];
+  // Each goal has its own daily boss (its quota) and exam boss; only the focused goal's are fought.
+  const focus = clock.focusGoalId;
+  const goals = focus ? allGoals.filter((g) => g.goalId === focus) : allGoals;
+  const boss = bosses?.find((b) => b.status === 'active' && (!focus || b.goalId === focus)) ?? null;
   const raid = boss ? raidFoe(boss, clock, power) : null;
 
   let target = 0;
@@ -107,28 +112,32 @@ export function raidView(
     done += Math.min(g.targetMinutes * 60, studied);
     over += Math.max(0, studied - g.targetMinutes * 60);
   }
-  const hasGoals = goals.length > 0;
-  const cleared = hasGoals && done >= target;
+  const hasGoals = allGoals.length > 0;
+  const cleared = goals.length > 0 && done >= target;
+  const focusTitle = goals.length === 1 ? goals[0]?.title : undefined;
   const facts = {
+    // The day as a whole (the boss talks about all of today's quota), named after the focused goal.
     today: {
-      studiedMinutes: goals.reduce((sum, g) => sum + g.studiedMinutes, 0),
+      studiedMinutes: allGoals.reduce((sum, g) => sum + g.studiedMinutes, 0),
       remainingMinutes: today?.remainingMinutes ?? 0,
       slackMinutes: today ? today.slackMinutes : null,
-      goalTitle: (goals.find((g) => g.remainingMinutes > 0) ?? goals[0])?.title ?? boss?.title ?? null,
+      goalTitle:
+        focusTitle ?? (goals.find((g) => g.remainingMinutes > 0) ?? goals[0])?.title ?? boss?.title ?? null,
     },
     raidDaysLeft: boss ? boss.daysLeft : null,
     raidEnraged: boss?.enraged ?? false,
   };
 
-  if (hasGoals && !cleared && today) {
+  if (goals.length > 0 && !cleared && today) {
     const weekday = weekdayOf(today.localDay);
     const look = DAILY_BOSSES[weekday] ?? MONSTERS[0];
+    const quota = `할당량 ${Math.ceil((target - done) / 60)}분 남음`;
     return {
       front: {
-        key: `daily-${today.localDay}`,
+        key: `daily-${today.localDay}-${focus ?? 'all'}`,
         kind: 'daily',
         name: look?.name ?? '오늘의 보스',
-        caption: `오늘의 보스 · 할당량 ${Math.ceil((target - done) / 60)}분 남음`,
+        caption: focusTitle ? `${focusTitle} · ${quota}` : `오늘의 보스 · ${quota}`,
         image: look?.image ?? BOSS,
         enraged: false,
         hp: (target - done) * power,
@@ -151,7 +160,7 @@ export function raidView(
     if (block < OVERTIME_BLOCKS && monster) {
       return {
         front: {
-          key: `over-${today?.localDay ?? ''}-${block}`,
+          key: `over-${today?.localDay ?? ''}-${focus ?? 'all'}-${block}`,
           kind: 'overtime',
           name: monster.name,
           caption: `추가 전투 ${block + 1}/${OVERTIME_BLOCKS} · 30분마다 XP +50`,

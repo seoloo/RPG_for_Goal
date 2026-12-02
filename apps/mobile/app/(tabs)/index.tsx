@@ -1,5 +1,6 @@
+import { useCallback, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
-import { Link } from 'expo-router';
+import { Link, useFocusEffect } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useBosses } from '@/features/boss/useBosses';
 import { MilestoneOverlay } from '@/features/character/MilestoneOverlay';
@@ -13,6 +14,7 @@ import { BossArena } from '@/features/raid/BossArena';
 import { useRaidClock } from '@/features/raid/useRaidClock';
 import { SettlementReveal } from '@/features/reveal/SettlementReveal';
 import { useSettlementReveal } from '@/features/reveal/useSettlementReveal';
+import { pickGoal } from '@/features/session/pickGoal';
 import { StudyControls } from '@/features/session/StudyControls';
 import { useStudySession } from '@/features/session/useStudySession';
 import { TodayCard } from '@/features/today/TodayCard';
@@ -29,6 +31,18 @@ export default function HomeScreen() {
   const fighting = session.sessionId !== null;
   const bosses = useBosses(fighting ? LIVE_REFRESH_MS : undefined);
   const { goals, error: goalsError } = useActiveGoals(today.status?.localDay);
+  // Back from the boss tab or the goal screen: a goal or boss may have just been added.
+  const refreshToday = today.refresh;
+  const refreshBosses = bosses.refresh;
+  useFocusEffect(
+    useCallback(() => {
+      void refreshToday();
+      void refreshBosses();
+    }, [refreshToday, refreshBosses]),
+  );
+  // The goal picked on this screen; its daily boss and exam boss are the ones in the arena.
+  const [picked, setPicked] = useState<string | null>(null);
+  const focusGoalId = pickGoal(goals, today.status?.goals, picked);
   const level = character?.level ?? 1;
   const companions = useCompanions(level);
   const raid = useRaidClock({
@@ -37,6 +51,7 @@ export default function HomeScreen() {
     bosses: bosses.bosses,
     bossesFetchedAt: bosses.fetchedAt,
     activeGoalId: fighting ? session.goalId : null,
+    focusGoalId,
     level,
   });
   const power = usePowerSave(fighting);
@@ -73,7 +88,10 @@ export default function HomeScreen() {
         <StudyControls
           goals={goals}
           progress={today.status?.goals}
+          bosses={bosses.bosses}
           activeGoalId={fighting ? session.goalId : null}
+          selectedGoalId={focusGoalId}
+          onSelect={setPicked}
           onStart={(id) => void session.start(id).then(() => Promise.all([today.refresh(), bosses.refresh()]))}
           onEnd={() => void session.end().then(() => Promise.all([refresh(), today.refresh(), bosses.refresh()]))}
         />
@@ -90,7 +108,7 @@ export default function HomeScreen() {
 
         <View style={styles.links}>
           <Link href="/goals">목표 관리</Link>
-          <Link href="/boss">보스전 계획</Link>
+          <Link href="/boss">보스 추가·계획</Link>
           <Link href="/shortcuts">단축어 설정</Link>
         </View>
       </ScrollView>

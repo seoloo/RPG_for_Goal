@@ -1,33 +1,30 @@
-import { useState } from 'react';
 import { Button, Pressable, StyleSheet, Text, View } from 'react-native';
 import { Link } from 'expo-router';
-import type { Goal, GoalProgress } from '@rpg/api';
+import type { BossStatus, Goal, GoalProgress } from '@rpg/api';
 import { formatMinutes } from '@/lib/format';
 
-/** Default pick: the first goal still short of today's quota, else the first goal. */
-function defaultGoal(goals: Goal[], progress: GoalProgress[] | undefined): string | undefined {
-  const behind = goals.find((g) => (progress?.find((p) => p.goalId === g.id)?.remainingMinutes ?? 1) > 0);
-  return (behind ?? goals[0])?.id;
-}
-
-function remainingLabel(p: GoalProgress | undefined): string {
-  if (!p) return '';
-  return p.remainingMinutes > 0 ? `${formatMinutes(p.remainingMinutes)} 남음` : '오늘 완료';
+function remainingLabel(p: GoalProgress | undefined, boss: BossStatus | undefined): string {
+  const today = !p ? '' : p.remainingMinutes > 0 ? `${formatMinutes(p.remainingMinutes)} 남음` : '오늘 완료';
+  if (!boss) return today;
+  const dDay = boss.daysLeft > 0 ? `D-${boss.daysLeft}` : 'D-Day';
+  return today ? `${today} · 보스 ${dDay}` : `보스 ${dDay}`;
 }
 
 interface Props {
   goals: Goal[];
   progress: GoalProgress[] | undefined;
+  bosses: BossStatus[] | null;
   /** Goal of the running session, or null when idle. */
   activeGoalId: string | null;
+  /** Goal picked while idle; its bosses are the ones shown in the arena. */
+  selectedGoalId: string | null;
+  onSelect: (goalId: string) => void;
   onStart: (goalId: string) => void;
   onEnd: () => void;
 }
 
-/** Pick which goal to study, then start / end the session. */
-export function StudyControls({ goals, progress, activeGoalId, onStart, onEnd }: Props) {
-  const [picked, setPicked] = useState<string | null>(null);
-
+/** Pick which goal (and so which boss) to fight, then start / end the session. */
+export function StudyControls({ goals, progress, bosses, activeGoalId, selectedGoalId, onSelect, onStart, onEnd }: Props) {
   if (goals.length === 0) return <Link href="/goals">목표를 먼저 만들어 주세요</Link>;
 
   if (activeGoalId) {
@@ -41,26 +38,27 @@ export function StudyControls({ goals, progress, activeGoalId, onStart, onEnd }:
     );
   }
 
-  const selected = goals.find((g) => g.id === picked)?.id ?? defaultGoal(goals, progress);
+  const selected = goals.find((g) => g.id === selectedGoalId)?.id;
   const selectedTitle = goals.find((g) => g.id === selected)?.title;
 
   return (
     <View style={styles.card}>
       {goals.length > 1 ? (
-        <View style={styles.chips} accessibilityRole="radiogroup" accessibilityLabel="공부할 목표">
+        <View style={styles.chips} accessibilityRole="radiogroup" accessibilityLabel="공격할 목표 보스">
           {goals.map((g) => {
             const on = g.id === selected;
             const p = progress?.find((x) => x.goalId === g.id);
+            const boss = bosses?.find((b) => b.goalId === g.id && b.status === 'active');
             return (
               <Pressable
                 key={g.id}
-                onPress={() => setPicked(g.id)}
+                onPress={() => onSelect(g.id)}
                 accessibilityRole="radio"
                 accessibilityState={{ checked: on }}
                 style={[styles.chip, on && styles.chipOn]}
               >
                 <Text style={[styles.chipTitle, on && styles.chipTitleOn]}>{g.title}</Text>
-                <Text style={[styles.chipSub, on && styles.chipTitleOn]}>{remainingLabel(p)}</Text>
+                <Text style={[styles.chipSub, on && styles.chipTitleOn]}>{remainingLabel(p, boss)}</Text>
               </Pressable>
             );
           })}

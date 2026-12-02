@@ -12,19 +12,22 @@ export function useActiveGoals(day?: string) {
   const [all, setAll] = useState<Goal[]>([]);
   const [error, setError] = useState<string | null>(null);
 
+  const refresh = useCallback(async () => {
+    try {
+      setAll(await api.goals.list());
+      setError(null);
+    } catch (e) {
+      setError(errorText('목표를 불러오지 못했습니다.', e));
+    }
+  }, []);
+
   // Reloaded whenever the screen comes back into view, e.g. after the goal screen.
   useFocusEffect(
     useCallback(() => {
-      api.goals
-        .list()
-        .then((g) => {
-          setAll(g);
-          setError(null);
-        })
-        .catch((e: unknown) => setError(errorText('목표를 불러오지 못했습니다.', e)));
-    }, []),
+      void refresh();
+    }, [refresh]),
   );
 
   const goals = all.filter((g) => (day ? goalOpenOn(g, day) : g.status === 'active'));
-  return { goals, error };
+  return { goals, error, refresh };
 }

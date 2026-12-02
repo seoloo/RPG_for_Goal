@@ -1,20 +1,23 @@
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { BossCard } from '@/features/boss/BossCard';
 import { BossPlanForm } from '@/features/boss/BossPlanForm';
+import { NewGoalBossForm } from '@/features/boss/NewGoalBossForm';
 import { useBosses } from '@/features/boss/useBosses';
 import { useActiveGoals } from '@/features/goals/useActiveGoals';
+import { useTodayStatus } from '@/features/today/useTodayStatus';
 
 export default function BossScreen() {
   const { bosses, error, refresh } = useBosses();
-  const { goals, error: goalsError } = useActiveGoals();
+  const { goals, error: goalsError, refresh: refreshGoals } = useActiveGoals();
+  const today = useTodayStatus();
 
   const withoutBoss = goals.filter((g) => !bosses?.some((b) => b.goalId === g.id));
 
   return (
     <ScrollView contentContainerStyle={styles.root}>
       <Text style={styles.intro}>
-        시험일까지 필요한 공부 시간이 보스의 HP입니다. 그 목표로 공부한 시간만큼 HP가 깎이고, 시험일 전에 쓰러뜨리면
-        보상을 받습니다.
+        목표마다 보스가 하나씩 있습니다. 시험일까지 필요한 공부 시간이 보스의 HP이고, 그 목표로 공부한 시간만큼 HP가
+        깎입니다. 홈에서 목표를 고르면 그 목표의 보스와 싸웁니다.
       </Text>
       {error ? <Text style={styles.error}>{error}</Text> : null}
       {goalsError ? <Text style={styles.error}>{goalsError}</Text> : null}
@@ -46,7 +49,19 @@ export default function BossScreen() {
           />
         </View>
       ))}
-      {goals.length === 0 ? <Text style={styles.muted}>목표를 먼저 만들어 주세요.</Text> : null}
+
+      <View style={styles.section}>
+        <Text style={styles.heading}>새 목표 추가 · 보스 소환</Text>
+        {today.status ? (
+          <NewGoalBossForm
+            localDay={today.status.localDay}
+            minutesLeftInDay={today.status.minutesLeftInDay}
+            onCreated={() => void Promise.all([refresh(), refreshGoals(), today.refresh()])}
+          />
+        ) : (
+          <Text style={styles.muted}>{today.error ?? '불러오는 중...'}</Text>
+        )}
+      </View>
     </ScrollView>
   );
 }

@@ -26,6 +26,7 @@ export function useRaidClock({
   bosses,
   bossesFetchedAt,
   activeGoalId,
+  focusGoalId,
   level,
 }: {
   today: TodayStatus | null;
@@ -33,6 +34,8 @@ export function useRaidClock({
   bosses: BossStatus[] | null;
   bossesFetchedAt: number;
   activeGoalId: string | null;
+  /** goal whose bosses are shown (the session's while fighting) */
+  focusGoalId: string | null;
   level: number;
 }): RaidView {
   const [now, setNow] = useState(() => Date.now());
@@ -54,6 +57,7 @@ export function useRaidClock({
     bosses,
     {
       goalId: activeGoalId,
+      focusGoalId: activeGoalId ?? focusGoalId,
       todayExtra: fighting ? since(todayFetchedAt, fightStart, now) : 0,
       bossExtra: fighting ? since(bossesFetchedAt, fightStart, now) : 0,
     },
