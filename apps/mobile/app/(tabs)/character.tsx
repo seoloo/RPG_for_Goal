@@ -3,6 +3,7 @@ import { CharacterCard } from '@/features/character/CharacterCard';
 import { StatEventRow } from '@/features/character/StatEventRow';
 import { useCharacter } from '@/features/character/useCharacter';
 import { useStatEvents } from '@/features/character/useStatEvents';
+import { HardModeToggle } from '@/features/hardmode/HardModeToggle';
 import { QuotaReminderToggle } from '@/features/notifications/QuotaReminderToggle';
 
 export default function CharacterScreen() {
@@ -16,6 +17,7 @@ export default function CharacterScreen() {
       ) : (
         <Text>{error ?? '불러오는 중...'}</Text>
       )}
+      <HardModeToggle />
       <QuotaReminderToggle />
       <Text style={styles.heading}>최근 기록 (XP·HP가 바뀐 이유)</Text>
       {eventsError ? <Text style={styles.error}>{eventsError}</Text> : null}

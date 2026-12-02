@@ -15,7 +15,7 @@ export function eventReason(e: StatEvent): string | null {
       const rate =
         e.reason === 'distraction_in_session'
           ? `공부 중이라 1분에 -${BALANCE.distractionDamagePerMinuteInSession}`
-          : `할당량을 채우기 전이라 1분에 -${BALANCE.distractionDamagePerMinuteBeforeQuota}`;
+          : `하드 모드 · 할당량을 채우기 전이라 1분에 -${BALANCE.distractionDamagePerMinuteBeforeQuota}`;
       return `${when}${appKeyLabel(d.appKey)} ${formatMinutes(d.minutes ?? 0)} 사용 · ${rate}`;
     }
     case 'signal_lost': {
