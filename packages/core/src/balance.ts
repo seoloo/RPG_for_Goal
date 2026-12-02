@@ -42,6 +42,10 @@ export const BALANCE = {
   distractionDamagePerMinuteBeforeQuota: 1,
   distractionDamageCapPerEvent: 60,
 
+  // study videos: YouTube titles matching the player's keywords (PC only)
+  studyVideoDailyCapMinutes: 120,
+  studyKeywordMax: 30,
+
   // anti-tamper
   heartbeatIntervalSeconds: 60,
   heartbeatMaxGapSeconds: 180,

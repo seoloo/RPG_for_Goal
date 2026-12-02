@@ -1,5 +1,6 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import type { ActivityCategory, ActivitySegment } from '@rpg/core';
+import { normalizeStudyKeyword, studyKeywordProblem } from '@rpg/core';
 import { unwrap } from '../errors';
 
 const MAX_BATCH = 200;
@@ -9,6 +10,16 @@ export interface BlockingState {
   block: boolean;
   /** App keys classified as distraction today, e.g. `web:youtube`, `win:steam.exe`. */
   distractionKeys: string[];
+  /** Study keywords in force right now; empty once today's study-video cap is used up. */
+  studyKeywords: string[];
+}
+
+/** The player's study keywords (YouTube titles that count as study on the PC). */
+export interface StudyKeywords {
+  keywords: { keyword: string; addedOn: string; active: boolean }[];
+  usedMinutes: number;
+  capMinutes: number;
+  max: number;
 }
 
 /** Hard mode: distractions also cost HP and are blocked outside a session until today's quota is done. */
@@ -59,8 +70,37 @@ export function createActivityRepository(sb: SupabaseClient) {
     },
 
     async blockingState(): Promise<BlockingState> {
-      const r = unwrap<{ block: boolean; distraction_keys: string[] }>(await sb.rpc('get_blocking_state'));
-      return { block: r.block, distractionKeys: r.distraction_keys };
+      const r = unwrap<{ block: boolean; distraction_keys: string[]; study_keywords?: string[] }>(
+        await sb.rpc('get_blocking_state'),
+      );
+      return { block: r.block, distractionKeys: r.distraction_keys, studyKeywords: r.study_keywords ?? [] };
+    },
+
+    async studyKeywords(): Promise<StudyKeywords> {
+      const r = unwrap<{
+        keywords: { keyword: string; added_on: string; active: boolean }[];
+        used_minutes: number;
+        cap_minutes: number;
+        max: number;
+      }>(await sb.rpc('get_study_keywords'));
+      return {
+        keywords: r.keywords.map((k) => ({ keyword: k.keyword, addedOn: k.added_on, active: k.active })),
+        usedMinutes: r.used_minutes,
+        capMinutes: r.cap_minutes,
+        max: r.max,
+      };
+    },
+
+    /** Applies from the next game day. Returns that day. */
+    async addStudyKeyword(keyword: string): Promise<string> {
+      const k = normalizeStudyKeyword(keyword);
+      if (studyKeywordProblem(k)) throw new RangeError('invalid study keyword');
+      return unwrap<string>(await sb.rpc('add_study_keyword', { p_keyword: k }));
+    },
+
+    /** Applies at once. */
+    async removeStudyKeyword(keyword: string): Promise<void> {
+      unwrap(await sb.rpc('remove_study_keyword', { p_keyword: keyword }));
     },
   };
 }

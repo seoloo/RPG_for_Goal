@@ -5,6 +5,7 @@ import { useCharacter } from '@/features/character/useCharacter';
 import { useStatEvents } from '@/features/character/useStatEvents';
 import { HardModeToggle } from '@/features/hardmode/HardModeToggle';
 import { QuotaReminderToggle } from '@/features/notifications/QuotaReminderToggle';
+import { StudyKeywordsCard } from '@/features/studyVideo/StudyKeywordsCard';
 
 export default function CharacterScreen() {
   const { character, progress, error } = useCharacter();
@@ -18,6 +19,7 @@ export default function CharacterScreen() {
         <Text>{error ?? '불러오는 중...'}</Text>
       )}
       <HardModeToggle />
+      <StudyKeywordsCard />
       <QuotaReminderToggle />
       <Text style={styles.heading}>최근 기록 (XP·HP가 바뀐 이유)</Text>
       {eventsError ? <Text style={styles.error}>{eventsError}</Text> : null}

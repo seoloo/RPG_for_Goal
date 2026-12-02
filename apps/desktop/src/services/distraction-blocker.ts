@@ -1,10 +1,11 @@
 import { invoke } from '@tauri-apps/api/core';
 import { listen } from '@tauri-apps/api/event';
 import { sendNotification } from '@tauri-apps/plugin-notification';
-import { RESET_APP_KEY, appKeyFromDesktop } from '@rpg/core';
+import { RESET_APP_KEY } from '@rpg/core';
 import type { BlockingState } from '@rpg/api';
 import { api } from '../lib/api';
 import { setDistractionKeys } from './distraction-keys';
+import { desktopAppKey, setStudyKeywords } from './study-keywords';
 
 /**
  * Minimizes a distraction window when the server would charge HP for it: during
@@ -50,6 +51,7 @@ export async function startDistractionBlocker(): Promise<() => void> {
     try {
       state = await api.activity.blockingState();
       setDistractionKeys(state.distractionKeys);
+      setStudyKeywords(state.studyKeywords);
     } catch {
       // Offline or signed out for a moment: keep the last known state.
     }
@@ -80,7 +82,7 @@ export async function startDistractionBlocker(): Promise<() => void> {
     cancel();
     const win = current;
     if (!win) return;
-    const appKey = appKeyFromDesktop(win.exe, win.title);
+    const appKey = desktopAppKey(win.exe, win.title);
     if (!isBlocked(state, appKey)) return;
     timer = setTimeout(() => void minimize(win, appKey), appKey === RESET_APP_KEY ? 0 : GRACE_MS);
   };

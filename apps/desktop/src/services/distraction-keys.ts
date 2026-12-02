@@ -5,7 +5,7 @@
  * again on its side, so a stale or missing list never leaks a name.
  */
 
-import { RESET_APP_KEY } from '@rpg/core';
+import { RESET_APP_KEY, STUDY_VIDEO_APP_KEY } from '@rpg/core';
 
 const STORE_KEY = 'rpg.distraction-keys';
 
@@ -32,8 +32,8 @@ export function setDistractionKeys(next: readonly string[]): void {
  * never masked away just because the list had not loaded yet.
  */
 export function maskAppKey(appKey: string): string {
-  // The reset key names no site, and the server must see it to apply the reset.
-  if (appKey === RESET_APP_KEY || keys?.has(appKey)) return appKey;
+  // The reset and study-video keys name no site or title, and the server must see them.
+  if (appKey === RESET_APP_KEY || appKey === STUDY_VIDEO_APP_KEY || keys?.has(appKey)) return appKey;
   const i = appKey.indexOf(':');
   return `${i < 0 ? 'app' : appKey.slice(0, i)}:other`;
 }
