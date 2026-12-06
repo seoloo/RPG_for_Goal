@@ -14,7 +14,7 @@ export default function LoginScreen() {
 
   return (
     <View style={styles.root}>
-      <Text style={styles.title}>RPG for Goal</Text>
+      <Text style={styles.title}>Hourforge</Text>
       <TextInput
         style={styles.input}
         placeholder="email"

@@ -1,6 +1,6 @@
 {
-  "name": "RPG for Goal",
-  "short_name": "RPG Goal",
+  "name": "Hourforge",
+  "short_name": "Hourforge",
   "description": "목표 공부 시간을 채우면 성장하는 RPG",
   "lang": "ko",
   "start_url": "/",

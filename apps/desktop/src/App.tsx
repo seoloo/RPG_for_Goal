@@ -72,7 +72,7 @@ function Agent() {
   const p = character ? levelProgress(character.xpTotal) : null;
   return (
     <main style={{ fontFamily: 'system-ui', padding: 20 }}>
-      <h1>RPG for Goal</h1>
+      <h1>Hourforge</h1>
       <p>감시 상태: {status}</p>
       {character && p ? (
         <section>
@@ -121,7 +121,7 @@ function Login() {
 
   return (
     <main style={{ fontFamily: 'system-ui', padding: 20, display: 'grid', gap: 8 }}>
-      <h1>RPG for Goal</h1>
+      <h1>Hourforge</h1>
       <input placeholder="email" value={email} onChange={(e) => setEmail(e.target.value)} />
       {sent ? <input placeholder="메일로 받은 코드" value={code} onChange={(e) => setCode(e.target.value)} /> : null}
       <button onClick={() => void submit()}>{sent ? '로그인' : '코드 받기'}</button>

@@ -1,7 +1,7 @@
 ﻿#Requires -RunAsAdministrator
 <#
   사이트 차단 (docs/GAME_DESIGN.md "리셋", "차단 사이트")
-  RPG for Goal 감시 앱이 꺼져 있어도 성인 사이트와 X(트위터)가 열리지 않게 Windows 자체에 차단을 넣는다.
+  Hourforge(예전 RPG for Goal) 감시 앱이 꺼져 있어도 성인 사이트와 X(트위터)가 열리지 않게 Windows 자체에 차단을 넣는다.
 
   1. 모든 실제 네트워크 어댑터(유선·Wi-Fi)의 DNS를 Cloudflare 가족용(1.1.1.3)으로 고정한다.
      성인·악성 사이트 주소를 0.0.0.0으로 돌려줘서 어떤 브라우저·앱에서도 열리지 않는다.

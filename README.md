@@ -1,4 +1,8 @@
-# RPG for Goal
+# Hourforge
+
+> 저장소·패키지·사이트 주소는 예전 이름(`RPG_for_Goal`, `rpg-for-goal`)을 그대로 쓴다. 화면에 보이는 이름만 Hourforge.
+> PC 앱의 `productName`(설치 폴더, 시작 프로그램 이름)도 `RPG for Goal` 그대로다. 바꾸면 새 폴더에 따로 설치되어
+> Windows 시작 때 감시 앱이 두 개 뜬다.
 
 공부 안 하는 나를 위한 RPG.
 목표를 정하고 하루 공부 시간을 약속하면, 지킨 날은 캐릭터가 성장하고 수집품이 쌓인다.

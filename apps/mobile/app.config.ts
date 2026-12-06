@@ -1,7 +1,7 @@
 import type { ExpoConfig } from 'expo/config';
 
 const config: ExpoConfig = {
-  name: 'RPG for Goal',
+  name: 'Hourforge',
   slug: 'rpg-for-goal',
   scheme: 'rpgforgoal',
   version: '0.1.0',

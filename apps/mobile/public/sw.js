@@ -20,7 +20,7 @@ self.addEventListener('push', (event) => {
   } catch {
     data = {};
   }
-  const title = typeof data.title === 'string' ? data.title : 'RPG for Goal';
+  const title = typeof data.title === 'string' ? data.title : 'Hourforge';
   event.waitUntil(
     self.registration.showNotification(title, {
       body: typeof data.body === 'string' ? data.body : '',
