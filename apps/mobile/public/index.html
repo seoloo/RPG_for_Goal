@@ -13,7 +13,8 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="Hourforge" />
-    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <!-- The page runs under the status bar (white text); screens pad themselves with the safe-area inset. -->
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <!-- Fonts for the bronze theme (src/features/theme/theme.ts): Pretendard body, Hahmlet titles. -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -27,7 +28,7 @@
       body {
         overflow: hidden;
       }
-      /* Dark behind everything, so iOS tints the status bar edge to match the top bar. */
+      /* Dark behind everything, so the status bar area matches the top bar. */
       html,
       body,
       #root {
