@@ -107,6 +107,15 @@ const wk = (await asUser(db, U, 'select public.get_detox_week(0) w')).rows[0].w;
 check('week: one detox, 42 HP', wk.count === 1 && wk.hp_lost === 42 && wk.minutes >= 10, wk);
 check('week: bad arg refused', (await call('select public.get_detox_week(13)')).code === '22023');
 
+// --- a refund ('correction' on the detox) counts against what it cost, never below 0
+const dxId = (await detox()).id;
+await db.query(`insert into public.stat_events (user_id, xp_delta, hp_delta, reason, ref_id, local_day)
+                values ($1, 0, 40, 'correction', $2, $3)`, [U, dxId, today]);
+check('correction lowers hp_lost', (await detox()).hp_lost === 2);
+await db.query(`insert into public.stat_events (user_id, xp_delta, hp_delta, reason, ref_id, local_day)
+                values ($1, 0, 10, 'correction', $2, $3)`, [U, dxId, today]);
+check('hp_lost never negative', (await detox()).hp_lost === 0);
+
 // --- clients cannot touch the row
 const direct = await asUser(db, U, `update public.detox_sessions set ends_at = now()`).then((r) => r.affectedRows ?? 0, (e) => e.code);
 check('detox_sessions not writable by the client', direct === 0 || direct === '42501', direct);
