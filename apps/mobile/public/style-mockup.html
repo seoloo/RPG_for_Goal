@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Hourforge style mockup</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&display=swap" />
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Pretendard,system-ui,sans-serif;width:375px;height:812px;overflow:hidden;position:relative;color:#fff}
+.scene{position:absolute;inset:0 0 auto 0;height:470px;background:url(mockup-art/library.jpg) center/cover}
+.hero{position:absolute;left:18px;top:255px;width:120px}
+.boss{position:absolute;right:-6px;top:205px;width:205px}
+.pet{position:absolute;left:112px;top:330px;width:56px}
+.hud{position:absolute;left:10px;right:10px;top:10px;display:flex;gap:10px;align-items:center;padding:8px 10px}
+.lv{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;font-weight:900;font-size:15px;flex:none}
+.bars{flex:1;display:grid;gap:5px}
+.bar{height:10px;border-radius:6px;overflow:hidden;position:relative}
+.bar i{position:absolute;inset:0 auto 0 0;border-radius:6px}
+.res{display:flex;gap:6px;font-weight:800;font-size:13px}
+.bossplate{position:absolute;left:24px;right:24px;top:84px;text-align:center}
+.bossname{font-family:'Black Han Sans',Pretendard;font-size:24px;letter-spacing:1px}
+.bosshp{height:14px;margin-top:6px;border-radius:8px;overflow:hidden;position:relative}
+.bosshp i{position:absolute;inset:0 auto 0 0;width:69%}
+.bossmeta{display:flex;justify-content:space-between;font-size:11px;font-weight:700;margin-top:4px}
+.skills{position:absolute;left:0;right:0;top:404px;display:flex;justify-content:center;gap:12px}
+.sk{width:50px;height:50px;border-radius:50%;display:grid;place-items:center;font-size:20px}
+.panel{position:absolute;left:0;right:0;top:450px;bottom:0;padding:16px 14px 0}
+.cta{display:flex;align-items:center;justify-content:center;gap:10px;height:62px;font-size:21px;font-family:'Black Han Sans',Pretendard;letter-spacing:1px}
+.goal{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;font-size:13px;font-weight:700}
+.chip{padding:5px 10px;border-radius:999px;font-size:12px;font-weight:800}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.card{padding:11px 12px;display:grid;gap:4px}
+.card b{font-size:18px}
+.card small{font-size:11px;font-weight:700}
+.prog{height:8px;border-radius:5px;overflow:hidden;position:relative;margin-top:3px}
+.prog i{position:absolute;inset:0 auto 0 0;width:31%}
+.tabs{position:absolute;left:0;right:0;bottom:0;height:70px;display:flex;justify-content:space-around;align-items:center;padding-bottom:6px}
+.tab{display:grid;justify-items:center;gap:2px;font-size:10px;font-weight:800;width:60px}
+.tab img{width:30px;height:30px}
+.tag{position:absolute;right:8px;top:440px;font-size:10px;font-weight:800;padding:3px 7px;border-radius:6px;background:#000a}
+
+/* A: dark fantasy glass */
+.a .scene::after{content:'';position:absolute;inset:0;background:linear-gradient(#0000 55%,#0b0d1a 100%)}
+.a .hud{background:#0b0d1acc;border:1px solid #d6b25e66;border-radius:14px;backdrop-filter:blur(6px)}
+.a .lv{background:radial-gradient(#3a2f12,#14110a);border:2px solid #e9c46a;color:#f8e3a3;box-shadow:0 0 14px #e9c46a88}
+.a .bar{background:#ffffff14}.a .hp i{width:64%;background:linear-gradient(90deg,#c81d3a,#ff5a6e)}.a .xp i{width:38%;background:linear-gradient(90deg,#3b82f6,#8ec5ff)}
+.a .res{color:#f8e3a3}
+.a .bossname{color:#fff;text-shadow:0 2px 0 #000,0 0 18px #ff6a3d}
+.a .bosshp{background:#000a;border:1px solid #e9c46a88}.a .bosshp i{background:linear-gradient(90deg,#8b1225,#e8344c)}
+.a .bossmeta{text-shadow:0 1px 2px #000}
+.a .sk{background:#0b0d1acc;border:2px solid #e9c46a;box-shadow:0 0 10px #e9c46a66}
+.a .panel{background:linear-gradient(#0b0d1a,#121528)}
+.a .goal{color:#c9c3b0}.a .chip{background:#e9c46a22;color:#f8e3a3;border:1px solid #e9c46a66}
+.a .cta{border-radius:14px;background:linear-gradient(#f3d27a,#c8962e);color:#2a1d05;box-shadow:0 0 0 2px #fff3 inset,0 6px 20px #e9c46a55}
+.a .card{background:#ffffff0d;border:1px solid #ffffff1f;border-radius:12px}.a .card small{color:#a9a3c0}
+.a .prog{background:#ffffff14}.a .prog i{background:linear-gradient(90deg,#e9c46a,#fff1c1)}
+.a .tabs{background:#07080f;border-top:1px solid #e9c46a44}.a .tab{color:#8d88a5}.a .tab.on{color:#f8e3a3}
+
+/* B: casual pop */
+.b .hud{background:#fff;border:3px solid #2b1b4a;border-radius:18px;box-shadow:0 4px 0 #2b1b4a;color:#2b1b4a}
+.b .lv{background:#ffcf3f;border:3px solid #2b1b4a;color:#2b1b4a;box-shadow:0 3px 0 #2b1b4a}
+.b .bar{background:#e8e2f5;border:2px solid #2b1b4a;height:13px}.b .hp i{width:64%;background:#ff4f6d}.b .xp i{width:38%;background:#36c5f0}
+.b .res{color:#2b1b4a}
+.b .bossname{color:#fff;-webkit-text-stroke:5px #2b1b4a;paint-order:stroke fill;font-size:27px}
+.b .bosshp{background:#fff;border:3px solid #2b1b4a;height:18px}.b .bosshp i{background:#ff4f6d}
+.b .bossmeta{color:#fff;-webkit-text-stroke:3px #2b1b4a;paint-order:stroke fill}
+.b .sk{background:#fff;border:3px solid #2b1b4a;box-shadow:0 4px 0 #2b1b4a}
+.b .panel{background:#7b5cff;border-top:4px solid #2b1b4a}
+.b .goal{color:#fff}.b .chip{background:#ffcf3f;color:#2b1b4a;border:2px solid #2b1b4a}
+.b .cta{border-radius:20px;background:#3ee08f;color:#fff;-webkit-text-stroke:4px #1d6b44;paint-order:stroke fill;border:3px solid #2b1b4a;box-shadow:0 6px 0 #2b1b4a,inset 0 -6px 0 #2bb873}
+.b .card{background:#fff;border:3px solid #2b1b4a;border-radius:16px;box-shadow:0 4px 0 #2b1b4a;color:#2b1b4a}.b .card small{color:#6b5a8e}
+.b .prog{background:#e8e2f5;border:2px solid #2b1b4a;height:12px}.b .prog i{background:#ffcf3f}
+.b .tabs{background:#fff;border-top:3px solid #2b1b4a}.b .tab{color:#9c8fb8}.b .tab.on{color:#2b1b4a}
+.b .tab.on img{transform:scale(1.2) translateY(-4px)}
+
+/* C: forge (Hourforge) */
+.c .scene{filter:saturate(1.05) contrast(1.05)}
+.c .scene::after{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 30% 75%,#ff7a1a33,#0000 55%),linear-gradient(#0000 50%,#140c08 100%)}
+.c .hud{background:linear-gradient(#2a1f19ee,#17110dee);border:1px solid #6b4a32;border-radius:12px;box-shadow:inset 0 1px 0 #ffffff1a,0 4px 14px #0008}
+.c .lv{background:radial-gradient(circle at 50% 35%,#ffb347,#c2410c 70%);color:#fff;border:2px solid #3a2416;box-shadow:0 0 16px #ff7a1aaa;text-shadow:0 1px 2px #0008}
+.c .bar{background:#0d0907;border:1px solid #4a3324}.c .hp i{width:64%;background:linear-gradient(90deg,#b91c1c,#f87171)}.c .xp i{width:38%;background:linear-gradient(90deg,#ff7a1a,#ffd166);box-shadow:0 0 8px #ff7a1a}
+.c .res{color:#ffd8a8}
+.c .bossname{color:#ffe8cc;text-shadow:0 2px 0 #3a1a08,0 0 14px #ff7a1acc}
+.c .bosshp{background:#0d0907cc;border:1px solid #8a5a3a}.c .bosshp i{background:linear-gradient(90deg,#7f1d1d,#ef4444)}
+.c .bossmeta{color:#ffd8a8;text-shadow:0 1px 2px #000}
+.c .sk{background:radial-gradient(#3a2416,#160f0b);border:2px solid #ff9a3c;box-shadow:0 0 12px #ff7a1a88;color:#ffd8a8}
+.c .panel{background:linear-gradient(#1c130e,#120c09);border-top:1px solid #6b4a32}
+.c .goal{color:#d6b8a0}.c .chip{background:#ff7a1a22;color:#ffb27a;border:1px solid #ff7a1a66}
+.c .cta{border-radius:12px;background:linear-gradient(#ff9a3c,#e2560f);color:#fff;text-shadow:0 2px 0 #7a2a05;box-shadow:inset 0 1px 0 #ffffff66,inset 0 -4px 0 #a83a08,0 0 24px #ff7a1a66}
+.c .card{background:linear-gradient(#2a1f19,#1d1511);border:1px solid #4a3324;border-radius:10px;box-shadow:inset 0 1px 0 #ffffff12}.c .card small{color:#b8977e}
+.c .prog{background:#0d0907;border:1px solid #4a3324}.c .prog i{background:linear-gradient(90deg,#ff5a00,#ffc65c);box-shadow:0 0 10px #ff7a1a}
+.c .tabs{background:#0e0907;border-top:1px solid #4a3324}.c .tab{color:#8a6f5c}.c .tab.on{color:#ffb27a}
+.c .tab.on img{filter:drop-shadow(0 0 6px #ff7a1a)}
+.ember{position:absolute;width:4px;height:4px;border-radius:50%;background:#ffb347;box-shadow:0 0 6px #ff7a1a}
+</style>
+</head>
+<body>
+<div class="scene"></div>
+<img class="hero" src="mockup-art/stage-2.png" alt="" />
+<img class="pet" src="mockup-art/fox_focus.png" alt="" />
+<img class="boss" src="mockup-art/procrastination_turtle.png" alt="" />
+<div id="embers"></div>
+<div class="hud">
+  <div class="lv">6</div>
+  <div class="bars">
+    <div class="bar hp"><i></i></div>
+    <div class="bar xp"><i></i></div>
+  </div>
+  <div class="res"><span>🔥 3일</span></div>
+</div>
+<div class="bossplate">
+  <div class="bossname">미루기 대왕거북</div>
+  <div class="bosshp"><i></i></div>
+  <div class="bossmeta"><span>오늘 할당량 83분 남음</span><span>747K / 1.08M</span></div>
+</div>
+<div class="skills"><div class="sk">⚔️</div><div class="sk">✨</div><div class="sk">🔒</div><div class="sk">🔒</div></div>
+<div class="panel">
+  <div class="goal"><span>오늘의 목표</span><span class="chip">정보처리기사 · D-6</span></div>
+  <div class="cta">⚔ 공부 시작</div>
+  <div class="row">
+    <div class="card"><small>오늘 공부</small><b>37 / 120분</b><div class="prog"><i></i></div></div>
+    <div class="card"><small>디지털 디톡스</small><b>📵 시작하기</b><small>보상 없음 · 서약</small></div>
+  </div>
+</div>
+<div class="tabs">
+  <div class="tab on"><img src="mockup-art/tab_home.png" alt="" />홈</div>
+  <div class="tab"><img src="mockup-art/tab_boss.png" alt="" />보스</div>
+  <div class="tab"><img src="mockup-art/tab_character.png" alt="" />캐릭터</div>
+  <div class="tab"><img src="mockup-art/tab_collection.png" alt="" />도감</div>
+  <div class="tab"><img src="mockup-art/tab_report.png" alt="" />일지</div>
+</div>
+<div class="tag" id="tag"></div>
+<script>
+const s = new URLSearchParams(location.search).get('s') || 'a';
+document.body.className = s;
+document.getElementById('tag').textContent = { a: 'A 다크 판타지', b: 'B 캐주얼 팝', c: 'C 대장간' }[s];
+if (s === 'c') {
+  const box = document.getElementById('embers');
+  [[60,380],[150,300],[95,240],[240,350],[300,280],[200,200],[40,180],[330,400]].forEach(([x,y],i)=>{
+    const e=document.createElement('div');e.className='ember';e.style.left=x+'px';e.style.top=y+'px';e.style.opacity=(0.4+0.08*i).toFixed(2);box.appendChild(e);
+  });
+}
+</script>
+</body>
+</html>

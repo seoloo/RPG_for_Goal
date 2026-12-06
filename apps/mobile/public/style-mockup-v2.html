@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Hourforge v2 mockup</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&display=swap" />
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Pretendard,system-ui,sans-serif;width:375px;height:812px;overflow:hidden;position:relative;background:#1a110b;color:#fff}
+.o{color:#fff;-webkit-text-stroke:3px #2a1407;paint-order:stroke fill;font-weight:900}
+.o2{color:#fff;-webkit-text-stroke:2px #2a1407;paint-order:stroke fill;font-weight:800}
+.bh{font-family:'Black Han Sans',Pretendard}
+.frame{background:linear-gradient(#4a3020,#2e1d12);border:2px solid #c99a4b;box-shadow:inset 0 0 0 1px #00000088,inset 0 2px 0 #ffffff22,0 3px 0 #0009;border-radius:10px}
+
+/* top hud */
+.top{position:absolute;left:0;right:0;top:0;height:64px;display:flex;align-items:center;gap:8px;padding:6px 8px;background:linear-gradient(#2a1a10f2,#1a110bdd);border-bottom:2px solid #c99a4b}
+.ava{position:relative;width:50px;height:50px;border-radius:10px;border:2px solid #e7c36b;background:radial-gradient(#6b4a2e,#2a1a10);overflow:hidden;flex:none}
+.ava img{position:absolute;width:62px;left:-6px;top:-2px}
+.lvb{position:absolute;left:-3px;bottom:-3px;background:#e2562a;border:2px solid #2a1407;border-radius:6px;font-size:11px;padding:0 4px}
+.who{flex:1;display:grid;gap:3px;min-width:0}
+.who .nm{font-size:12px;display:flex;gap:6px;align-items:center}
+.title{font-size:9px;padding:1px 5px;border-radius:4px;background:#7c3aed;border:1px solid #2a1407;font-weight:800}
+.gbar{height:12px;border-radius:7px;background:#0e0805;border:1.5px solid #2a1407;position:relative;overflow:hidden}
+.gbar i{position:absolute;inset:0 auto 0 0;border-radius:6px}
+.gbar span{position:absolute;inset:0;display:grid;place-items:center;font-size:9px}
+.hp i{width:64%;background:linear-gradient(#ff7a7a,#d61f3a 60%,#a3122a)}
+.xp i{width:38%;background:linear-gradient(#ffe08a,#f2a81d 60%,#c27a08)}
+.res{display:grid;gap:3px}
+.pill{display:flex;align-items:center;gap:3px;height:19px;padding:0 6px 0 3px;border-radius:10px;background:#0e0805cc;border:1.5px solid #8a6634;font-size:11px;min-width:74px}
+.pill b{font-size:12px}
+.pill .plus{margin-left:auto;width:13px;height:13px;border-radius:4px;background:#5bd04a;border:1px solid #1d5a17;display:grid;place-items:center;font-size:10px;line-height:1}
+
+/* stage strip */
+.stage{position:absolute;left:0;right:0;top:64px;height:30px;display:flex;align-items:center;justify-content:center;gap:8px;background:linear-gradient(90deg,#0000,#000a 20%,#000a 80%,#0000)}
+.stage .lbl{font-size:13px}
+.pips{display:flex;gap:4px}
+.pip{width:26px;height:9px;border-radius:3px;background:#0e0805;border:1.5px solid #c99a4b;position:relative;overflow:hidden}
+.pip.f{background:linear-gradient(#ffe08a,#f2a81d)}
+.pip.h::after{content:'';position:absolute;inset:0 auto 0 0;width:23%;background:linear-gradient(#ffe08a,#f2a81d)}
+
+/* battle */
+.scene{position:absolute;left:0;right:0;top:64px;height:420px;background:url(mockup-art/library.jpg) center 35%/cover;z-index:-1}
+.scene::after{content:'';position:absolute;inset:0;background:linear-gradient(#0000 70%,#1a110b)}
+.hero{position:absolute;left:46px;top:262px;width:104px}
+.pet{position:absolute;left:128px;top:340px;width:46px}
+.boss{position:absolute;right:30px;top:222px;width:178px}
+.slash{position:absolute;right:92px;top:250px;width:120px;opacity:.9;filter:drop-shadow(0 0 6px #ffcf6b)}
+.spark{position:absolute;right:120px;top:290px;width:70px}
+.dmg{position:absolute;font-size:22px}
+.dmg.c{color:#ffd23f;font-size:28px}
+.bossplate{position:absolute;right:16px;left:96px;top:100px;text-align:center}
+.bossplate .nm{font-size:19px;display:flex;justify-content:center;align-items:center;gap:6px}
+.bossplate .tag{font-size:10px;padding:1px 6px;border-radius:5px;background:#b91c1c;border:1.5px solid #2a1407}
+.bhp{height:16px;margin-top:4px;border-radius:8px;background:#0e0805;border:2px solid #2a1407;position:relative;overflow:hidden;box-shadow:0 0 0 1.5px #c99a4b}
+.bhp i{position:absolute;inset:0 auto 0 0;width:69%;background:linear-gradient(#ff8a8a,#d61f3a 60%,#8b1022)}
+.bhp span{position:absolute;inset:0;display:grid;place-items:center;font-size:10px}
+.timer{margin-top:3px;font-size:11px;display:flex;justify-content:center;gap:4px}
+
+/* side rails */
+.rail{position:absolute;top:100px;display:grid;gap:9px}
+.rail.l{left:6px}.rail.r{right:6px;top:142px}
+.ic{position:relative;width:44px;height:44px;border-radius:10px;background:linear-gradient(#5a3c26,#2e1d12);border:2px solid #c99a4b;box-shadow:0 2px 0 #000a;display:grid;place-items:center}
+.ic img{width:36px;height:36px;object-fit:contain}
+.ic .t{position:absolute;bottom:-7px;left:50%;transform:translateX(-50%);font-size:9.5px;white-space:nowrap}
+.dot{position:absolute;right:-4px;top:-4px;width:13px;height:13px;border-radius:50%;background:#ef2b2b;border:2px solid #fff}
+.ic .time{position:absolute;top:-7px;left:50%;transform:translateX(-50%);font-size:8.5px;background:#0e0805;border:1px solid #8a6634;border-radius:4px;padding:0 3px;white-space:nowrap}
+
+/* quest bar */
+.quest{position:absolute;left:8px;right:8px;top:410px;height:40px;display:flex;align-items:center;gap:8px;padding:0 6px 0 8px}
+.quest .q{flex:1;display:grid;gap:3px}
+.quest .q .h{font-size:11.5px}
+.quest .q .h em{font-style:normal;color:#ffd23f}
+.qbar{height:9px;border-radius:5px;background:#0e0805;border:1.5px solid #2a1407;position:relative;overflow:hidden}
+.qbar i{position:absolute;inset:0 auto 0 0;width:31%;background:linear-gradient(#9cf07a,#3db82a)}
+.rw{display:flex;align-items:center;gap:2px;font-size:11px;background:#0e0805;border:1.5px solid #8a6634;border-radius:7px;padding:2px 6px 2px 2px}
+.rw img{width:24px}
+
+/* skills */
+.skills{position:absolute;left:8px;right:8px;top:457px;display:flex;gap:6px;align-items:center}
+.sk{position:relative;width:46px;height:46px;border-radius:9px;border:2px solid #e7c36b;background:radial-gradient(#7a4fd6,#2b1a5a);display:grid;place-items:center;font-size:22px;box-shadow:0 2px 0 #000a;overflow:hidden}
+.sk.b{background:radial-gradient(#ff9a3c,#8a2a08)}
+.sk.lock{background:#2a1d14;border-color:#6b5030;filter:grayscale(1);opacity:.85;font-size:16px}
+.sk .cd{position:absolute;inset:0;background:conic-gradient(#000a 0 62%,#0000 62%);display:grid;place-items:center}
+.sk .cd b{font-size:13px}
+.auto{margin-left:auto;display:grid;gap:4px}
+.mini{height:21px;padding:0 9px;border-radius:7px;font-size:11px;display:grid;place-items:center;border:2px solid #2a1407;box-shadow:0 2px 0 #000a}
+.mini.on{background:linear-gradient(#9cf07a,#3db82a)}
+.mini.off{background:linear-gradient(#8a7a6a,#5a4a3a)}
+
+/* growth panel */
+.panel{position:absolute;left:0;right:0;top:512px;bottom:70px;padding:6px 8px 0;background:linear-gradient(#3a2618,#24170e);border-top:2px solid #c99a4b}
+.ptabs{display:flex;gap:4px;margin-bottom:6px}
+.ptab{flex:1;height:26px;border-radius:7px 7px 3px 3px;display:grid;place-items:center;font-size:12.5px;background:#1a110b;border:1.5px solid #6b5030;color:#b89a78}
+.ptab.on{background:linear-gradient(#e7c36b,#b8862e);border-color:#2a1407;color:#2a1407;font-weight:900}
+.rows{display:grid;gap:5px}
+.rowi{display:flex;align-items:center;gap:7px;height:52px;padding:0 6px;border-radius:9px;background:linear-gradient(#4a3020,#33221a);border:1.5px solid #6b5030}
+.rowi .ico{width:42px;height:42px;border-radius:8px;display:grid;place-items:center;border:2px solid #2a1407;flex:none}
+.rowi .ico img{width:38px;height:38px;object-fit:contain}
+.ico.p{background:radial-gradient(#b48cff,#5b2bb5)}.ico.o{background:radial-gradient(#ffb25c,#c2410c)}.ico.g{background:radial-gradient(#9ae6b4,#2f855a)}.ico.b{background:radial-gradient(#8ec5ff,#1d4ed8)}
+.rowi .mid{flex:1;display:grid;gap:3px;min-width:0}
+.rowi .mid .a{font-size:12.5px;display:flex;gap:5px;align-items:baseline}
+.rowi .mid .a small{font-size:10px;color:#d9b98f;font-weight:700}
+.rowi .mid .s{font-size:10.5px;color:#e8cfa9;font-weight:700}
+.rbar{height:8px;border-radius:4px;background:#0e0805;border:1px solid #2a1407;position:relative;overflow:hidden}
+.rbar i{position:absolute;inset:0 auto 0 0}
+.btn{width:78px;height:40px;border-radius:9px;display:grid;place-items:center;font-size:14px;border:2px solid #2a1407;flex:none;line-height:1.05;text-align:center}
+.btn small{display:block;font-size:9.5px;font-family:Pretendard;font-weight:800}
+.btn.g{background:linear-gradient(#a6f27e 0,#4cc23a 45%,#2f9a22 100%);box-shadow:inset 0 2px 0 #ffffff88,inset 0 -4px 0 #1f6e16,0 2px 0 #000a}
+.btn.y{background:linear-gradient(#ffe48a,#f2b21d 50%,#c27a08);box-shadow:inset 0 2px 0 #ffffff88,inset 0 -4px 0 #8a5404,0 2px 0 #000a}
+.btn.b{background:linear-gradient(#9cd0ff,#3b82f6 50%,#1d4ed8);box-shadow:inset 0 2px 0 #ffffff88,inset 0 -4px 0 #15388f,0 2px 0 #000a}
+
+/* nav */
+.nav{position:absolute;left:0;right:0;bottom:0;height:70px;display:flex;gap:3px;padding:6px 6px 8px;background:linear-gradient(#2a1a10,#120b07);border-top:2px solid #c99a4b}
+.nv{position:relative;flex:1;border-radius:9px;background:linear-gradient(#4a3020,#2e1d12);border:1.5px solid #6b5030;display:grid;justify-items:center;align-content:center;gap:1px;font-size:10.5px}
+.nv img{width:30px;height:30px}
+.nv.on{background:linear-gradient(#e7c36b,#a8761e);border:2px solid #2a1407;transform:translateY(-10px);height:66px;margin-bottom:-10px}
+.nv .dot{right:4px;top:3px}
+</style>
+</head>
+<body>
+<div class="scene"></div>
+
+<div class="top">
+  <div class="ava"><img src="mockup-art/stage-2.png" alt="" /><span class="lvb o2">Lv.6</span></div>
+  <div class="who">
+    <div class="nm o2">모험가 <span class="title">새벽의 대장장이</span></div>
+    <div class="gbar hp"><i></i><span class="o2">HP 80 / 125</span></div>
+    <div class="gbar xp"><i></i><span class="o2">XP 38%</span></div>
+  </div>
+  <div class="res">
+    <div class="pill o2">🔥<b>12일</b></div>
+    <div class="pill o2">⏱<b>9.5h</b><span class="plus">›</span></div>
+  </div>
+</div>
+
+<div class="stage"><span class="lbl o2 bh">화요일 보스</span><div class="pips"><div class="pip f"></div><div class="pip h"></div><div class="pip"></div><div class="pip"></div></div><span class="lbl o2">37/120분</span></div>
+
+<div class="bossplate">
+  <div class="nm o bh"><span class="tag o2">BOSS</span>미루기 대왕거북</div>
+  <div class="bhp"><i></i><span class="o2">747.2K / 1.08M</span></div>
+  <div class="timer o2">⏳ 정산까지 15:42:10</div>
+</div>
+
+<img class="hero" src="mockup-art/stage-2.png" alt="" />
+<img class="pet" src="mockup-art/fox_focus.png" alt="" />
+<img class="boss" src="mockup-art/procrastination_turtle.png" alt="" />
+<img class="slash" src="mockup-art/slash.png" alt="" />
+<img class="spark" src="mockup-art/hit_spark.png" alt="" />
+<div class="dmg o" style="right:150px;top:226px">12.4만</div>
+<div class="dmg c o" style="right:70px;top:196px">CRITICAL 48.9만</div>
+<div class="dmg o" style="right:64px;top:330px;font-size:18px">8.1만</div>
+
+<div class="rail l">
+  <div class="ic"><img src="mockup-art/owl_scribe.png" alt="" /><span class="t o2">목표</span></div>
+  <div class="ic"><img src="mockup-art/lamp_wisp.png" alt="" /><span class="t o2">디톡스</span></div>
+  <div class="ic"><img src="mockup-art/chest_closed.png" alt="" /><span class="dot"></span><span class="t o2">정산</span></div>
+</div>
+<div class="rail r">
+  <div class="ic"><img src="mockup-art/dragon_deadline.png" alt="" /><span class="time o2">D-6</span><span class="t o2">레이드</span></div>
+  <div class="ic"><img src="mockup-art/tab_collection.png" alt="" /><span class="dot"></span><span class="t o2">도감</span></div>
+  <div class="ic"><img src="mockup-art/tab_report.png" alt="" /><span class="t o2">일지</span></div>
+</div>
+
+<div class="quest frame">
+  <div class="q">
+    <div class="h o2"><em>[일일 퀘스트]</em> 정보처리기사 공부 120분</div>
+    <div class="qbar"><i></i></div>
+  </div>
+  <div class="rw o2"><img src="mockup-art/chest_closed.png" alt="" />+520 XP</div>
+</div>
+
+<div class="skills">
+  <div class="sk">⚔️</div>
+  <div class="sk"><span>✨</span><div class="cd"><b class="o2">12s</b></div></div>
+  <div class="sk b">🔥</div>
+  <div class="sk lock">🔒<br /></div>
+  <div class="sk lock">🔒</div>
+  <div class="auto"><div class="mini on o2">AUTO</div><div class="mini off o2">×1</div></div>
+</div>
+
+<div class="panel">
+  <div class="ptabs"><div class="ptab on">오늘 할 일</div><div class="ptab">성장</div><div class="ptab">보스</div></div>
+  <div class="rows">
+    <div class="rowi">
+      <div class="ico p"><img src="mockup-art/owl_scribe.png" alt="" /></div>
+      <div class="mid"><div class="a o2">정보처리기사 <small>오늘 37 / 120분</small></div><div class="rbar"><i style="width:31%;background:linear-gradient(#9cf07a,#3db82a)"></i></div></div>
+      <div class="btn g o bh">공부<small class="o2">시작</small></div>
+    </div>
+    <div class="rowi">
+      <div class="ico o"><img src="mockup-art/dragon_deadline.png" alt="" /></div>
+      <div class="mid"><div class="a o2">마감 드래곤 레이드 <small>시험 D-6</small></div><div class="rbar"><i style="width:37%;background:linear-gradient(#ff9a8a,#d61f3a)"></i></div><div class="s">남은 HP 63시간 · 처치 보상 +1,300 XP</div></div>
+      <div class="btn y o bh">보기</div>
+    </div>
+    <div class="rowi">
+      <div class="ico b"><img src="mockup-art/lamp_wisp.png" alt="" /></div>
+      <div class="mid"><div class="a o2">디지털 디톡스 <small>서약형</small></div><div class="s">보상 없음 · 어기면 1분에 -2 HP</div></div>
+      <div class="btn b o bh">서약</div>
+    </div>
+  </div>
+</div>
+
+<div class="nav">
+  <div class="nv on"><img src="mockup-art/tab_home.png" alt="" /><span class="o2">전투</span></div>
+  <div class="nv"><img src="mockup-art/tab_boss.png" alt="" /><span class="o2">보스</span></div>
+  <div class="nv"><img src="mockup-art/tab_character.png" alt="" /><span class="dot"></span><span class="o2">캐릭터</span></div>
+  <div class="nv"><img src="mockup-art/tab_collection.png" alt="" /><span class="o2">도감</span></div>
+  <div class="nv"><img src="mockup-art/tab_report.png" alt="" /><span class="o2">일지</span></div>
+</div>
+</body>
+</html>

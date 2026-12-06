@@ -1,0 +1,250 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Hourforge v4 mockup</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hahmlet:wght@700;800&display=swap" />
+<style>
+/*
+  Layout grid: 12px outer gutter, 8px gap, 48px icon/skill cells.
+  Every block shares the same left/right edge (12px). Rails are symmetric.
+*/
+:root{
+  --g:12px;--gap:8px;--cell:48px;
+  --tf:Hahmlet,serif;--bf:Pretendard,sans-serif;
+  --bg:#17130f;--tx:#f3ead9;--st:#1c140d;--well:#0f0c09;--mute:#bfae94;
+  --gold:#a8875a;--gold2:#c9a874;--gold3:#6e5a3f;--line:#4d3f2f;
+  --p1:#3a3026;--p2:#28211a;--pn1:#2b241d;--pn2:#1d1813;--hd1:#221c16;--hd2:#17130f;
+  --tabA:#c9a874;--tabB:#8c6c43;--hp1:#c9575b;--hp2:#8e2f35;--xp1:#d8b878;--xp2:#a07a3c;--gr1:#9cb87a;--gr2:#5d7d45;
+  --bg1:#8fa86f;--bg2:#5b7444;--bg3:#3e5230;--by1:#d3b27a;--by2:#a07c45;--by3:#6e5228;--bb1:#7f9bb3;--bb2:#4e6a82;--bb3:#344a5c;
+  --ip1:#8b7aa8;--ip2:#4e4268;--io1:#c08a5c;--io2:#7c4a2a;--ib1:#7f9bb3;--ib2:#3e566b;--acc:#e2c27e;--dot:#c9474b;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--bf);width:375px;height:812px;overflow:hidden;position:relative;background:var(--bg);color:var(--tx);
+  display:flex;flex-direction:column}
+.o{color:var(--tx);-webkit-text-stroke:3px var(--st);paint-order:stroke fill;font-weight:900}
+.o2{color:var(--tx);-webkit-text-stroke:2px var(--st);paint-order:stroke fill;font-weight:800}
+.bh{font-family:var(--tf)}
+.frame{background:linear-gradient(var(--p1),var(--p2));border:2px solid var(--gold);border-radius:10px;
+  box-shadow:inset 0 0 0 1px #0008,inset 0 2px 0 #fff2,0 3px 0 #0009}
+.bar{position:relative;height:12px;border-radius:6px;background:var(--well);border:1.5px solid var(--st);overflow:hidden}
+.bar i{position:absolute;inset:0 auto 0 0;border-radius:5px}
+.bar span{position:absolute;inset:0;display:grid;place-items:center;font-size:9px;line-height:1}
+.f-hp{background:linear-gradient(var(--hp1),var(--hp2))}
+.f-xp{background:linear-gradient(var(--xp1),var(--xp2))}
+.f-gr{background:linear-gradient(var(--gr1),var(--gr2))}
+.f-bl{background:linear-gradient(var(--bb1),var(--bb2))}
+.dot{position:absolute;right:-4px;top:-4px;width:12px;height:12px;border-radius:50%;background:var(--dot);border:2px solid var(--tx)}
+
+/* ---------- 1. top HUD (64) ---------- */
+.top{flex:none;height:64px;display:flex;align-items:center;gap:var(--gap);padding:0 var(--g);
+  background:linear-gradient(var(--hd1),var(--hd2));border-bottom:2px solid var(--gold);z-index:2}
+.ava{position:relative;flex:none;width:var(--cell);height:var(--cell);border-radius:10px;border:2px solid var(--gold2);
+  background:radial-gradient(var(--p1),var(--p2));overflow:hidden}
+.ava img{position:absolute;width:60px;left:-6px;top:-2px}
+.lvb{position:absolute;left:0;right:0;bottom:0;text-align:center;font-size:10px;line-height:14px;background:#0009}
+.who{flex:1;min-width:0;display:grid;gap:4px}
+.who .nm{display:flex;align-items:center;gap:6px;font-size:12px;line-height:14px}
+.chip{font-size:9px;line-height:13px;padding:0 5px;border-radius:4px;background:var(--ip2);border:1px solid var(--st)}
+.res{flex:none;width:84px;display:grid;gap:4px}
+.pill{display:flex;align-items:center;justify-content:space-between;height:22px;padding:0 8px;border-radius:11px;
+  background:var(--well);border:1.5px solid var(--gold3);font-size:11px}
+.pill b{font-size:12px}
+
+/* ---------- 2. field (scene + overlay) ---------- */
+.field{position:relative;flex:1;min-height:0}
+.field::before{content:'';position:absolute;inset:0;background:url(mockup-art/library.jpg) center 38%/cover;z-index:-2}
+.field::after{content:'';position:absolute;inset:0;z-index:-1;
+  background:linear-gradient(#0007 0,#0000 22%,#0000 62%,#000a 86%,var(--bg) 100%)}
+
+/* stage strip: centered capsule */
+.stage{position:absolute;top:8px;left:50%;transform:translateX(-50%);height:26px;display:flex;align-items:center;gap:var(--gap);
+  padding:0 12px;border-radius:13px;background:#000a;border:1px solid var(--gold3);white-space:nowrap}
+.stage .lbl{font-size:12px;line-height:1}
+.pips{display:flex;gap:3px}
+.pip{width:22px;height:8px;border-radius:3px;background:var(--well);border:1px solid var(--gold);overflow:hidden;position:relative}
+.pip.f{background:linear-gradient(var(--xp1),var(--xp2))}
+.pip.h::after{content:'';position:absolute;inset:0 auto 0 0;width:40%;background:linear-gradient(var(--xp1),var(--xp2))}
+
+/* boss plate: centered between rails */
+.plate{position:absolute;top:44px;left:calc(var(--g) + var(--cell) + var(--g));right:calc(var(--g) + var(--cell) + var(--g));text-align:center}
+.plate .nm{display:flex;justify-content:center;align-items:center;gap:6px;font-size:18px;line-height:22px}
+.tag{font-size:9px;line-height:14px;padding:0 5px;border-radius:4px;background:var(--hp2);border:1.5px solid var(--st);font-family:var(--bf)}
+.plate .bar{height:16px;margin-top:6px;border-width:2px;box-shadow:0 0 0 1.5px var(--gold)}
+.plate .bar span{font-size:10px}
+.plate .timer{margin-top:4px;font-size:11px;line-height:14px}
+
+/* side rails: symmetric, same top, same spacing */
+.rail{position:absolute;top:44px;display:grid;gap:22px}
+.rail.l{left:var(--g)}.rail.r{right:var(--g)}
+.ic{position:relative;width:var(--cell);height:var(--cell);border-radius:10px;background:linear-gradient(var(--p1),var(--p2));
+  border:2px solid var(--gold);box-shadow:0 2px 0 #000a;display:grid;place-items:center}
+.ic img{width:38px;height:38px;object-fit:contain}
+.ic .t{position:absolute;top:calc(100% + 3px);left:50%;transform:translateX(-50%);font-size:10px;line-height:12px;white-space:nowrap}
+.ic .badge{position:absolute;top:-6px;left:50%;transform:translateX(-50%);font-size:8.5px;line-height:12px;padding:0 4px;
+  border-radius:4px;background:var(--hp2);border:1px solid var(--st);white-space:nowrap}
+
+/* actors on one ground line */
+.ground{position:absolute;left:0;right:0;bottom:120px;height:0}
+.hero{position:absolute;left:78px;bottom:-6px;width:100px}
+.pet{position:absolute;left:150px;bottom:-4px;width:44px}
+.boss{position:absolute;right:66px;bottom:-14px;width:168px}
+.slash{position:absolute;right:104px;bottom:40px;width:112px;opacity:.9;filter:drop-shadow(0 0 6px var(--acc))}
+.spark{position:absolute;right:126px;bottom:30px;width:64px}
+/* damage numbers stacked on the boss's center column */
+.dmgs{position:absolute;left:72px;right:72px;padding-left:40px;bottom:128px;display:grid;justify-items:center;gap:0;white-space:nowrap}
+.dmg{font-size:20px;line-height:24px}
+.dmg.c{color:var(--acc);font-size:22px;line-height:26px}
+
+/* bottom of field: quest + skills, same 12px edges */
+.dock{position:absolute;left:var(--g);right:var(--g);bottom:var(--gap);display:grid;gap:var(--gap)}
+.quest{height:44px;display:flex;align-items:center;gap:var(--gap);padding:0 6px 0 10px}
+.quest .q{flex:1;min-width:0;display:grid;gap:5px}
+.quest .h{font-size:11.5px;line-height:13px;white-space:nowrap}
+.quest .h em{font-style:normal;color:var(--acc)}
+.quest .bar{height:8px}
+.rw{flex:none;height:30px;display:flex;align-items:center;gap:2px;font-size:11px;background:var(--well);
+  border:1.5px solid var(--gold3);border-radius:7px;padding:0 8px 0 2px}
+.rw img{width:24px}
+.skills{display:flex;align-items:center;justify-content:space-between}
+.sk{position:relative;width:var(--cell);height:var(--cell);border-radius:10px;border:2px solid var(--gold2);display:grid;place-items:center;
+  font-size:22px;box-shadow:0 2px 0 #000a;overflow:hidden;background:radial-gradient(var(--ip1),var(--ip2))}
+.sk.b{background:radial-gradient(var(--io1),var(--io2))}
+.sk.lock{background:#241d16;border-color:var(--line);filter:grayscale(1);opacity:.8;font-size:16px}
+.sk .cd{position:absolute;inset:0;background:conic-gradient(#000a 0 62%,#0000 62%);display:grid;place-items:center}
+.sk .cd b{font-size:13px}
+.auto{width:var(--cell);display:grid;gap:4px}
+.mini{height:22px;border-radius:6px;font-size:10.5px;display:grid;place-items:center;border:2px solid var(--st);box-shadow:0 2px 0 #000a}
+.mini.on{background:linear-gradient(var(--bg1),var(--bg2))}
+.mini.off{background:linear-gradient(var(--p1),var(--p2))}
+
+/* ---------- 3. growth panel ---------- */
+.panel{flex:none;padding:var(--gap) var(--g);background:linear-gradient(var(--pn1),var(--pn2));border-top:2px solid var(--gold);display:grid;gap:var(--gap)}
+.ptabs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.ptab{height:30px;border-radius:8px;display:grid;place-items:center;font-size:12.5px;background:var(--well);border:1.5px solid var(--line);color:var(--mute);font-weight:800}
+.ptab.on{background:linear-gradient(var(--tabA),var(--tabB));border-color:var(--st);color:var(--st)}
+.rows{display:grid;gap:6px}
+.row{height:60px;display:grid;grid-template-columns:var(--cell) 1fr 84px;align-items:center;gap:10px;padding:0 8px;border-radius:10px;
+  background:linear-gradient(var(--p1),var(--p2));border:1.5px solid var(--line)}
+.row .ico{width:var(--cell);height:var(--cell);border-radius:9px;display:grid;place-items:center;border:2px solid var(--st);margin-left:-2px}
+.row .ico img{width:42px;height:42px;object-fit:contain}
+.ico.p{background:radial-gradient(var(--ip1),var(--ip2))}.ico.o{background:radial-gradient(var(--io1),var(--io2))}.ico.b{background:radial-gradient(var(--ib1),var(--ib2))}
+.mid{min-width:0;display:grid;gap:4px}
+.mid .a{display:flex;align-items:baseline;justify-content:space-between;gap:6px;font-size:12.5px;line-height:15px}
+.mid .a small{font-size:10px;color:var(--mute);font-weight:700;-webkit-text-stroke:0}
+.mid .bar{height:8px}
+.mid .s{font-size:10px;line-height:12px;color:var(--mute);font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.btn{width:84px;height:40px;border-radius:9px;display:grid;place-items:center;align-content:center;font-size:14px;line-height:15px;border:2px solid var(--st);text-align:center}
+.btn small{display:block;font-size:9.5px;line-height:11px;font-family:var(--bf)}
+.btn.g{background:linear-gradient(var(--bg1),var(--bg2));box-shadow:inset 0 2px 0 #fff4,inset 0 -4px 0 var(--bg3),0 2px 0 #000a}
+.btn.y{background:linear-gradient(var(--by1),var(--by2));box-shadow:inset 0 2px 0 #fff4,inset 0 -4px 0 var(--by3),0 2px 0 #000a}
+.btn.b{background:linear-gradient(var(--bb1),var(--bb2));box-shadow:inset 0 2px 0 #fff4,inset 0 -4px 0 var(--bb3),0 2px 0 #000a}
+
+/* ---------- 4. nav ---------- */
+.nav{flex:none;height:68px;display:grid;grid-template-columns:repeat(5,1fr);gap:6px;padding:6px var(--g) 8px;
+  background:linear-gradient(var(--hd1),var(--hd2));border-top:2px solid var(--gold)}
+.nv{position:relative;border-radius:9px;background:linear-gradient(var(--p1),var(--p2));border:1.5px solid var(--line);
+  display:grid;justify-items:center;align-content:center;gap:2px;font-size:10.5px;line-height:12px}
+.nv img{width:28px;height:28px}
+.nv.on{background:linear-gradient(var(--tabA),var(--tabB));border:2px solid var(--st)}
+.nv .dot{right:4px;top:4px}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="ava"><img src="mockup-art/stage-2.png" alt="" /><span class="lvb o2">Lv.6</span></div>
+  <div class="who">
+    <div class="nm o2">모험가 <span class="chip">새벽의 대장장이</span></div>
+    <div class="bar"><i class="f-hp" style="width:64%"></i><span class="o2">HP 80 / 125</span></div>
+    <div class="bar"><i class="f-xp" style="width:38%"></i><span class="o2">XP 38%</span></div>
+  </div>
+  <div class="res">
+    <div class="pill o2">🔥<b>12일</b></div>
+    <div class="pill o2">⏱<b>9.5h</b></div>
+  </div>
+</header>
+
+<main class="field">
+  <div class="stage"><span class="lbl o2 bh">화요일 보스</span><div class="pips"><div class="pip f"></div><div class="pip h"></div><div class="pip"></div><div class="pip"></div></div><span class="lbl o2">37/120분</span></div>
+
+  <div class="plate">
+    <div class="nm o bh"><span class="tag o2">BOSS</span>미루기 대왕거북</div>
+    <div class="bar"><i class="f-hp" style="width:69%"></i><span class="o2">747.2K / 1.08M</span></div>
+    <div class="timer o2">⏳ 정산까지 15:42:10</div>
+  </div>
+
+  <div class="rail l">
+    <div class="ic"><img src="mockup-art/owl_scribe.png" alt="" /><span class="t o2">목표</span></div>
+    <div class="ic"><img src="mockup-art/lamp_wisp.png" alt="" /><span class="t o2">디톡스</span></div>
+    <div class="ic"><img src="mockup-art/chest_closed.png" alt="" /><span class="dot"></span><span class="t o2">정산</span></div>
+  </div>
+  <div class="rail r">
+    <div class="ic"><img src="mockup-art/dragon_deadline.png" alt="" /><span class="badge o2">D-6</span><span class="t o2">레이드</span></div>
+    <div class="ic"><img src="mockup-art/tab_collection.png" alt="" /><span class="dot"></span><span class="t o2">도감</span></div>
+    <div class="ic"><img src="mockup-art/tab_report.png" alt="" /><span class="t o2">일지</span></div>
+  </div>
+
+  <div class="ground">
+    <img class="hero" src="mockup-art/stage-2.png" alt="" />
+    <img class="pet" src="mockup-art/fox_focus.png" alt="" />
+    <img class="boss" src="mockup-art/procrastination_turtle.png" alt="" />
+    <img class="slash" src="mockup-art/slash.png" alt="" />
+    <img class="spark" src="mockup-art/hit_spark.png" alt="" />
+    <div class="dmgs">
+      <div class="dmg c o">CRITICAL 48.9만</div>
+      <div class="dmg o">12.4만</div>
+    </div>
+  </div>
+
+  <div class="dock">
+    <div class="quest frame">
+      <div class="q">
+        <div class="h o2"><em>[일일 퀘스트]</em> 정보처리기사 공부 120분</div>
+        <div class="bar"><i class="f-gr" style="width:31%"></i></div>
+      </div>
+      <div class="rw o2"><img src="mockup-art/chest_closed.png" alt="" />+520 XP</div>
+    </div>
+    <div class="skills">
+      <div class="sk">⚔️</div>
+      <div class="sk"><span>✨</span><div class="cd"><b class="o2">12s</b></div></div>
+      <div class="sk b">🔥</div>
+      <div class="sk lock">🔒</div>
+      <div class="sk lock">🔒</div>
+      <div class="auto"><div class="mini on o2">AUTO</div><div class="mini off o2">×1</div></div>
+    </div>
+  </div>
+</main>
+
+<section class="panel">
+  <div class="ptabs"><div class="ptab on bh">오늘 할 일</div><div class="ptab bh">성장</div><div class="ptab bh">보스</div></div>
+  <div class="rows">
+    <div class="row">
+      <div class="ico p"><img src="mockup-art/owl_scribe.png" alt="" /></div>
+      <div class="mid"><div class="a o2"><span>정보처리기사</span><small>37 / 120분</small></div><div class="bar"><i class="f-gr" style="width:31%"></i></div><div class="s">남은 83분 · 성공 시 +520 XP</div></div>
+      <div class="btn g o bh">공부<small class="o2">시작</small></div>
+    </div>
+    <div class="row">
+      <div class="ico o"><img src="mockup-art/dragon_deadline.png" alt="" /></div>
+      <div class="mid"><div class="a o2"><span>마감 드래곤 레이드</span><small>시험 D-6</small></div><div class="bar"><i class="f-hp" style="width:37%"></i></div><div class="s">남은 HP 63시간 · 처치 보상 +1,300 XP</div></div>
+      <div class="btn y o bh">보기</div>
+    </div>
+    <div class="row">
+      <div class="ico b"><img src="mockup-art/lamp_wisp.png" alt="" /></div>
+      <div class="mid"><div class="a o2"><span>디지털 디톡스</span><small>이번 주 2.5시간</small></div><div class="bar"><i class="f-bl" style="width:18%"></i></div><div class="s">보상 없음 · 어기면 1분에 -2 HP</div></div>
+      <div class="btn b o bh">서약</div>
+    </div>
+  </div>
+</section>
+
+<nav class="nav">
+  <div class="nv on"><img src="mockup-art/tab_home.png" alt="" /><span class="o2">전투</span></div>
+  <div class="nv"><img src="mockup-art/tab_boss.png" alt="" /><span class="o2">보스</span></div>
+  <div class="nv"><img src="mockup-art/tab_character.png" alt="" /><span class="dot"></span><span class="o2">캐릭터</span></div>
+  <div class="nv"><img src="mockup-art/tab_collection.png" alt="" /><span class="o2">도감</span></div>
+  <div class="nv"><img src="mockup-art/tab_report.png" alt="" /><span class="o2">일지</span></div>
+</nav>
+</body>
+</html>

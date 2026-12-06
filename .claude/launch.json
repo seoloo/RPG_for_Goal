@@ -1,0 +1,17 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "mobile-web",
+      "runtimeExecutable": "pnpm",
+      "runtimeArgs": [
+        "--filter",
+        "@rpg/mobile",
+        "web",
+        "--port",
+        "8081"
+      ],
+      "port": 8081
+    }
+  ]
+}

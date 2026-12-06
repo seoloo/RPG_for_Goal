@@ -1,0 +1,265 @@
+# GPT 이미지 생성용 프롬프트 (배경·보스 추가)
+
+ChatGPT(이미지 생성)에 그대로 붙여 넣어 쓰는 프롬프트 모음이다. 화면 테마는 **1안: 브론즈·명조**
+(짙은 갈색, 바랜 금색 테두리, 채도 낮은 세이지·황토·회청 버튼)이고, 그림도 이 색감에 맞춘다.
+기존 그림의 규격·규칙은 [ART_SPEC.md](ART_SPEC.md), [ART_SPEC_IDLE.md](ART_SPEC_IDLE.md),
+[ART_SPEC_RAID.md](ART_SPEC_RAID.md)를 따른다.
+
+프롬프트는 이미지 모델이 더 정확하게 따르도록 **영어**로 적었다. 각 프롬프트의 뜻은 표에 한국어로 적어 두었다.
+
+## 1. 쓰는 순서
+
+1. 새 대화를 연다. 화풍을 맞추려고 **참고 그림 2장을 첨부**한다.
+   - 배경용: `apps/mobile/assets/art/scene/library.jpg`
+   - 보스용: `apps/mobile/assets/art/monsters/procrastination_turtle.png`. 요일 보스는 원래 몬스터 그림도 함께 첨부한다(3-1 표 참고).
+2. 첫 메시지로 **2장 공통 스타일**을 보낸다. 그다음부터는 한 메시지에 그림 **1장**씩 요청한다.
+3. 마음에 드는 그림이 나오면, 다음 요청 끝에 `Same style, palette and line weight as the previous image.`를 붙인다.
+4. 받은 그림은 아래 표의 **파일 이름**으로 저장해서 저장소의 `.art/inbox/` 폴더에 넣는다. 이 폴더는 git에 올라가지 않는다.
+   - 그다음 Claude에게 "inbox 정리해"라고 말하면 Claude가 다음을 처리한다.
+   - 크기 맞추기: 배경 1080×1920, 보스 768×768
+   - 압축: JPG 350KB, PNG 200KB 이하
+   - 투명 배경 정리
+   - 제자리 복사와 코드 연결
+5. 글자, 숫자, 로고가 들어간 그림은 쓰지 않는다. 문구는 앱이 넣는다.
+
+## 2. 공통 스타일 (첫 메시지)
+
+```text
+You are drawing art for an original mobile idle RPG about studying for exams.
+Art style for every image in this chat:
+- Hand-drawn 2D cartoon illustration, cozy warm fantasy, clean dark-brown outlines, soft cel shading.
+- Muted, low-saturation earthy palette: bronze, aged gold, ochre, sage green, slate blue, dusty red, warm candlelight.
+  Nothing neon, nothing oversaturated.
+- Theme: study objects (books, scrolls, quills, ink, clocks, calendars, desks, lamps) turned into fantasy places and creatures.
+- Cute but readable silhouettes. Gentle humor, never scary or gory.
+- Absolutely no text, letters, numbers, logos, watermarks or UI elements in the image.
+- Original designs only. Do not imitate any existing game, anime, studio or franchise.
+Match the style of the attached reference images. Reply "OK" and wait for my requests.
+```
+
+## 3. 배경 (전투 장면)
+
+### 규격과 구도
+
+- 세로 9:16 이미지, 투명 배경 아님. 저장할 때는 JPG로 저장하고, 1080×1920 맞추기는 Claude가 한다.
+- 구도는 v4 시안 배치에 맞췄다.
+  - 위쪽 약 25%: 보스 이름과 HP 막대가 올라간다. **어둡고 단순하게** 그린다.
+  - 왼쪽·오른쪽 가장자리 약 15%: 아이콘 줄이 올라간다. **단순하게** 그린다.
+  - 가운데~아래 사이: 캐릭터(왼쪽)와 보스(오른쪽)가 설 **평평하고 넓은 바닥**.
+  - 아래쪽 약 20%: 퀘스트 막대와 스킬 버튼이 올라간다. **단순한 바닥**으로 그린다.
+- 인물이나 몬스터는 그리지 않는다. 앱이 위에 올린다.
+
+### 공통 구도 문장 (모든 배경 프롬프트 끝에 붙인다)
+
+```text
+Composition rules: vertical 9:16 full-bleed background for a mobile battle screen, no characters or creatures.
+Top 25%: darker and simple (UI will sit there). Left and right 15% edges: calm, low detail.
+Middle band: a wide, flat, open floor where a hero stands on the left and a big boss on the right, eye-level side view.
+Bottom 20%: plain floor continuing, low detail. Keep the center uncluttered. Soft depth, warm light source.
+```
+
+### 배경 목록
+
+요일마다 그날의 보스(3-1장)에 어울리는 무대 7장과, 어디서나 쓸 수 있는 무대 2장이다.
+
+| 파일 이름 | 요일 / 쓰임 | 뜻 |
+| --- | --- | --- |
+| `stage_sun.jpg` | 일 · 졸음 슬라임 킹 | 달빛 드는 기숙사 탑 꼭대기 방 |
+| `stage_mon.jpg` | 월 · 월요병 골렘 | 안개 낀 새벽 성문 앞 마당 |
+| `stage_tue.jpg` | 화 · 미루기 대왕거북 | 이끼 낀 달력 돌판이 있는 느린 연못 정원 |
+| `stage_wed.jpg` | 수 · 잡념 박쥐 군주 | 종이 쪽지가 떠다니는 소용돌이 동굴 |
+| `stage_thu.jpg` | 목 · 알림 유령 여왕 | 붉은 등불 점이 켜진 오래된 복도 |
+| `stage_fri.jpg` | 금 · 불금 임프 대장 | 저녁 축제 골목, 종이 등 |
+| `stage_sat.jpg` | 토 · 주말 소파 거인 | 담요와 쿠션이 쌓인 거대한 거실 홀 |
+| `stage_clock.jpg` | 공용 · 레이드 | 시계탑 내부, 톱니바퀴와 진자 |
+| `stage_ink.jpg` | 공용 · 세션 | 잉크 늪, 종이 연잎, 등불 |
+
+각 프롬프트 뒤에 위의 **공통 구도 문장**을 붙여서 보낸다.
+
+```text
+[stage_sun] A moonlit attic dormitory at the top of a wizard school tower: sloped wooden beams, round window with a full moon,
+stacks of pillows and folded blankets along the walls, a sleepy blue-violet night mood with one warm candle glow.
+```
+
+```text
+[stage_mon] A foggy courtyard in front of a castle gate at early dawn: cold grey-blue mist, wet cobblestones, iron lanterns
+still lit, a few abandoned briefcases and book satchels by the wall, slightly gloomy but soft.
+```
+
+```text
+[stage_tue] A slow, quiet pond garden: mossy stone slabs carved like calendar pages, lily pads, willow branches,
+an old wooden footbridge in the far back, afternoon amber light, lazy and calm mood.
+```
+
+```text
+[stage_wed] A swirling cavern of thoughts: curved rock walls with spiral patterns, loose paper notes floating in the air,
+faint glowing dust, dim teal and bronze light, slightly dreamy.
+```
+
+```text
+[stage_thu] A long old manor corridor at night: wallpaper, framed empty portraits, many tiny round lamps glowing dusty red
+along the walls like little dots, cool shadows, playful-spooky rather than scary.
+```
+
+```text
+[stage_fri] An evening festival alley in a fantasy town: strings of paper lanterns, wooden stalls with closed shutters,
+warm orange glow against a dusk-purple sky, festive but muted colors.
+```
+
+```text
+[stage_sat] A giant cozy living-room hall: an enormous sofa in the far back, piles of blankets and cushions,
+a big rug as the floor, afternoon sunlight through tall curtains, warm lazy weekend mood.
+```
+
+```text
+[stage_clock] Inside a clock tower: huge bronze gears on the back wall, a slow pendulum, wooden walkway floor,
+shafts of dusty golden light from a high window, tense but warm.
+```
+
+```text
+[stage_ink] An ink marsh: dark blue-black still water, floating paper lily pads, crooked quill-shaped reeds,
+small lanterns on posts, misty night, calm and mysterious.
+```
+
+## 4. 보스
+
+### 규격
+
+- 정사각형 1:1, **투명 배경 PNG**. 768×768 맞추기는 Claude가 한다.
+- **왼쪽을 바라보게** 그린다. 캐릭터가 왼쪽에 선다.
+- 전신이 다 보이게 그리고, 발은 그림 아래쪽 가장자리 근처(여백 약 8%)에 오게 한다.
+- 한 마리만, 배경·바닥 그림자·글자 없이 그린다.
+
+### 공통 보스 문장 (모든 보스 프롬프트 끝에 붙인다)
+
+```text
+Boss sprite rules: single full-body creature, facing LEFT, side three-quarter view, centered, feet near the bottom edge
+with about 8% margin, whole body visible, transparent background, no ground, no shadow, no text.
+Bigger and more imposing than a normal monster, but still cute and comedic. Clear silhouette readable at 96px.
+```
+
+투명 배경이 안 나오면 `plain flat light grey background`로 바꿔서 받는다. 배경은 Claude가 지운다.
+
+### 4-1. 요일 보스 (먼저 할 것)
+
+[ART_SPEC_RAID.md](ART_SPEC_RAID.md) 1장의 7마리다. 지금은 일반 몬스터 그림을 대신 쓰고 있다.
+**원래 몬스터 그림을 같이 첨부**해서, 그 몬스터의 "왕" 버전으로 키운다.
+
+| 파일 이름 | 이름 | 같이 첨부할 원래 몬스터 |
+| --- | --- | --- |
+| `daily_sun.png` | 졸음 슬라임 킹 | `monsters/drowsy_slime.png` |
+| `daily_mon.png` | 월요병 골렘 | `monsters/couch_golem.png` |
+| `daily_tue.png` | 미루기 대왕거북 | `monsters/procrastination_turtle.png` |
+| `daily_wed.png` | 잡념 박쥐 군주 | `monsters/stray_thought_bat.png` |
+| `daily_thu.png` | 알림 유령 여왕 | `monsters/notification_ghost.png` |
+| `daily_fri.png` | 불금 임프 대장 | `monsters/phone_imp.png` |
+| `daily_sat.png` | 주말 소파 거인 | `monsters/couch_golem.png` |
+
+```text
+[daily_sun] The "king" version of the attached slime: a huge yawning lavender slime with droopy eyes, a nightcap
+shaped like a small crown, several Z-shaped bubbles floating up, a tiny royal cape.
+```
+
+```text
+[daily_mon] The "king" version of the attached couch golem: a slumped golem carrying a work briefcase,
+dark circles under its eyes, a small dented crown, heavy tired posture.
+```
+
+```text
+[daily_tue] The "king" version of the attached turtle: a giant tortoise whose thick shell is a stack of old calendar pages,
+a relaxed sleepy face, a small tilted crown, moss on the shell edges.
+```
+
+```text
+[daily_wed] The "king" version of the attached bat: a large bat lord with wings spread wide, glowing spiral patterns
+on the wing membranes, tiny crown, mischievous grin.
+```
+
+```text
+[daily_thu] The "king" version of the attached ghost: a translucent ghost queen wearing a crown made of small glowing
+dusty-red dots, flowing veil-like tail, haughty pose.
+```
+
+```text
+[daily_fri] The "king" version of the attached imp: an imp chief holding two softly glowing blank smartphones,
+a party cape with confetti, cheeky grin, small horns with a crown between them.
+```
+
+```text
+[daily_sat] A giant couch titan based on the attached couch golem: an enormous sofa-bodied giant wrapped in blankets
+and cushions, holding a TV remote like a scepter, sleepy satisfied face.
+```
+
+### 4-2. 새 보스 (추가용)
+
+공부를 방해하는 습관을 몬스터로 만든 새 보스 8마리다. 레이드, 주간 보스, 보스 도감 확장에 쓴다.
+이름과 쓰임새는 그림이 들어온 뒤 게임 규칙과 함께 정한다.
+
+| 파일 이름 | 이름(가제) | 뜻 |
+| --- | --- | --- |
+| `boss_scroll_serpent.png` | 무한 스크롤 뱀 | 몸통이 끝없이 이어지는 피드 띠인 뱀 |
+| `boss_cram_minotaur.png` | 벼락치기 미노타우로스 | 밤샘으로 눈이 충혈된, 책더미를 든 황소 전사 |
+| `boss_perfection_knight.png` | 완벽주의 거울 기사 | 거울 갑옷, 끝없이 자기를 고치는 기사 |
+| `boss_excuse_chameleon.png` | 핑계 카멜레온 | 몸 색이 계속 바뀌는 카멜레온, 혀에 쪽지 |
+| `boss_snack_ogre.png` | 야식 오우거 | 잠옷 차림, 간식 봉지를 든 오우거 |
+| `boss_burnout_golem.png` | 번아웃 잿더미 골렘 | 다 탄 양초와 재로 된 골렘, 가슴에 꺼져 가는 불씨 |
+| `boss_wrong_skeleton.png` | 오답 해골왕 | 빨간 X 표시가 그려진 답안지 망토의 해골 왕 |
+| `boss_tomorrow_sphinx.png` | 내일의 스핑크스 | 모래시계를 품고 "내일 하자"고 속삭이는 스핑크스 |
+
+```text
+[boss_scroll_serpent] A long serpent whose body is an endless ribbon of blank glowing feed cards looping in coils,
+hypnotic spiral eyes, small crown fin, lazy smug expression.
+```
+
+```text
+[boss_cram_minotaur] A minotaur warrior who stayed up all night: bloodshot tired eyes, messy fur, carrying a tower of books
+on one shoulder and a giant pencil as a weapon, coffee-stain marks on its armor.
+```
+
+```text
+[boss_perfection_knight] A knight in polished mirror armor covered with tiny patches and rivets from endless fixing,
+holding a small file and a magnifying-glass shield, stiff nervous pose.
+```
+
+```text
+[boss_excuse_chameleon] A large chameleon whose skin shifts in muted color patches, a curled tail, long tongue holding
+a folded blank note, innocent shifty eyes.
+```
+
+```text
+[boss_snack_ogre] A chubby ogre in pajamas and slippers, hugging a big bag of snacks, crumbs on its belly,
+a small moonlit glow on its face as if from a fridge light.
+```
+
+```text
+[boss_burnout_golem] A golem made of melted candles and grey ash, wisps of smoke, a faint dying ember glowing
+in its chest, slow heavy posture, sad but not scary.
+```
+
+```text
+[boss_wrong_skeleton] A comedic skeleton king wearing a cape made of graded answer sheets covered only with red X marks
+(no letters or numbers), a bent crown, rattling bones, dramatic pose.
+```
+
+```text
+[boss_tomorrow_sphinx] A calm sandstone sphinx holding a large hourglass between its paws, half-closed persuasive eyes,
+wearing a scarf of loose calendar pages, sand trickling down.
+```
+
+### 4-3. 분노 모습 (선택)
+
+보스마다 하나씩 더 만들 수 있다. 시험일이 가까운데 진도가 늦을 때 쓰는 모습이다.
+원본 보스 그림을 첨부하고 아래 문장을 보낸다. 파일 이름은 원본 뒤에 `_enraged`를 붙인다(예: `daily_tue_enraged.png`).
+
+```text
+Same creature as the attached image, same pose, size and framing, but enraged: glowing angry eyes,
+dusty-red aura around the body, steam puffs, slightly darker shading. Transparent background, facing left, no text.
+```
+
+## 5. 받은 그림 확인
+
+- [ ] 글자, 숫자, 로고가 없다
+- [ ] 배경은 세로이고, 위쪽과 양옆이 단순하며, 가운데에 평평한 바닥이 있다
+- [ ] 보스는 왼쪽을 보고 전신이 다 보이며, 발이 아래쪽 가장자리 근처에 있다
+- [ ] 색이 쨍하지 않고 브론즈·황토·세이지 계열이다
+- [ ] 파일 이름이 표와 같고 `.art/inbox/`에 들어 있다
