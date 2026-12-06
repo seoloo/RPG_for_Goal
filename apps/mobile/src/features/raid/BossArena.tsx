@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from 'react';
-import { Animated, Image, StyleSheet, Text, View } from 'react-native';
+import { Animated, Image, Platform, StyleSheet, Text, View, type ViewStyle } from 'react-native';
 import { useIsFocused } from 'expo-router';
 import { characterStage, type CharacterState, type LevelProgress } from '@rpg/core';
 import { FX, SCENE, characterImage } from '@/features/art/images';
@@ -17,6 +17,16 @@ import type { RaidView } from './raidModel';
 import { SkillBar } from './SkillBar';
 import { useBossTaunts } from './useBossTaunts';
 import { useRaidDirector } from './useRaidDirector';
+
+/**
+ * Soft shade on the web (a CSS gradient, so no hard edge over the art);
+ * native has no gradients without a library, so it keeps a flat tint.
+ */
+function shade(gradient: string, flat: string): ViewStyle {
+  return Platform.OS === 'web'
+    ? ({ backgroundImage: gradient } as unknown as ViewStyle)
+    : { backgroundColor: flat };
+}
 
 const ART_RATIO = 1920 / 1080; // portrait scene art (docs/ART_SPEC_IDLE.md)
 const CROP_BOTTOM = 0.12;
@@ -255,8 +265,15 @@ const styles = StyleSheet.create({
   cover: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 },
   red: { backgroundColor: '#ef4444' },
   gold: { backgroundColor: '#fde68a' },
-  topShade: { position: 'absolute', top: 0, left: 0, right: 0, height: '26%', backgroundColor: '#0a070466' },
-  fieldShade: { position: 'absolute', left: 0, right: 0, bottom: 0, height: '34%', backgroundColor: '#0a070466' },
+  topShade: { position: 'absolute', top: 0, left: 0, right: 0, height: '34%', ...shade('linear-gradient(#000a, #0000)', '#0a070466') },
+  fieldShade: {
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    bottom: 0,
+    height: '40%',
+    ...shade(`linear-gradient(#0000, #000a 60%, ${C.bg})`, '#0a070466'),
+  },
   burst: { position: 'absolute', left: '28%', top: '22%', width: '72%', height: '52%', tintColor: '#fde68a' },
   pillar: { position: 'absolute', left: '52%', top: 0, width: '26%', bottom: '24%', backgroundColor: '#fde68a' },
   // Between the side rails (camera space is 12px wider on each side).
