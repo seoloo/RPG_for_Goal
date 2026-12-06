@@ -7,6 +7,7 @@ import { MilestoneOverlay } from '@/features/character/MilestoneOverlay';
 import { useCharacter } from '@/features/character/useCharacter';
 import { useMilestones } from '@/features/character/useMilestones';
 import { useCompanions } from '@/features/collection/useCollection';
+import { DetoxCard } from '@/features/detox/DetoxCard';
 import { useActiveGoals } from '@/features/goals/useActiveGoals';
 import { PowerSaveScreen } from '@/features/power/PowerSaveScreen';
 import { usePowerSave } from '@/features/power/usePowerSave';
@@ -105,6 +106,8 @@ export default function HomeScreen() {
 
         {today.status ? <TodayCard status={today.status} /> : null}
         {today.error ? <Text style={styles.error}>{today.error}</Text> : null}
+
+        <DetoxCard />
 
         <View style={styles.links}>
           <Link href="/goals">목표 관리</Link>

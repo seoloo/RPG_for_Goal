@@ -1,4 +1,5 @@
 import { Button, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { DetoxWeekLine } from '@/features/detox/DetoxWeekLine';
 import { WeeklyChart } from '@/features/report/WeeklyChart';
 import { WeeklySummary } from '@/features/report/WeeklySummary';
 import { MAX_WEEKS_AGO, useWeeklyReport } from '@/features/report/useWeeklyReport';
@@ -21,6 +22,7 @@ export default function ReportScreen() {
         <>
           <WeeklyChart days={report.days} />
           <WeeklySummary report={report} />
+          <DetoxWeekLine weeksAgo={weeksAgo} />
         </>
       ) : error ? null : (
         <Text>불러오는 중...</Text>

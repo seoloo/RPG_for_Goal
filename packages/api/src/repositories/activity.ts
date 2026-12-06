@@ -5,13 +5,15 @@ import { unwrap } from '../errors';
 
 const MAX_BATCH = 200;
 
-/** When the desktop blocker should act, decided by the server (session, or open quota in hard mode). */
+/** When the desktop blocker should act, decided by the server (session, detox, or open quota in hard mode). */
 export interface BlockingState {
   block: boolean;
   /** App keys classified as distraction today, e.g. `web:youtube`, `win:steam.exe`. */
   distractionKeys: string[];
-  /** Study keywords in force right now; empty once today's study-video cap is used up. */
+  /** Study keywords in force right now; empty once today's study-video cap is used up or during a detox. */
   studyKeywords: string[];
+  /** End of the running digital detox (ISO time), null when none runs. */
+  detoxEndsAt: string | null;
 }
 
 /** The player's study keywords (YouTube titles that count as study on the PC). */
@@ -70,10 +72,18 @@ export function createActivityRepository(sb: SupabaseClient) {
     },
 
     async blockingState(): Promise<BlockingState> {
-      const r = unwrap<{ block: boolean; distraction_keys: string[]; study_keywords?: string[] }>(
-        await sb.rpc('get_blocking_state'),
-      );
-      return { block: r.block, distractionKeys: r.distraction_keys, studyKeywords: r.study_keywords ?? [] };
+      const r = unwrap<{
+        block: boolean;
+        distraction_keys: string[];
+        study_keywords?: string[];
+        detox_ends_at?: string | null;
+      }>(await sb.rpc('get_blocking_state'));
+      return {
+        block: r.block,
+        distractionKeys: r.distraction_keys,
+        studyKeywords: r.study_keywords ?? [],
+        detoxEndsAt: r.detox_ends_at ?? null,
+      };
     },
 
     async studyKeywords(): Promise<StudyKeywords> {

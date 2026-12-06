@@ -42,6 +42,11 @@ export const BALANCE = {
   distractionDamagePerMinuteBeforeQuota: 1,
   distractionDamageCapPerEvent: 60,
 
+  // digital detox: a goal-free pledge, no XP; distractions inside it cost HP
+  detoxStepMinutes: 30,
+  detoxMaxMinutes: 1440,
+  detoxDamagePerMinute: 2,
+
   // study videos: YouTube titles matching the player's keywords (PC only)
   studyVideoDailyCapMinutes: 120,
   studyKeywordMax: 30,

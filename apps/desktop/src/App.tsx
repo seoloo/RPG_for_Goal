@@ -8,6 +8,7 @@ import { startActivitySync } from './services/activity-sync';
 import { startAdultFilterCheck } from './services/adult-filter';
 import { startDistractionBlocker } from './services/distraction-blocker';
 import { StudyPanel } from './session/StudyPanel';
+import { DetoxPanel } from './detox/DetoxPanel';
 import { startQuotaReminder } from './services/quota-reminder';
 
 export function App() {
@@ -83,6 +84,7 @@ function Agent() {
       ) : null}
       {loadError ? <p style={{ color: '#d33' }}>캐릭터 정보를 불러오지 못했습니다. (오류 코드: {loadError})</p> : null}
       <StudyPanel deviceId={deviceId} />
+      <DetoxPanel />
       {adultFilter === false ? (
         <p style={{ color: '#d33', fontWeight: 600 }}>
           성인 사이트 차단(DNS)이 꺼져 있습니다. 이 앱이 꺼져 있을 때도 막으려면 apps/desktop/scripts/block-sites.ps1을

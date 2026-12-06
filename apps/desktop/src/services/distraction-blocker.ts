@@ -9,7 +9,8 @@ import { desktopAppKey, setStudyKeywords } from './study-keywords';
 
 /**
  * Minimizes a distraction window when the server would charge HP for it: during
- * a study session or before today's quota is done (docs/GAME_DESIGN.md ch.3).
+ * a study session, a digital detox, or before today's quota is done in hard mode
+ * (docs/GAME_DESIGN.md ch.3).
  * A short grace lets the user close the tab or switch away by themselves.
  * Reset sites are the exception: always, at once, with no grace, and the window
  * is closed rather than minimized.
@@ -25,6 +26,23 @@ interface ForegroundWindow {
 const STATE_REFRESH_MS = 60_000;
 const GRACE_MS = 5_000;
 const NOTIFY_EVERY_MS = 60_000;
+
+/** Set while the blocker runs: asks the server for the blocking state now. */
+let refreshNow: (() => void) | null = null;
+
+/** Call after something this PC did changes blocking (a detox started here). */
+export function refreshBlockingNow(): void {
+  refreshNow?.();
+}
+
+const timeFmt = new Intl.DateTimeFormat('ko-KR', { hour: '2-digit', minute: '2-digit' });
+
+function blockedBody(state: BlockingState | null): string {
+  if (state?.detoxEndsAt) {
+    return `디지털 디톡스 중(${timeFmt.format(new Date(state.detoxEndsAt))}까지)이라 딴짓 창이 5초 뒤에 내려가요.`;
+  }
+  return '공부 중(하드 모드면 오늘 할당량을 채우기 전까지)에는 딴짓 창이 5초 뒤에 내려가요. 다 채우면 자유 시간이에요.';
+}
 
 export function isBlocked(state: BlockingState | null, appKey: string): boolean {
   if (appKey === RESET_APP_KEY) return true;
@@ -73,7 +91,7 @@ export async function startDistractionBlocker(): Promise<() => void> {
           ? { title: '리셋', body: '창을 닫았습니다. 캐릭터, 수집품, 보스, 오늘 공부 시간이 처음부터 다시 시작합니다.' }
           : {
               title: `${appLabel(appKey)} 창을 내렸어요`,
-              body: '공부 중(하드 모드면 오늘 할당량을 채우기 전까지)에는 딴짓 창이 5초 뒤에 내려가요. 다 채우면 자유 시간이에요.',
+              body: blockedBody(state),
             },
       );
     }
@@ -100,8 +118,10 @@ export async function startDistractionBlocker(): Promise<() => void> {
   });
   void refresh();
   const poll = setInterval(() => void refresh(), STATE_REFRESH_MS);
+  refreshNow = () => void refresh();
 
   return () => {
+    refreshNow = null;
     clearInterval(poll);
     cancel();
     unlisten();

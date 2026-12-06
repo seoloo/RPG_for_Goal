@@ -22,7 +22,7 @@ export interface StatEventDetail {
   /** signal_lost: the gap hit the damage cap, so it was at least `minutes` */
   capped?: boolean;
   goalTitle?: string;
-  /** agent_missing: the PC whose agent stopped answering */
+  /** agent_missing(_detox): the PC whose agent stopped answering */
   deviceName?: string;
   targetMinutes?: number;
   studiedMinutes?: number;

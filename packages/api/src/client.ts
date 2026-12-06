@@ -9,6 +9,7 @@ import { createCollectionRepository } from './repositories/collection';
 import { createReportRepository } from './repositories/reports';
 import { createBossRepository } from './repositories/bosses';
 import { createPushRepository } from './repositories/push';
+import { createDetoxRepository } from './repositories/detox';
 import { createChunkedStorage, type SecureStorage } from './storage';
 
 export interface ApiConfig {
@@ -50,6 +51,7 @@ export function createApi(config: ApiConfig) {
     reports: createReportRepository(sb),
     bosses: createBossRepository(sb),
     push: createPushRepository(sb),
+    detox: createDetoxRepository(sb),
   };
 }
 

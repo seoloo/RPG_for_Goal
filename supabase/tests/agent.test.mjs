@@ -3,7 +3,8 @@ import { join } from 'node:path';
 import { MIG, setup, newUser, asUser, check, done } from './harness.mjs';
 
 const FIX = join(MIG, '20261130120000_agent_presence_fix.sql');
-const db = await setup({ skip: ['agent_presence_fix'] });
+// digital_detox redefines run_maintenance on top of the fix, so it is left out too.
+const db = await setup({ skip: ['agent_presence_fix', 'digital_detox'] });
 
 const hp = async (u) => (await db.query('select hp from public.character_state where user_id = $1', [u])).rows[0].hp;
 const ev = async (u, r) =>

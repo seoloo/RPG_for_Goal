@@ -15,3 +15,4 @@ export type {
 export type { BossStatus, BossStatusKind } from './repositories/bosses';
 export type { PushSubscriptionInput } from './repositories/push';
 export type { BlockingState, HardMode, StudyKeywords } from './repositories/activity';
+export type { Detox, DetoxWeek } from './repositories/detox';

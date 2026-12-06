@@ -9,13 +9,16 @@ export function eventReason(e: StatEvent): string | null {
   const d = e.detail;
   switch (e.reason) {
     case 'distraction_in_session':
-    case 'distraction_before_quota': {
+    case 'distraction_before_quota':
+    case 'distraction_in_detox': {
       if (!d?.appKey) return null;
       const when = d.startedAt ? `${timeFmt.format(new Date(d.startedAt))}부터 ` : '';
       const rate =
         e.reason === 'distraction_in_session'
           ? `공부 중이라 1분에 -${BALANCE.distractionDamagePerMinuteInSession}`
-          : `하드 모드 · 할당량을 채우기 전이라 1분에 -${BALANCE.distractionDamagePerMinuteBeforeQuota}`;
+          : e.reason === 'distraction_in_detox'
+            ? `디지털 디톡스 중이라 디톡스 안의 1분마다 -${BALANCE.detoxDamagePerMinute}`
+            : `하드 모드 · 할당량을 채우기 전이라 1분에 -${BALANCE.distractionDamagePerMinuteBeforeQuota}`;
       return `${when}${appKeyLabel(d.appKey)} ${formatMinutes(d.minutes ?? 0)} 사용 · ${rate}`;
     }
     case 'signal_lost': {
@@ -25,6 +28,8 @@ export function eventReason(e: StatEvent): string | null {
     }
     case 'agent_missing':
       return `공부 중 PC 감시 앱${d?.deviceName ? `(${d.deviceName})` : ''}이 5분 넘게 응답하지 않음`;
+    case 'agent_missing_detox':
+      return `디지털 디톡스 중 PC 감시 앱${d?.deviceName ? `(${d.deviceName})` : ''}이 5분 넘게 응답하지 않음`;
     case 'day_fail':
     case 'day_success': {
       if (!d?.goalTitle) return null;
