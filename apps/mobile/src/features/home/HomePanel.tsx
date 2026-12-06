@@ -179,9 +179,9 @@ function RaidRows({ bosses }: { bosses: BossStatus[] | null }) {
 const styles = StyleSheet.create({
   panel: {
     flex: 1,
-    paddingTop: G.gap,
+    paddingTop: 10,
     paddingHorizontal: G.edge,
-    gap: G.gap,
+    gap: 10,
     backgroundColor: C.panel,
     borderTopWidth: 2,
     borderTopColor: C.gold,
@@ -201,7 +201,7 @@ const styles = StyleSheet.create({
   tabText: { color: C.mute, fontFamily: F.title, fontSize: 12.5, fontWeight: '800' },
   tabTextOn: { color: C.stroke },
   scroll: { flex: 1 },
-  rows: { gap: 6, paddingBottom: G.gap },
+  rows: { gap: G.gap, paddingTop: 2, paddingBottom: G.edge },
   flex: { flex: 1 },
   empty: { gap: G.gap, paddingVertical: 4 },
   line: { color: C.mute, fontFamily: F.body, fontSize: 11, fontWeight: '600', lineHeight: 16 },

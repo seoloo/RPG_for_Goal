@@ -26,6 +26,11 @@ import { useTodayStatus } from '@/features/today/useTodayStatus';
 
 const LIVE_REFRESH_MS = 60_000;
 const HUD_HEIGHT = 64;
+/**
+ * Empty strip between the status bar and the top bar: iOS home-screen apps
+ * blur and dim the content right under the status bar, so nothing sits there.
+ */
+const TOP_AIR = 18;
 /** The field never gets shorter than this: rails, nameplate, actors and the dock all fit. */
 const MIN_FIELD = 360;
 const PANEL_MAX = 262;
@@ -68,7 +73,8 @@ export default function HomeScreen() {
   const power = usePowerSave(fighting);
   const insets = useSafeAreaInsets();
   const [rootHeight, setRootHeight] = useState(0);
-  const panelHeight = Math.max(PANEL_MIN, Math.min(PANEL_MAX, rootHeight - HUD_HEIGHT - insets.top - MIN_FIELD));
+  const top = insets.top + TOP_AIR;
+  const panelHeight = Math.max(PANEL_MIN, Math.min(PANEL_MAX, rootHeight - HUD_HEIGHT - top - MIN_FIELD));
 
   const questGoal = today.status?.goals.find((g) => g.goalId === (fighting ? session.goalId : focusGoalId));
   const front = raid.front;
@@ -92,9 +98,9 @@ export default function HomeScreen() {
       }}
     >
       {character && progress ? (
-        <HomeHud character={character} progress={progress} studiedToday={studiedToday} topInset={insets.top} />
+        <HomeHud character={character} progress={progress} studiedToday={studiedToday} topInset={top} />
       ) : (
-        <View style={{ height: HUD_HEIGHT + insets.top, paddingTop: insets.top }}>
+        <View style={{ height: HUD_HEIGHT + top, paddingTop: top }}>
           <Text style={styles.loading}>{error ?? '불러오는 중...'}</Text>
         </View>
       )}
