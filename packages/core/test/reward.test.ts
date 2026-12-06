@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { comboBonusXp, commitmentXp, distractionDamage, settleGoalDay } from '../src';
+import { chargedMinutes, comboBonusXp, commitmentXp, distractionDamage, settleGoalDay } from '../src';
 
 describe('commitmentXp', () => {
   it('pays more per block for bigger commitments', () => {
@@ -44,6 +44,14 @@ describe('distractionDamage', () => {
     expect(distractionDamage(5, 'before_quota')).toBe(5);
     expect(distractionDamage(5, 'free')).toBe(0);
     expect(distractionDamage(500, 'in_session')).toBe(60);
+  });
+
+  it('rounds minutes instead of rounding up, at least one', () => {
+    expect(chargedMinutes(61 / 60)).toBe(1);
+    expect(chargedMinutes(20 / 60)).toBe(1);
+    expect(chargedMinutes(100 / 60)).toBe(2);
+    expect(chargedMinutes(0)).toBe(0);
+    expect(distractionDamage(61 / 60, 'in_session')).toBe(2);
   });
 });
 

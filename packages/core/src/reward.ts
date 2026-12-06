@@ -68,6 +68,14 @@ export function settleGoalDay(input: GoalDayInput): GoalDayResult {
   };
 }
 
+/**
+ * Minutes charged for one activity record: rounded, at least one. Rounding up would
+ * charge two minutes for the PC's ~61-second segments. Mirrors app_private.charged_minutes.
+ */
+export function chargedMinutes(minutes: number): number {
+  return minutes <= 0 ? 0 : Math.max(1, Math.round(minutes));
+}
+
 /** HP lost for `minutes` in a distraction app. Mirrors app_private.record_activity. */
 export function distractionDamage(minutes: number, context: DistractionContext): number {
   if (minutes <= 0 || context === 'free') return 0;
@@ -75,5 +83,5 @@ export function distractionDamage(minutes: number, context: DistractionContext):
     context === 'in_session'
       ? B.distractionDamagePerMinuteInSession
       : B.distractionDamagePerMinuteBeforeQuota;
-  return Math.min(Math.ceil(minutes) * perMinute, B.distractionDamageCapPerEvent);
+  return Math.min(chargedMinutes(minutes) * perMinute, B.distractionDamageCapPerEvent);
 }

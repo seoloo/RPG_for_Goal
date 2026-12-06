@@ -71,6 +71,14 @@ const hist = (await asUser(db, U, 'select public.get_stat_history(10) h')).rows[
 const inDetox = hist.filter((e) => e.reason === 'distraction_in_detox');
 check('history: two detox charges with app keys', inDetox.length === 2 && inDetox.every((e) => e.detail?.app_key), inDetox);
 
+// --- minutes are rounded, not rounded up: the PC sends ~61s segments
+const s0 = Date.now() - 8 * MIN;
+check('61s segment: one minute, -2', (await report([evAt('win:discord.exe', s0, s0 + 61000)])) === 2);
+check('20s peek: still one minute, -2', (await report([evAt('win:discord.exe', s0 + 2 * MIN, s0 + 2 * MIN + 20000)])) === 2);
+check('100s segment: two minutes, -4', (await report([evAt('win:discord.exe', s0 + 3 * MIN, s0 + 3 * MIN + 100000)])) === 4);
+const h61 = (await asUser(db, U, 'select public.get_stat_history(1) h')).rows[0].h[0];
+check('history shows the charged minutes', h61.detail?.minutes === 2 && h61.hp_delta === -4, h61);
+
 // --- inside a study session the session rule charges, once
 const g = (await asUser(db, U, `insert into public.goals (title) values ('리눅스') returning id`)).rows[0].id;
 await db.query(`insert into public.study_sessions (user_id, goal_id, device_id, started_at, last_heartbeat_at)
@@ -92,11 +100,11 @@ const miss = (await db.query(`select count(*)::int n, coalesce(sum(hp_delta), 0)
 check('agent killed: -20 once', miss.n === 1 && miss.s === -20 && (await hp()) === hp2 - 20, miss);
 const missHist = (await asUser(db, U, 'select public.get_stat_history(5) h')).rows[0].h.find((e) => e.reason === 'agent_missing_detox');
 check('history names the PC', missHist?.detail?.device_name === 'PC', missHist);
-check('hp_lost includes it', (await detox()).hp_lost === 34);
+check('hp_lost includes it', (await detox()).hp_lost === 42);
 
 // --- weekly summary
 const wk = (await asUser(db, U, 'select public.get_detox_week(0) w')).rows[0].w;
-check('week: one detox, 34 HP', wk.count === 1 && wk.hp_lost === 34 && wk.minutes >= 10, wk);
+check('week: one detox, 42 HP', wk.count === 1 && wk.hp_lost === 42 && wk.minutes >= 10, wk);
 check('week: bad arg refused', (await call('select public.get_detox_week(13)')).code === '22023');
 
 // --- clients cannot touch the row
