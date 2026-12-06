@@ -8,8 +8,8 @@ use windows::Win32::System::Threading::{
     OpenProcess, QueryFullProcessImageNameW, PROCESS_NAME_WIN32, PROCESS_QUERY_LIMITED_INFORMATION,
 };
 use windows::Win32::UI::WindowsAndMessaging::{
-    GetForegroundWindow, GetWindowTextW, GetWindowThreadProcessId, PostMessageW, ShowWindow, SW_MINIMIZE,
-    WM_CLOSE,
+    GetForegroundWindow, GetWindowTextW, GetWindowThreadProcessId, IsIconic, PostMessageW, ShowWindow,
+    SW_MINIMIZE, WM_CLOSE,
 };
 
 pub fn foreground() -> Option<Foreground> {
@@ -56,6 +56,12 @@ fn foreground_window() -> Option<(HWND, Foreground)> {
     unsafe {
         let hwnd = GetForegroundWindow();
         if hwnd.0.is_null() {
+            return None;
+        }
+        // A minimized window can stay "foreground" when nothing else takes focus
+        // (e.g. right after the blocker minimized it on an otherwise empty desktop).
+        // It is out of sight, so nothing is in front.
+        if IsIconic(hwnd).as_bool() {
             return None;
         }
 
