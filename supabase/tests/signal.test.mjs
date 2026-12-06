@@ -29,7 +29,8 @@ const after = (await asUser(db, U, 'select public.session_heartbeat($1) c', [s])
 check('short gap credited', after >= 480 + 59 && after <= 480 + 61, after);
 
 // a distraction during the session is still charged
-const ev = { app_key: 'ios:youtube', started_at: new Date(Date.now() - 3 * 60000).toISOString(), ended_at: new Date(Date.now() - 60000).toISOString() };
+const t = Date.now(); // one clock read: two could make it 2 min + 1 ms, which rounds up to 3 min
+const ev = { app_key: 'ios:youtube', started_at: new Date(t - 3 * 60000).toISOString(), ended_at: new Date(t - 60000).toISOString() };
 const charged = (await asUser(db, U, 'select public.report_activity($1, $2::jsonb) c', [dev, JSON.stringify([ev])])).rows[0].c;
 check('distraction in session still -2/min', charged === 4, charged);
 done();
