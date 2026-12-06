@@ -1,10 +1,15 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { levelForXp, levelProgress, maxHpForLevel, xpAtLevelStart, type CharacterState } from '@rpg/core';
-import type { BossStatus, CollectionEntry, TodayStatus } from '@rpg/api';
+import type { BossStatus, CollectionEntry, Goal, TodayStatus } from '@rpg/api';
 import { MilestoneOverlay } from '@/features/character/MilestoneOverlay';
 import type { ShownMilestone } from '@/features/character/useMilestones';
 import { companionSlots, pickCompanions } from '@/features/collection/companion';
+import type { DetoxState } from '@/features/detox/useDetox';
+import { HomeHud } from '@/features/home/HomeHud';
+import { HomePanel, type PanelTab } from '@/features/home/HomePanel';
+import { HomeRails } from '@/features/home/HomeRails';
+import { QuestDock } from '@/features/home/QuestDock';
 import { PowerSaveScreen } from '@/features/power/PowerSaveScreen';
 import { usePowerSave } from '@/features/power/usePowerSave';
 import { BossArena } from '@/features/raid/BossArena';
@@ -28,6 +33,20 @@ const FAKE_BOSS: BossStatus = {
   rewardXp: 1300,
   rewardCollectible: null,
   pending: null,
+};
+
+const FAKE_GOALS: Goal[] = [
+  { id: 'dev-goal', title: '정보처리기사', kind: 'certification', targetDate: '2026-12-20', status: 'active', closedFrom: null },
+];
+
+const FAKE_DETOX: DetoxState = {
+  detox: null,
+  loaded: true,
+  busy: false,
+  error: null,
+  now: 0,
+  start: async () => {},
+  extend: async () => {},
 };
 
 const FAKE_COLLECTION: CollectionEntry[] = [
@@ -76,6 +95,7 @@ export function ScenePlayground() {
   const [boss, setBoss] = useState<'none' | 'calm' | 'enraged'>('calm');
   const [milestone, setMilestone] = useState<ShownMilestone | null>(null);
   const [reveal, setReveal] = useState<Reveal | null>(null);
+  const [tab, setTab] = useState<PanelTab>('today');
 
   const credit = (minutes: number) => {
     setStudied((m) => m + minutes);
@@ -128,12 +148,45 @@ export function ScenePlayground() {
         return false;
       }}
     >
+      <HomeHud character={character} progress={progress} studiedToday={studied} topInset={0} />
       <View style={styles.arena}>
         {power.asleep ? null : (
-          <BossArena character={character} progress={progress} view={raid} fighting={fighting} companions={companions} topInset={0} />
+          <BossArena
+            character={character}
+            progress={progress}
+            view={raid}
+            fighting={fighting}
+            companions={companions}
+            overlay={<HomeRails raidBadge={boss === 'none' ? null : 'D-6'} detoxOn={false} onDetox={() => setTab('detox')} />}
+            dock={
+              today.goals[0] ? (
+                <QuestDock
+                  goal={today.goals[0]}
+                  ratio={raid.front?.kind === 'daily' ? 1 - raid.front.hp / raid.front.hpMax : 1}
+                />
+              ) : null
+            }
+          />
         )}
       </View>
-      <ScrollView contentContainerStyle={styles.panel}>
+      <View style={styles.home}>
+        <HomePanel
+          tab={tab}
+          onTab={setTab}
+          goals={FAKE_GOALS}
+          today={today}
+          bosses={bosses}
+          detox={FAKE_DETOX}
+          activeGoalId={fighting ? 'dev-goal' : null}
+          selectedGoalId="dev-goal"
+          onSelect={() => {}}
+          onStart={() => setFighting(true)}
+          onEnd={() => setFighting(false)}
+          onPowerSave={power.sleep}
+          errors={[]}
+        />
+      </View>
+      <ScrollView style={styles.devBox} contentContainerStyle={styles.panel}>
         <Text style={styles.info}>
           {fighting ? '공부 중' : '쉬는 중'} · 오늘 {studied}/{TARGET_MIN}분 · Lv.{level} (xp {levelForXp(character.xpTotal)})
         </Text>
@@ -165,7 +218,9 @@ export function ScenePlayground() {
 
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: '#140f22' },
-  arena: { height: 520 },
+  arena: { height: 400 },
+  home: { height: 262 },
+  devBox: { maxHeight: 120 },
   panel: { padding: 12, gap: 10, backgroundColor: '#f5f1e8' },
   info: { fontWeight: '700' },
   row: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },

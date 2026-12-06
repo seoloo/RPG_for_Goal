@@ -1,127 +1,116 @@
-import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { Link } from 'expo-router';
-import type { CharacterState, LevelProgress } from '@rpg/core';
-import { formatDamage, type Foe } from './raidModel';
+import { StyleSheet, Text, View } from 'react-native';
+import { C, G, outlined, titled } from '@/features/theme/theme';
+import { formatDamage, type Foe, type FoeKind } from './raidModel';
 import { TrailBar } from './TrailBar';
 
-function PlayerPanel({ character, progress }: { character: CharacterState; progress: LevelProgress }) {
-  return (
-    <Link href="/character" asChild>
-      <Pressable style={styles.player} accessibilityRole="link" accessibilityLabel="캐릭터 보기">
-        <View style={styles.levelBadge}>
-          <Text style={styles.levelText}>Lv.{character.level}</Text>
-        </View>
-        <View style={styles.playerBars}>
-          <View style={styles.barLine}>
-            <Text style={styles.barTag}>HP</Text>
-            <View style={styles.flex}>
-              <TrailBar ratio={character.hp / Math.max(1, character.maxHp)} color="#ef4444" height={9} />
-            </View>
-            <Text style={styles.barNum}>
-              {character.hp}/{character.maxHp}
-            </Text>
-          </View>
-          <View style={styles.barLine}>
-            <Text style={styles.barTag}>XP</Text>
-            <View style={styles.flex}>
-              <TrailBar ratio={progress.xpIntoLevel / Math.max(1, progress.xpForLevel)} color="#60a5fa" height={6} trail={false} />
-            </View>
-            <Text style={styles.barNum}>{Math.floor((progress.xpIntoLevel / Math.max(1, progress.xpForLevel)) * 100)}%</Text>
-          </View>
-        </View>
-        <Text style={styles.streak}>🔥{character.streak}</Text>
-      </Pressable>
-    </Link>
-  );
-}
+const STAGE_LABEL: Readonly<Record<FoeKind, string>> = { daily: '오늘의 보스', raid: '시험 레이드', overtime: '추가 전투' };
+const TAG: Readonly<Record<FoeKind, string>> = { daily: 'BOSS', raid: 'RAID', overtime: 'EXTRA' };
+const BAR: Readonly<Record<FoeKind, string>> = { daily: C.hp, raid: C.purple, overtime: C.orange };
+const PIPS = 4;
 
-/** Top overlay: the player's bars, then the boss nameplate with its big HP bar. */
-export function ArenaHud({
-  character,
-  progress,
-  front,
-  backdrop,
-}: {
-  character: CharacterState;
-  progress: LevelProgress;
-  front: Foe | null;
-  backdrop: Foe | null;
-}) {
+/** Space the side rails take on each edge; the nameplate sits between them. */
+export const RAIL_SPACE = G.edge + G.cell + G.edge;
+
+/** Top of the field: the stage capsule, then the boss nameplate with its big HP bar. */
+export function ArenaHud({ front, backdrop }: { front: Foe | null; backdrop: Foe | null }) {
+  if (!front) return null;
+  const dealt = 1 - front.hp / Math.max(1, front.hpMax);
   return (
-    <View style={styles.root} pointerEvents="box-none">
-      <PlayerPanel character={character} progress={progress} />
-      {front ? (
-        <View style={styles.bossPlate} pointerEvents="none">
-          <Text style={[styles.bossName, front.enraged ? styles.rage : null]} numberOfLines={1}>
+    <View style={styles.root} pointerEvents="none">
+      <View style={styles.stage}>
+        <Text style={styles.stageLabel}>{STAGE_LABEL[front.kind]}</Text>
+        <View style={styles.pips}>
+          {Array.from({ length: PIPS }, (_, i) => {
+            const fill = Math.max(0, Math.min(1, dealt * PIPS - i));
+            return (
+              <View key={i} style={styles.pip}>
+                <View style={[styles.pipFill, { width: `${fill * 100}%` }]} />
+              </View>
+            );
+          })}
+        </View>
+      </View>
+
+      <View style={styles.plate}>
+        <View style={styles.nameLine}>
+          <Text style={[styles.tag, front.kind === 'raid' ? styles.tagRaid : null]}>{TAG[front.kind]}</Text>
+          <Text style={[styles.name, front.enraged ? styles.rage : null]} numberOfLines={1}>
             {front.enraged ? '⚠ ' : ''}
             {front.name}
           </Text>
+        </View>
+        <View style={styles.barRim}>
           <TrailBar
             ratio={front.hp / front.hpMax}
-            color={front.kind === 'raid' ? '#a855f7' : front.kind === 'overtime' ? '#f97316' : '#e11d48'}
+            color={BAR[front.kind]}
             height={16}
+            label={`${formatDamage(front.hp)} / ${formatDamage(front.hpMax)}`}
           />
-          <View style={styles.bossLine}>
-            <Text style={styles.caption} numberOfLines={1}>
-              {front.caption}
-            </Text>
-            <Text style={styles.hpNum}>
-              {formatDamage(front.hp)} / {formatDamage(front.hpMax)}
-            </Text>
-          </View>
-          {backdrop ? (
-            <View style={styles.raidLine}>
-              <Text style={styles.raidName} numberOfLines={1}>
-                {backdrop.caption}
-              </Text>
-              <View style={styles.flex}>
-                <TrailBar ratio={backdrop.hp / backdrop.hpMax} color="#a855f7" height={5} trail={false} />
-              </View>
-            </View>
-          ) : null}
         </View>
-      ) : null}
+        <Text style={styles.caption} numberOfLines={1}>
+          {front.caption}
+        </Text>
+        {backdrop ? (
+          <View style={styles.raidLine}>
+            <Text style={styles.raidName} numberOfLines={1}>
+              {backdrop.caption}
+            </Text>
+            <View style={styles.flex}>
+              <TrailBar ratio={backdrop.hp / backdrop.hpMax} color={C.purple} height={6} trail={false} />
+            </View>
+          </View>
+        ) : null}
+      </View>
     </View>
   );
 }
 
-const shadow = { textShadowColor: '#000', textShadowRadius: 3, textShadowOffset: { width: 0, height: 1 } } as const;
-
 const styles = StyleSheet.create({
-  root: { gap: 8, paddingHorizontal: 10 },
+  root: { position: 'absolute', left: 0, right: 0, top: 0 },
   flex: { flex: 1 },
-  player: {
+  stage: {
+    position: 'absolute',
+    top: G.gap,
+    alignSelf: 'center',
+    height: 26,
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 8,
-    padding: 6,
-    borderRadius: 12,
-    backgroundColor: '#120d22b3',
+    gap: G.gap,
+    paddingHorizontal: 12,
+    borderRadius: 13,
+    backgroundColor: '#000a',
     borderWidth: 1,
-    borderColor: '#ffffff1f',
+    borderColor: C.gold3,
   },
-  levelBadge: {
-    width: 44,
-    height: 44,
-    borderRadius: 22,
-    backgroundColor: '#2b2140',
-    borderWidth: 2,
-    borderColor: '#fcd34d',
-    alignItems: 'center',
-    justifyContent: 'center',
+  stageLabel: { ...titled(12), lineHeight: 14 },
+  pips: { flexDirection: 'row', gap: 3 },
+  pip: {
+    width: 22,
+    height: 8,
+    borderRadius: 3,
+    backgroundColor: C.well,
+    borderWidth: 1,
+    borderColor: C.gold,
+    overflow: 'hidden',
   },
-  levelText: { color: '#fcd34d', fontWeight: '900', fontSize: 13 },
-  playerBars: { flex: 1, gap: 4 },
-  barLine: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  barTag: { color: '#fff', fontSize: 10, fontWeight: '900', width: 16 },
-  barNum: { color: '#fff', fontSize: 10, fontWeight: '700', minWidth: 52, textAlign: 'right', fontVariant: ['tabular-nums'] },
-  streak: { color: '#fdba74', fontWeight: '900', fontSize: 14, ...shadow },
-  bossPlate: { gap: 3, paddingHorizontal: 4 },
-  bossName: { color: '#fff', fontWeight: '900', fontSize: 16, textAlign: 'center', ...shadow },
-  rage: { color: '#fca5a5' },
-  bossLine: { flexDirection: 'row', justifyContent: 'space-between', gap: 8 },
-  caption: { flex: 1, color: '#e5e7eb', fontSize: 11, fontWeight: '700', ...shadow },
-  hpNum: { color: '#fff', fontSize: 11, fontWeight: '900', fontVariant: ['tabular-nums'], ...shadow },
-  raidLine: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 2 },
-  raidName: { color: '#d8b4fe', fontSize: 10, fontWeight: '800', maxWidth: '60%', ...shadow },
+  pipFill: { height: '100%', backgroundColor: C.xp },
+  plate: { position: 'absolute', top: 44, left: RAIL_SPACE, right: RAIL_SPACE, alignItems: 'stretch' },
+  nameLine: { flexDirection: 'row', justifyContent: 'center', alignItems: 'center', gap: 6 },
+  tag: {
+    ...outlined(9, '900'),
+    lineHeight: 14,
+    paddingHorizontal: 5,
+    borderRadius: 4,
+    overflow: 'hidden',
+    backgroundColor: C.hpDark,
+    borderWidth: 1.5,
+    borderColor: C.stroke,
+  },
+  tagRaid: { backgroundColor: C.purpleDark },
+  name: { ...titled(17), lineHeight: 22, flexShrink: 1 },
+  rage: { color: '#f2b0a8' },
+  barRim: { marginTop: 6, borderRadius: 9, borderWidth: 1.5, borderColor: C.gold },
+  caption: { ...outlined(11, '700'), marginTop: 4, lineHeight: 14, textAlign: 'center' },
+  raidLine: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 4 },
+  raidName: { ...outlined(10, '700'), color: '#d6cbe6', maxWidth: '62%' },
 });

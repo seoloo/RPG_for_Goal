@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { Animated, Image, StyleSheet, Text, View } from 'react-native';
 import { useIsFocused } from 'expo-router';
 import { characterStage, type CharacterState, type LevelProgress } from '@rpg/core';
@@ -9,7 +9,8 @@ import { Companion } from '@/features/scene/Companion';
 import { Particles } from '@/features/scene/Particles';
 import { LoopView, bobLoop } from '@/features/scene/LoopView';
 import { useHeroIdle } from '@/features/scene/useHeroIdle';
-import { ArenaHud } from './ArenaHud';
+import { C, F, G, outlined } from '@/features/theme/theme';
+import { ArenaHud, RAIL_SPACE } from './ArenaHud';
 import { BossFigure, FallingFoe } from './BossFigure';
 import { DamageNumbers } from './DamageNumbers';
 import type { RaidView } from './raidModel';
@@ -20,13 +21,14 @@ import { useRaidDirector } from './useRaidDirector';
 const ART_RATIO = 1920 / 1080; // portrait scene art (docs/ART_SPEC_IDLE.md)
 const CROP_BOTTOM = 0.12;
 /** Box the hero stands in. */
-const HERO_BOX = { position: 'absolute', left: '9%', top: '46%', width: '38%', height: '32%' } as const;
+const HERO_BOX = { position: 'absolute', left: '17%', top: '40%', width: '34%', height: '30%' } as const;
 const HERO_BOB_REST = bobLoop(4, 2400);
 const HERO_BOB_FIGHT = bobLoop(3, 1200);
+// Clear of the side rails (72px each edge on a phone).
 const ALLY_SPOTS = [
-  { left: '30%', top: '38%' },
-  { left: '1%', top: '34%' },
-  { left: '27%', top: '60%' },
+  { left: '38%', top: '50%' },
+  { left: '21%', top: '38%' },
+  { left: '33%', top: '62%' },
 ] as const;
 
 /**
@@ -40,14 +42,18 @@ export function BossArena({
   view,
   fighting,
   companions,
-  topInset,
+  overlay,
+  dock,
 }: {
   character: CharacterState;
   progress: LevelProgress;
   view: RaidView;
   fighting: boolean;
   companions: CompanionInfo[];
-  topInset: number;
+  /** screen-space controls drawn over the field (the home screen's side rails) */
+  overlay?: ReactNode;
+  /** block above the skill slots (today's quest) */
+  dock?: ReactNode;
 }) {
   const running = useIsFocused();
   const [width, setWidth] = useState(0);
@@ -87,13 +93,8 @@ export function BossArena({
   });
   const bw = width + 24;
 
-  const hint = !view.hasGoals
-    ? '목표를 만들면 오늘의 보스가 나타납니다'
-    : !front
-      ? '오늘의 전투 완료 · 새벽 6시 정산을 기다리는 중'
-      : fighting
-        ? null
-        : '⚔ 공부를 시작하면 자동 전투가 시작됩니다';
+  // The study button lives in the panel below; the field only speaks when there is no foe.
+  const hint = !view.hasGoals ? '목표를 만들면 오늘의 보스가 나타납니다' : !front ? '오늘의 전투 완료 · 정산을 기다리는 중' : null;
 
   return (
     <View style={styles.arena} onLayout={(e) => setWidth(e.nativeEvent.layout.width)}>
@@ -190,7 +191,9 @@ export function BossArena({
 
         {taunt ? (
           <View style={styles.taunt} pointerEvents="none">
-            <Text style={styles.tauntText}>{taunt}</Text>
+            <View style={styles.bubble}>
+              <Text style={styles.tauntText}>{taunt}</Text>
+            </View>
           </View>
         ) : null}
 
@@ -219,12 +222,17 @@ export function BossArena({
         </Animated.View>
       ) : null}
 
-      <View style={[styles.hud, { top: topInset + 6 }]} pointerEvents="box-none">
-        <ArenaHud character={character} progress={progress} front={front} backdrop={backdrop} />
-      </View>
+      <View style={styles.fieldShade} pointerEvents="none" />
+      <ArenaHud front={front} backdrop={backdrop} />
+      {overlay}
 
-      <View style={styles.bottom} pointerEvents="none">
-        {hint ? <Text style={styles.hint}>{hint}</Text> : null}
+      <View style={styles.bottom} pointerEvents="box-none">
+        {hint ? (
+          <Text style={styles.hint} pointerEvents="none">
+            {hint}
+          </Text>
+        ) : null}
+        {dock}
         <SkillBar level={character.level} cooldowns={d.cooldowns} auto={fighting && bossAlive} running={running} />
       </View>
     </View>
@@ -238,10 +246,8 @@ function useKills(frontKey: string | null, fighting: boolean): number {
   return state.kills;
 }
 
-const text = { textShadowColor: '#000', textShadowRadius: 4, textShadowOffset: { width: 0, height: 1 } } as const;
-
 const styles = StyleSheet.create({
-  arena: { flex: 1, overflow: 'hidden', backgroundColor: '#140f22' },
+  arena: { flex: 1, overflow: 'hidden', backgroundColor: C.bg },
   camera: { position: 'absolute', top: -12, bottom: -12, left: -12, right: -12 },
   background: { position: 'absolute', left: 0 },
   fill: { width: '100%', height: '100%' },
@@ -249,23 +255,23 @@ const styles = StyleSheet.create({
   cover: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 },
   red: { backgroundColor: '#ef4444' },
   gold: { backgroundColor: '#fde68a' },
-  topShade: { position: 'absolute', top: 0, left: 0, right: 0, height: '30%', backgroundColor: '#0b071866' },
+  topShade: { position: 'absolute', top: 0, left: 0, right: 0, height: '26%', backgroundColor: '#0a070466' },
+  fieldShade: { position: 'absolute', left: 0, right: 0, bottom: 0, height: '34%', backgroundColor: '#0a070466' },
   burst: { position: 'absolute', left: '28%', top: '22%', width: '72%', height: '52%', tintColor: '#fde68a' },
   pillar: { position: 'absolute', left: '52%', top: 0, width: '26%', bottom: '24%', backgroundColor: '#fde68a' },
-  taunt: {
-    position: 'absolute',
-    left: '34%',
-    top: '36%',
-    maxWidth: '58%',
+  // Between the side rails (camera space is 12px wider on each side).
+  taunt: { position: 'absolute', left: RAIL_SPACE + 24, right: RAIL_SPACE + 12, top: '34%', alignItems: 'flex-end' },
+  bubble: {
     paddingHorizontal: 10,
     paddingVertical: 6,
     borderRadius: 12,
-    backgroundColor: '#fffffff0',
+    backgroundColor: '#f3ead9f2',
+    borderWidth: 1.5,
+    borderColor: C.gold,
   },
-  tauntText: { color: '#1f1a2e', fontWeight: '800', fontSize: 13, lineHeight: 18 },
+  tauntText: { color: C.stroke, fontFamily: F.body, fontWeight: '800', fontSize: 13, lineHeight: 18 },
   banner: { position: 'absolute', left: 0, right: 0, top: '40%', alignItems: 'center' },
-  bannerText: { color: '#fcd34d', fontSize: 30, fontWeight: '900', fontStyle: 'italic', ...text },
-  hud: { position: 'absolute', left: 0, right: 0 },
-  bottom: { position: 'absolute', left: 0, right: 0, bottom: 24, alignItems: 'center', gap: 8 },
-  hint: { color: '#fff', fontWeight: '800', fontSize: 13, ...text },
+  bannerText: { ...outlined(30, '900'), color: C.accent, fontFamily: F.title, textShadowRadius: 4 },
+  bottom: { position: 'absolute', left: G.edge, right: G.edge, bottom: G.gap, gap: G.gap },
+  hint: { ...outlined(12), textAlign: 'center' },
 });

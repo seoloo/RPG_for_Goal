@@ -1,8 +1,9 @@
 import { Image, StyleSheet, Text, View } from 'react-native';
 import { LoopView, pulseLoop, type LoopSpec } from '@/features/scene/LoopView';
+import { C, G, outlined } from '@/features/theme/theme';
 import { SKILLS, type SkillId } from './skills';
 
-const SLOT = 50;
+const SLOT = G.cell;
 const GLOW = pulseLoop(0.6, 1, 1400);
 
 /** The dark curtain slides up out of the slot over one cooldown. */
@@ -30,11 +31,11 @@ export function SkillBar({
         const locked = level < s.level;
         const cycle = cooldowns[s.id];
         return (
-          <View key={s.id} style={styles.slot}>
-            <View style={[styles.button, { borderColor: locked ? '#4b5563' : s.color }]}>
+          <View key={s.id} style={styles.slot} accessibilityLabel={locked ? `${s.name} (Lv.${s.level})` : s.name}>
+            <View style={[styles.button, locked ? styles.buttonLocked : null]}>
               <Image
                 source={s.icon}
-                style={[styles.icon, { tintColor: locked ? '#6b7280' : s.color }]}
+                style={[styles.icon, { tintColor: locked ? '#6b5e4e' : s.color }]}
                 resizeMode="contain"
               />
               {cycle && !locked ? (
@@ -46,9 +47,6 @@ export function SkillBar({
                 </View>
               ) : null}
             </View>
-            <Text style={[styles.name, locked ? styles.nameLocked : null]} numberOfLines={1}>
-              {s.name}
-            </Text>
           </View>
         );
       })}
@@ -66,34 +64,35 @@ export function SkillBar({
 }
 
 const styles = StyleSheet.create({
-  row: { flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'center', gap: 8 },
-  slot: { alignItems: 'center', width: 62, gap: 3 },
+  row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  slot: { width: SLOT, height: SLOT },
   button: {
     width: SLOT,
     height: SLOT,
-    borderRadius: SLOT / 2,
+    borderRadius: 10,
     borderWidth: 2,
-    backgroundColor: '#1b1530e6',
+    borderColor: C.gold2,
+    backgroundColor: C.purpleDark,
     alignItems: 'center',
     justifyContent: 'center',
     overflow: 'hidden',
   },
-  icon: { width: 32, height: 32 },
+  buttonLocked: { backgroundColor: '#241d16', borderColor: C.line },
+  icon: { width: 30, height: 30 },
   curtain: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: '#000a' },
-  lock: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: '#000b', alignItems: 'center', justifyContent: 'center' },
-  lockText: { color: '#d1d5db', fontSize: 11, fontWeight: '800' },
-  name: { color: '#fff', fontSize: 10, fontWeight: '800', textShadowColor: '#000', textShadowRadius: 3 },
-  nameLocked: { color: '#9ca3af' },
+  lock: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: '#0008', alignItems: 'center', justifyContent: 'center' },
+  lockText: { ...outlined(11), color: C.mute },
   auto: {
-    marginTop: 12,
-    paddingHorizontal: 7,
-    paddingVertical: 4,
-    borderRadius: 8,
-    borderWidth: 1.5,
-    borderColor: '#4b5563',
-    backgroundColor: '#1b1530e6',
+    width: SLOT,
+    height: 24,
+    borderRadius: 6,
+    borderWidth: 2,
+    borderColor: C.stroke,
+    backgroundColor: C.plate2,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
-  autoOn: { borderColor: '#4ade80' },
-  autoText: { color: '#9ca3af', fontSize: 11, fontWeight: '900' },
-  autoTextOn: { color: '#4ade80' },
+  autoOn: { backgroundColor: C.greenBtn },
+  autoText: { ...outlined(10.5, '900'), color: C.mute },
+  autoTextOn: { color: C.text },
 });

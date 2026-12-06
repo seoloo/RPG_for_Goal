@@ -1,0 +1,129 @@
+import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Link } from 'expo-router';
+import { characterStage, type CharacterState, type LevelProgress } from '@rpg/core';
+import { characterImage } from '@/features/art/images';
+import { TrailBar } from '@/features/raid/TrailBar';
+import { C, F, G, outlined } from '@/features/theme/theme';
+
+// Names and level ranges from docs/ART_SPEC.md (character stages).
+const STAGE_NAME = ['', '견습생', '모험가', '기사', '대현자'] as const;
+const NEXT_STAGE_LEVEL = [0, 5, 10, 20, null] as const;
+
+/** Top bar of the home screen: portrait with level, HP / XP bars, streak and today's study time. */
+export function HomeHud({
+  character,
+  progress,
+  studiedToday,
+  topInset,
+}: {
+  character: CharacterState;
+  progress: LevelProgress;
+  /** minutes credited today, all goals */
+  studiedToday: number | null;
+  topInset: number;
+}) {
+  const stage = characterStage(character.level);
+  const xpRatio = progress.xpIntoLevel / Math.max(1, progress.xpForLevel);
+  const next = NEXT_STAGE_LEVEL[stage];
+  const hours = studiedToday === null ? '-' : `${Math.floor((studiedToday / 60) * 10) / 10}h`;
+  return (
+    <Link href="/character" asChild>
+      <Pressable
+        style={StyleSheet.flatten([styles.root, { paddingTop: topInset, height: 64 + topInset }])}
+        accessibilityRole="link"
+        accessibilityLabel="캐릭터 보기"
+      >
+        <View style={styles.avatar}>
+          <Image source={characterImage(stage)} style={styles.portrait} resizeMode="contain" />
+          <Text style={styles.level}>Lv.{character.level}</Text>
+        </View>
+        <View style={styles.who}>
+          <View style={styles.nameLine}>
+            <Text style={styles.name} numberOfLines={1}>
+              {STAGE_NAME[stage]}
+            </Text>
+            <Text style={styles.chip} numberOfLines={1}>
+              {next ? `Lv.${next}에 다음 단계` : '최종 단계'}
+            </Text>
+          </View>
+          <TrailBar
+            ratio={character.hp / Math.max(1, character.maxHp)}
+            color={C.hp}
+            height={13}
+            label={`HP ${character.hp} / ${character.maxHp}`}
+          />
+          <TrailBar ratio={xpRatio} color={C.xp} height={13} trail={false} label={`XP ${Math.floor(xpRatio * 100)}%`} />
+        </View>
+        <View style={styles.pills}>
+          <View style={styles.pill} accessibilityLabel={`연속 ${character.streak}일`}>
+            <Text style={styles.pillIcon}>🔥</Text>
+            <Text style={styles.pillValue}>{character.streak}일</Text>
+          </View>
+          <View style={styles.pill} accessibilityLabel="오늘 공부 시간">
+            <Text style={styles.pillIcon}>⏱</Text>
+            <Text style={styles.pillValue}>{hours}</Text>
+          </View>
+        </View>
+      </Pressable>
+    </Link>
+  );
+}
+
+const styles = StyleSheet.create({
+  root: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: G.gap,
+    paddingHorizontal: G.edge,
+    backgroundColor: C.head,
+    borderBottomWidth: 2,
+    borderBottomColor: C.gold,
+  },
+  avatar: {
+    width: G.cell,
+    height: G.cell,
+    borderRadius: 10,
+    borderWidth: 2,
+    borderColor: C.gold2,
+    backgroundColor: C.plate1,
+    overflow: 'hidden',
+  },
+  portrait: { position: 'absolute', left: -6, top: -2, width: 56, height: 56 },
+  level: {
+    ...outlined(10),
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    bottom: 0,
+    lineHeight: 14,
+    textAlign: 'center',
+    backgroundColor: '#0009',
+  },
+  who: { flex: 1, minWidth: 0, gap: 4 },
+  nameLine: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  name: { ...outlined(12), lineHeight: 14, fontFamily: F.title },
+  chip: {
+    ...outlined(9, '700'),
+    lineHeight: 13,
+    paddingHorizontal: 5,
+    borderRadius: 4,
+    overflow: 'hidden',
+    backgroundColor: C.purpleDark,
+    borderWidth: 1,
+    borderColor: C.stroke,
+  },
+  pills: { width: 84, gap: 4 },
+  pill: {
+    height: 22,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingHorizontal: 8,
+    borderRadius: 11,
+    backgroundColor: C.well,
+    borderWidth: 1.5,
+    borderColor: C.gold3,
+  },
+  pillIcon: { fontSize: 11 },
+  pillValue: { ...outlined(12), fontVariant: ['tabular-nums'] },
+});

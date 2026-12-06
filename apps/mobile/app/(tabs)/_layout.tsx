@@ -7,11 +7,15 @@ export default function TabsLayout() {
       <Tabs.Screen
         name="index"
         options={{
-          title: '오늘의 퀘스트',
-          tabBarLabel: '홈',
+          title: '오늘의 전투',
+          tabBarLabel: '전투',
           headerShown: false,
           tabBarIcon: (p) => <TabIcon name="home" {...p} />,
         }}
+      />
+      <Tabs.Screen
+        name="boss"
+        options={{ title: '보스전', tabBarLabel: '보스', tabBarIcon: (p) => <TabIcon name="boss" {...p} /> }}
       />
       <Tabs.Screen
         name="character"
@@ -21,10 +25,9 @@ export default function TabsLayout() {
         name="collection"
         options={{ title: '수집 도감', tabBarLabel: '도감', tabBarIcon: (p) => <TabIcon name="collection" {...p} /> }}
       />
-      <Tabs.Screen name="boss" options={{ title: '보스전', tabBarIcon: (p) => <TabIcon name="boss" {...p} /> }} />
       <Tabs.Screen
         name="report"
-        options={{ title: '주간 리포트', tabBarLabel: '리포트', tabBarIcon: (p) => <TabIcon name="report" {...p} /> }}
+        options={{ title: '주간 일지', tabBarLabel: '일지', tabBarIcon: (p) => <TabIcon name="report" {...p} /> }}
       />
     </Tabs>
   );

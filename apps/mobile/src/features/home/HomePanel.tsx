@@ -1,0 +1,213 @@
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { useRouter } from 'expo-router';
+import type { BossStatus, Goal, TodayStatus } from '@rpg/api';
+import { collectibleImage } from '@/features/art/images';
+import { DetoxCard } from '@/features/detox/DetoxCard';
+import type { DetoxState } from '@/features/detox/useDetox';
+import { C, F, G, outlined } from '@/features/theme/theme';
+import { GameButton } from '@/features/theme/GameButton';
+import { formatMinutes } from '@/lib/format';
+import { PanelRow } from './PanelRow';
+
+export type PanelTab = 'today' | 'detox' | 'raid';
+
+const TABS: readonly { id: PanelTab; label: string }[] = [
+  { id: 'today', label: '오늘 할 일' },
+  { id: 'detox', label: '디톡스' },
+  { id: 'raid', label: '레이드' },
+];
+
+interface Props {
+  tab: PanelTab;
+  onTab: (tab: PanelTab) => void;
+  goals: Goal[];
+  today: TodayStatus | null;
+  bosses: BossStatus[] | null;
+  detox: DetoxState;
+  /** goal of the running session, or null when idle */
+  activeGoalId: string | null;
+  /** goal picked while idle; its bosses are the ones in the arena */
+  selectedGoalId: string | null;
+  onSelect: (goalId: string) => void;
+  onStart: (goalId: string) => void;
+  onEnd: () => void;
+  onPowerSave: () => void;
+  errors: (string | null)[];
+}
+
+/** Bottom panel of the home screen: today's goals with the study button, the detox pledge, exam raids. */
+export function HomePanel(props: Props) {
+  const { tab, onTab, detox, errors } = props;
+  return (
+    <View style={styles.panel}>
+      <View style={styles.tabs} accessibilityRole="tablist">
+        {TABS.map((t) => {
+          const on = t.id === tab;
+          return (
+            <Pressable
+              key={t.id}
+              accessibilityRole="tab"
+              accessibilityState={{ selected: on }}
+              onPress={() => onTab(t.id)}
+              style={[styles.tab, on ? styles.tabOn : null]}
+            >
+              <Text style={[styles.tabText, on ? styles.tabTextOn : null]}>
+                {t.label}
+                {t.id === 'detox' && detox.detox ? ' ●' : ''}
+              </Text>
+            </Pressable>
+          );
+        })}
+      </View>
+      <ScrollView style={styles.scroll} contentContainerStyle={styles.rows}>
+        {tab === 'today' ? <TodayRows {...props} /> : null}
+        {tab === 'detox' ? <DetoxCard state={detox} /> : null}
+        {tab === 'raid' ? <RaidRows bosses={props.bosses} /> : null}
+        {errors.map((e, i) => (e ? <Text key={i} style={styles.error}>{e}</Text> : null))}
+      </ScrollView>
+    </View>
+  );
+}
+
+function TodayRows({ goals, today, bosses, activeGoalId, selectedGoalId, onSelect, onStart, onEnd, onPowerSave }: Props) {
+  const router = useRouter();
+  if (goals.length === 0) {
+    return (
+      <View style={styles.empty}>
+        <Text style={styles.line}>목표를 만들면 오늘의 보스와 할당량이 생깁니다.</Text>
+        <GameButton label="목표 만들기" tone="green" onPress={() => router.push('/goals')} />
+      </View>
+    );
+  }
+  const fighting = activeGoalId !== null;
+  return (
+    <>
+      {goals.map((g) => {
+        const p = today?.goals.find((x) => x.goalId === g.id);
+        const boss = bosses?.find((b) => b.goalId === g.id && b.status === 'active');
+        const active = g.id === activeGoalId;
+        const target = p?.targetMinutes ?? 0;
+        const studied = p?.studiedMinutes ?? 0;
+        const remaining = p?.remainingMinutes ?? 0;
+        const dDay = boss ? ` · 보스 ${boss.daysLeft > 0 ? `D-${boss.daysLeft}` : 'D-Day'}` : '';
+        const note = !p
+          ? '오늘 할당량 없음'
+          : remaining > 0
+            ? `남은 ${formatMinutes(remaining)}${dDay}`
+            : `✓ 오늘 완료 · 더 하면 추가 전투${dDay}`;
+        return (
+          <PanelRow
+            key={g.id}
+            icon={collectibleImage('owl_scribe')}
+            tone="purple"
+            title={g.title}
+            side={p ? `${studied} / ${target}분` : undefined}
+            ratio={target > 0 ? studied / target : 0}
+            barColor={C.green}
+            note={note}
+            selected={fighting ? active : g.id === selectedGoalId}
+            onPress={fighting || goals.length < 2 ? undefined : () => onSelect(g.id)}
+            button={
+              active ? (
+                <GameButton label="공부" sub="종료" tone="red" onPress={onEnd} />
+              ) : (
+                <GameButton label="공부" sub="시작" tone="green" disabled={fighting} onPress={() => onStart(g.id)} />
+              )
+            }
+          />
+        );
+      })}
+      {fighting ? (
+        <View style={styles.fightLine}>
+          <Text style={[styles.line, styles.flex]}>
+            화면을 잠그거나 앱을 벗어난 시간은 인정되지 않아요. 딴짓 앱을 열면 HP가 깎입니다.
+          </Text>
+          <GameButton label="🌙 절전" tone="plain" onPress={onPowerSave} style={styles.sleep} />
+        </View>
+      ) : null}
+      {today ? <DayLine today={today} /> : null}
+    </>
+  );
+}
+
+/** How much of the day is left against the quota (all numbers from the server). */
+function DayLine({ today }: { today: TodayStatus }) {
+  if (today.goals.length === 0) return null;
+  if (today.remainingMinutes === 0) {
+    return <Text style={styles.line}>✓ 오늘 할당량 완료 · 마감까지 {formatMinutes(today.minutesLeftInDay)}</Text>;
+  }
+  if (today.slackMinutes < 0) {
+    return <Text style={[styles.line, styles.danger]}>✗ 남은 시간보다 할당량이 많아 오늘은 실패가 확정입니다.</Text>;
+  }
+  return (
+    <Text style={[styles.line, today.slackMinutes <= 60 ? styles.warn : null]}>
+      마감까지 {formatMinutes(today.minutesLeftInDay)} · 여유 {formatMinutes(today.slackMinutes)} (이 안에 시작해야 맞출 수
+      있음)
+    </Text>
+  );
+}
+
+function RaidRows({ bosses }: { bosses: BossStatus[] | null }) {
+  const router = useRouter();
+  const active = bosses?.filter((b) => b.status === 'active') ?? [];
+  if (active.length === 0) {
+    return (
+      <View style={styles.empty}>
+        <Text style={styles.line}>시험일과 필요한 공부 시간을 정하면 시험 보스가 나타납니다.</Text>
+        <GameButton label="보스 소환" tone="yellow" onPress={() => router.push('/boss')} />
+      </View>
+    );
+  }
+  return active.map((b) => {
+    const left = Math.max(0, b.totalMinutes - b.damageMinutes);
+    return (
+      <PanelRow
+        key={b.goalId}
+        icon={collectibleImage('dragon_deadline')}
+        tone="orange"
+        title={`시험의 군주 · ${b.title}`}
+        side={b.daysLeft > 0 ? `시험 D-${b.daysLeft}` : '시험 D-Day'}
+        ratio={b.totalMinutes > 0 ? left / b.totalMinutes : 0}
+        barColor={C.hp}
+        note={`남은 HP ${Math.ceil(left / 60)}시간 · 처치 보상 +${b.rewardXp.toLocaleString('ko-KR')} XP${b.enraged ? ' · 분노' : ''}`}
+        button={<GameButton label="보기" tone="yellow" onPress={() => router.push('/boss')} />}
+      />
+    );
+  });
+}
+
+const styles = StyleSheet.create({
+  panel: {
+    flex: 1,
+    paddingTop: G.gap,
+    paddingHorizontal: G.edge,
+    gap: G.gap,
+    backgroundColor: C.panel,
+    borderTopWidth: 2,
+    borderTopColor: C.gold,
+  },
+  tabs: { flexDirection: 'row', gap: 6 },
+  tab: {
+    flex: 1,
+    height: 30,
+    borderRadius: 8,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: C.well,
+    borderWidth: 1.5,
+    borderColor: C.line,
+  },
+  tabOn: { backgroundColor: C.tab, borderColor: C.stroke },
+  tabText: { color: C.mute, fontFamily: F.title, fontSize: 12.5, fontWeight: '800' },
+  tabTextOn: { color: C.stroke },
+  scroll: { flex: 1 },
+  rows: { gap: 6, paddingBottom: G.gap },
+  flex: { flex: 1 },
+  empty: { gap: G.gap, paddingVertical: 4 },
+  line: { color: C.mute, fontFamily: F.body, fontSize: 11, fontWeight: '600', lineHeight: 16 },
+  warn: { color: C.accent },
+  danger: { color: '#e48a86' },
+  fightLine: { flexDirection: 'row', alignItems: 'center', gap: G.gap },
+  sleep: { width: 84, minHeight: 34 },
+  error: { ...outlined(11, '700'), color: '#e48a86' },
+});

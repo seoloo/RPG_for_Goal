@@ -1,14 +1,18 @@
 import { useCallback, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
-import { Link, useFocusEffect } from 'expo-router';
+import { StyleSheet, Text, View } from 'react-native';
+import { useFocusEffect } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useBosses } from '@/features/boss/useBosses';
 import { MilestoneOverlay } from '@/features/character/MilestoneOverlay';
 import { useCharacter } from '@/features/character/useCharacter';
 import { useMilestones } from '@/features/character/useMilestones';
 import { useCompanions } from '@/features/collection/useCollection';
-import { DetoxCard } from '@/features/detox/DetoxCard';
+import { useDetox } from '@/features/detox/useDetox';
 import { useActiveGoals } from '@/features/goals/useActiveGoals';
+import { HomeHud } from '@/features/home/HomeHud';
+import { HomePanel, type PanelTab } from '@/features/home/HomePanel';
+import { HomeRails } from '@/features/home/HomeRails';
+import { QuestDock } from '@/features/home/QuestDock';
 import { PowerSaveScreen } from '@/features/power/PowerSaveScreen';
 import { usePowerSave } from '@/features/power/usePowerSave';
 import { BossArena } from '@/features/raid/BossArena';
@@ -16,12 +20,16 @@ import { useRaidClock } from '@/features/raid/useRaidClock';
 import { SettlementReveal } from '@/features/reveal/SettlementReveal';
 import { useSettlementReveal } from '@/features/reveal/useSettlementReveal';
 import { pickGoal } from '@/features/session/pickGoal';
-import { StudyControls } from '@/features/session/StudyControls';
 import { useStudySession } from '@/features/session/useStudySession';
-import { TodayCard } from '@/features/today/TodayCard';
+import { C, G } from '@/features/theme/theme';
 import { useTodayStatus } from '@/features/today/useTodayStatus';
 
 const LIVE_REFRESH_MS = 60_000;
+const HUD_HEIGHT = 64;
+/** The field never gets shorter than this: rails, nameplate, actors and the dock all fit. */
+const MIN_FIELD = 360;
+const PANEL_MAX = 262;
+const PANEL_MIN = 150;
 
 export default function HomeScreen() {
   const { character, progress, error, refresh } = useCharacter();
@@ -29,6 +37,7 @@ export default function HomeScreen() {
   const reveal = useSettlementReveal();
   const session = useStudySession();
   const today = useTodayStatus();
+  const detox = useDetox();
   const fighting = session.sessionId !== null;
   const bosses = useBosses(fighting ? LIVE_REFRESH_MS : undefined);
   const { goals, error: goalsError } = useActiveGoals(today.status?.localDay);
@@ -43,6 +52,7 @@ export default function HomeScreen() {
   );
   // The goal picked on this screen; its daily boss and exam boss are the ones in the arena.
   const [picked, setPicked] = useState<string | null>(null);
+  const [tab, setTab] = useState<PanelTab>('today');
   const focusGoalId = pickGoal(goals, today.status?.goals, picked);
   const level = character?.level ?? 1;
   const companions = useCompanions(level);
@@ -57,64 +67,70 @@ export default function HomeScreen() {
   });
   const power = usePowerSave(fighting);
   const insets = useSafeAreaInsets();
-  const { height } = useWindowDimensions();
-  // A bit under 60% of the screen: the study button and today's card stay in view on a phone.
-  const arenaHeight = Math.max(400, Math.min(600, height * 0.58));
+  const [rootHeight, setRootHeight] = useState(0);
+  const panelHeight = Math.max(PANEL_MIN, Math.min(PANEL_MAX, rootHeight - HUD_HEIGHT - insets.top - MIN_FIELD));
+
+  const questGoal = today.status?.goals.find((g) => g.goalId === (fighting ? session.goalId : focusGoalId));
+  const front = raid.front;
+  const questRatio =
+    front?.kind === 'daily'
+      ? 1 - front.hp / Math.max(1, front.hpMax)
+      : questGoal && questGoal.targetMinutes > 0
+        ? Math.min(1, questGoal.studiedMinutes / questGoal.targetMinutes)
+        : 0;
+  const focusBoss = bosses.bosses?.find((b) => b.status === 'active' && (!focusGoalId || b.goalId === focusGoalId));
+  const raidBadge = focusBoss ? (focusBoss.daysLeft > 0 ? `D-${focusBoss.daysLeft}` : 'D-Day') : null;
+  const studiedToday = today.status ? today.status.goals.reduce((sum, g) => sum + g.studiedMinutes, 0) : null;
 
   return (
     <View
       style={styles.root}
+      onLayout={(e) => setRootHeight(e.nativeEvent.layout.height)}
       onStartShouldSetResponderCapture={() => {
         power.poke();
         return false;
       }}
     >
-      <View style={{ height: arenaHeight }}>
+      {character && progress ? (
+        <HomeHud character={character} progress={progress} studiedToday={studiedToday} topInset={insets.top} />
+      ) : (
+        <View style={{ height: HUD_HEIGHT + insets.top, paddingTop: insets.top }}>
+          <Text style={styles.loading}>{error ?? '불러오는 중...'}</Text>
+        </View>
+      )}
+
+      <View style={styles.field}>
         {/* Power save unmounts the raid: nothing animates or repaints under the black screen. */}
-        {power.asleep ? null : character && progress ? (
+        {power.asleep || !character || !progress ? null : (
           <BossArena
             character={character}
             progress={progress}
             view={raid}
             fighting={fighting}
             companions={companions}
-            topInset={insets.top}
+            overlay={<HomeRails raidBadge={raidBadge} detoxOn={detox.detox !== null} onDetox={() => setTab('detox')} />}
+            dock={questGoal ? <QuestDock goal={questGoal} ratio={questRatio} /> : null}
           />
-        ) : (
-          <Text style={styles.loading}>{error ?? '불러오는 중...'}</Text>
         )}
       </View>
 
-      <ScrollView style={styles.panel} contentContainerStyle={styles.panelContent}>
-        <StudyControls
+      <View style={{ height: panelHeight }}>
+        <HomePanel
+          tab={tab}
+          onTab={setTab}
           goals={goals}
-          progress={today.status?.goals}
+          today={today.status}
           bosses={bosses.bosses}
+          detox={detox}
           activeGoalId={fighting ? session.goalId : null}
           selectedGoalId={focusGoalId}
           onSelect={setPicked}
           onStart={(id) => void session.start(id).then(() => Promise.all([today.refresh(), bosses.refresh()]))}
           onEnd={() => void session.end().then(() => Promise.all([refresh(), today.refresh(), bosses.refresh()]))}
+          onPowerSave={power.sleep}
+          errors={[session.error, goalsError, today.error]}
         />
-        {fighting ? (
-          <Pressable onPress={power.sleep} accessibilityRole="button" style={styles.powerSave}>
-            <Text style={styles.powerSaveText}>🌙 절전 모드 켜기 · 1분간 터치가 없으면 자동으로 켜져요</Text>
-          </Pressable>
-        ) : null}
-        {session.error ? <Text style={styles.error}>{session.error}</Text> : null}
-        {goalsError ? <Text style={styles.error}>{goalsError}</Text> : null}
-
-        {today.status ? <TodayCard status={today.status} /> : null}
-        {today.error ? <Text style={styles.error}>{today.error}</Text> : null}
-
-        <DetoxCard />
-
-        <View style={styles.links}>
-          <Link href="/goals">목표 관리</Link>
-          <Link href="/boss">보스 추가·계획</Link>
-          <Link href="/shortcuts">단축어 설정</Link>
-        </View>
-      </ScrollView>
+      </View>
 
       <PowerSaveScreen visible={power.asleep} view={raid} onWake={power.wake} />
 
@@ -126,12 +142,7 @@ export default function HomeScreen() {
 }
 
 const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: '#140f22' },
-  loading: { color: '#fff', padding: 24, paddingTop: 80 },
-  panel: { flex: 1, marginTop: -14, borderTopLeftRadius: 18, borderTopRightRadius: 18, backgroundColor: '#f5f1e8' },
-  panelContent: { padding: 14, gap: 12 },
-  powerSave: { paddingVertical: 8, paddingHorizontal: 12, borderRadius: 10, backgroundColor: '#1f1a2e' },
-  powerSaveText: { color: '#e5e7eb', fontSize: 12, fontWeight: '700' },
-  links: { flexDirection: 'row', flexWrap: 'wrap', gap: 16 },
-  error: { color: '#d33' },
+  root: { flex: 1, backgroundColor: C.bg },
+  field: { flex: 1, minHeight: MIN_FIELD - 60 },
+  loading: { color: C.text, padding: G.edge },
 });

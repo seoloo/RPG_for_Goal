@@ -1,8 +1,10 @@
 import { useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 import { BALANCE } from '@rpg/core';
+import { C, F, outlined, titled } from '@/features/theme/theme';
+import { GameButton } from '@/features/theme/GameButton';
 import { formatMinutes } from '@/lib/format';
-import { useDetox } from './useDetox';
+import type { DetoxState } from './useDetox';
 
 const STEP = BALANCE.detoxStepMinutes;
 const MAX = BALANCE.detoxMaxMinutes;
@@ -19,8 +21,8 @@ const timeFmt = new Intl.DateTimeFormat('ko-KR', { hour: '2-digit', minute: '2-d
  * Digital detox pledge. Starting and extending are stricter, so they apply at
  * once; there is no end or shorten button on purpose (no exceptions).
  */
-export function DetoxCard() {
-  const { detox, loaded, busy, error, now, start, extend } = useDetox();
+export function DetoxCard({ state }: { state: DetoxState }) {
+  const { detox, loaded, busy, error, now, start, extend } = state;
   const [minutes, setMinutes] = useState(DEFAULT_MINUTES);
   const [confirming, setConfirming] = useState<number | null>(null);
 
@@ -44,7 +46,7 @@ export function DetoxCard() {
           options.length > 0 ? (
             <View style={styles.row}>
               {options.map((m) => (
-                <Button key={m} label={`+${formatMinutes(m)}`} disabled={busy} onPress={() => setConfirming(m)} />
+                <GameButton key={m} label={`+${formatMinutes(m)}`} tone="blue" disabled={busy} onPress={() => setConfirming(m)} />
               ))}
             </View>
           ) : (
@@ -71,11 +73,11 @@ export function DetoxCard() {
       {confirming === null ? (
         <>
           <View style={styles.row}>
-            <Button label="−" disabled={minutes <= STEP} onPress={() => setMinutes((m) => Math.max(STEP, m - STEP))} />
+            <GameButton label="−" style={styles.step} disabled={minutes <= STEP} onPress={() => setMinutes((m) => Math.max(STEP, m - STEP))} />
             <Text style={styles.amount}>{formatMinutes(minutes)}</Text>
-            <Button label="+" disabled={minutes >= MAX} onPress={() => setMinutes((m) => Math.min(MAX, m + STEP))} />
+            <GameButton label="+" style={styles.step} disabled={minutes >= MAX} onPress={() => setMinutes((m) => Math.min(MAX, m + STEP))} />
+            <GameButton label="서약" sub="디톡스 시작" tone="blue" style={styles.pledge} disabled={busy} onPress={() => setConfirming(minutes)} />
           </View>
-          <Button label="디톡스 시작" danger disabled={busy} onPress={() => setConfirming(minutes)} />
         </>
       ) : (
         <Confirm
@@ -96,57 +98,24 @@ function Confirm(props: { text: string; label: string; busy: boolean; onYes: () 
     <View style={styles.confirm}>
       <Text style={styles.warn}>{props.text}</Text>
       <View style={styles.row}>
-        <Button label={props.label} danger disabled={props.busy} onPress={props.onYes} />
-        <Button label="취소" onPress={props.onNo} />
+        <GameButton label={props.label} tone="red" disabled={props.busy} onPress={props.onYes} />
+        <GameButton label="취소" onPress={props.onNo} />
       </View>
     </View>
   );
 }
 
-function Button({
-  label,
-  onPress,
-  danger,
-  disabled,
-}: {
-  label: string;
-  onPress: () => void;
-  danger?: boolean;
-  disabled?: boolean;
-}) {
-  return (
-    <Pressable
-      accessibilityRole="button"
-      onPress={onPress}
-      disabled={disabled}
-      style={[styles.button, danger ? styles.buttonDanger : null, disabled ? styles.busy : null]}
-    >
-      <Text style={[styles.buttonText, danger ? styles.buttonTextOn : null]}>{label}</Text>
-    </Pressable>
-  );
-}
-
 const styles = StyleSheet.create({
-  card: { padding: 16, borderRadius: 12, borderWidth: 1, borderColor: '#8884', gap: 8 },
-  cardOn: { borderColor: '#2f6f5e', borderWidth: 2 },
-  title: { fontSize: 16, fontWeight: '700' },
-  big: { fontSize: 22, fontWeight: '800', fontVariant: ['tabular-nums'] },
-  muted: { opacity: 0.7 },
-  amount: { minWidth: 96, textAlign: 'center', fontSize: 18, fontWeight: '700', fontVariant: ['tabular-nums'] },
+  card: { padding: 12, borderRadius: 10, borderWidth: 1.5, borderColor: C.line, backgroundColor: C.plate2, gap: 8 },
+  cardOn: { borderColor: C.blue, borderWidth: 2 },
+  title: { ...titled(15) },
+  big: { ...outlined(22, '900'), fontVariant: ['tabular-nums'] },
+  muted: { color: C.mute, fontFamily: F.body, fontSize: 11.5, lineHeight: 17 },
+  amount: { ...outlined(16), minWidth: 84, textAlign: 'center', fontVariant: ['tabular-nums'] },
+  step: { width: 44, paddingHorizontal: 0 },
+  pledge: { marginLeft: 'auto', width: 84 },
   confirm: { gap: 8 },
   row: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: 8 },
-  warn: { color: '#c44', fontWeight: '600' },
-  button: {
-    alignSelf: 'flex-start',
-    paddingVertical: 8,
-    paddingHorizontal: 16,
-    borderRadius: 8,
-    borderWidth: 1,
-    borderColor: '#8888',
-  },
-  buttonDanger: { backgroundColor: '#c44', borderColor: '#c44' },
-  buttonText: { fontWeight: '700' },
-  buttonTextOn: { color: '#fff' },
-  busy: { opacity: 0.5 },
-  error: { color: '#d33' },
+  warn: { color: '#e48a86', fontFamily: F.body, fontWeight: '700' },
+  error: { color: '#e48a86', fontFamily: F.body },
 });

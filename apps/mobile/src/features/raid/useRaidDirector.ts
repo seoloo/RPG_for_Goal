@@ -13,8 +13,8 @@ const CRIT_CHANCE = 0.15;
 
 /** Where things stand in the arena, in % of its box (see BossArena layout). */
 export const SPOT = {
-  boss: { x: 65, y: 46 },
-  hero: { x: 28, y: 60 },
+  boss: { x: 62, y: 46 },
+  hero: { x: 34, y: 55 },
 } as const;
 
 export interface FallenFoe {

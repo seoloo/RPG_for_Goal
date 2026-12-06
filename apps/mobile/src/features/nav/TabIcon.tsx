@@ -2,10 +2,11 @@ import { useEffect, useRef } from 'react';
 import { Animated, Platform, type ColorValue } from 'react-native';
 import { TAB_ICON } from '@/features/art/images';
 import { NATIVE } from '@/features/scene/motion';
+import { C, F } from '@/features/theme/theme';
 
-const ACTIVE = '#fcd34d';
-const INACTIVE = '#9ca3af';
-const BAR = '#1f1a2e';
+// Bronze tiles: the picked tab is a gold tile with dark ink, the others dark wood.
+const ACTIVE = C.stroke;
+const INACTIVE = C.mute;
 
 /**
  * On the iPhone home-screen app the bar must clear the home indicator. CSS env()
@@ -17,18 +18,35 @@ const BOTTOM_GAP = 'max(env(safe-area-inset-bottom), 8px)';
 const webBarSize =
   Platform.OS === 'web'
     ? // CSS strings pass straight through react-native-web; RN's types only know numbers.
-      ({ height: `calc(52px + ${BOTTOM_GAP})`, paddingBottom: BOTTOM_GAP } as unknown as { height: number; paddingBottom: number })
+      ({ height: `calc(62px + ${BOTTOM_GAP})`, paddingBottom: BOTTOM_GAP } as unknown as { height: number; paddingBottom: number })
     : {};
 
-/** Shared look for the tab screens: dark game-style header and tab bar, cross-fade between tabs. */
+/** Shared look for the tab screens: bronze header and tile tab bar, parchment pages, cross-fade between tabs. */
 export const TAB_THEME = {
-  headerStyle: { backgroundColor: BAR },
-  headerTintColor: '#fff',
-  headerTitleStyle: { fontWeight: '800' as const },
-  tabBarStyle: { backgroundColor: BAR, borderTopColor: '#3b3355', ...webBarSize },
+  headerStyle: { backgroundColor: C.head, borderBottomWidth: 2, borderBottomColor: C.gold },
+  headerTintColor: C.text,
+  headerTitleStyle: { fontFamily: F.title, fontWeight: '800' as const },
+  sceneStyle: { backgroundColor: '#efe6d4' },
+  tabBarStyle: {
+    backgroundColor: C.bg,
+    borderTopWidth: 2,
+    borderTopColor: C.gold,
+    paddingTop: 6,
+    paddingHorizontal: 9,
+    ...webBarSize,
+  },
+  tabBarItemStyle: {
+    marginHorizontal: 3,
+    borderRadius: 9,
+    borderWidth: 1.5,
+    borderColor: C.line,
+    backgroundColor: C.plate2,
+    overflow: 'hidden' as const,
+  },
+  tabBarActiveBackgroundColor: C.tab,
   tabBarActiveTintColor: ACTIVE,
   tabBarInactiveTintColor: INACTIVE,
-  tabBarLabelStyle: { fontWeight: '700' as const, fontSize: 11 },
+  tabBarLabelStyle: { fontFamily: F.body, fontWeight: '800' as const, fontSize: 10.5 },
   animation: 'fade' as const,
 };
 

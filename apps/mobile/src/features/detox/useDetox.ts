@@ -75,3 +75,5 @@ export function useDetox() {
     extend: (minutes: number) => run('디톡스를 연장하지 못했습니다.', () => api.detox.extend(minutes)),
   };
 }
+
+export type DetoxState = ReturnType<typeof useDetox>;
