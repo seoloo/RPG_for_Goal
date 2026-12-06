@@ -1,7 +1,7 @@
 import { BALANCE } from '@rpg/core';
 import type { BossStatus, TodayStatus } from '@rpg/api';
 import type { ImageSourcePropType } from 'react-native';
-import { BOSS, BOSS_ENRAGED, DAILY_BOSSES, MONSTERS } from '@/features/art/images';
+import { BOSS, BOSS_ENRAGED, DAILY_BOSSES, DAILY_STAGES, OVERTIME_BOSSES, SCENE, STAGE } from '@/features/art/images';
 
 /** Overtime blocks that still pay XP (docs/GAME_DESIGN.md 2장: 초과 30분마다 +50 XP, 최대 8블록). */
 const OVERTIME_BLOCKS = 8;
@@ -16,6 +16,8 @@ export interface Foe {
   /** small line under the name */
   caption: string;
   image: ImageSourcePropType;
+  /** battle stage behind this foe */
+  scene: ImageSourcePropType;
   enraged: boolean;
   /** display HP (study seconds x power) */
   hp: number;
@@ -76,6 +78,8 @@ function raidFoe(boss: BossStatus, clock: RaidClock, power: number): Foe {
     name: `시험의 군주 · ${boss.title}`,
     caption: left > 0 ? `레이드 ${daysLeft} · ${Math.ceil(left / 3600)}시간 남음` : '쓰러지기 직전 · 정산 때 처치',
     image: boss.enraged ? BOSS_ENRAGED : BOSS,
+    // the exam hall; the clock tower once the exam is close and progress lags
+    scene: boss.enraged ? STAGE.clock : SCENE.bossArena,
     enraged: boss.enraged,
     hp: left * power,
     hpMax: Math.max(1, total) * power,
@@ -130,7 +134,7 @@ export function raidView(
 
   if (goals.length > 0 && !cleared && today) {
     const weekday = weekdayOf(today.localDay);
-    const look = DAILY_BOSSES[weekday] ?? MONSTERS[0];
+    const look = DAILY_BOSSES[weekday];
     const quota = `할당량 ${Math.ceil((target - done) / 60)}분 남음`;
     return {
       front: {
@@ -139,6 +143,7 @@ export function raidView(
         name: look?.name ?? '오늘의 보스',
         caption: focusTitle ? `${focusTitle} · ${quota}` : `오늘의 보스 · ${quota}`,
         image: look?.image ?? BOSS,
+        scene: DAILY_STAGES[weekday] ?? SCENE.dungeon,
         enraged: false,
         hp: (target - done) * power,
         hpMax: Math.max(1, target) * power,
@@ -156,7 +161,7 @@ export function raidView(
   if (cleared) {
     const blockSec = BALANCE.studyBlockMinutes * 60;
     const block = Math.floor(over / blockSec);
-    const monster = MONSTERS[block % MONSTERS.length];
+    const monster = OVERTIME_BOSSES[block];
     if (block < OVERTIME_BLOCKS && monster) {
       return {
         front: {
@@ -165,6 +170,7 @@ export function raidView(
           name: monster.name,
           caption: `추가 전투 ${block + 1}/${OVERTIME_BLOCKS} · 30분마다 XP +50`,
           image: monster.image,
+          scene: STAGE.ink,
           enraged: false,
           hp: (blockSec - (over % blockSec)) * power,
           hpMax: blockSec * power,

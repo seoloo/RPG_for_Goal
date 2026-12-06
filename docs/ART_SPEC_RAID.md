@@ -83,7 +83,7 @@
 
 ## 7. 그림이 들어온 뒤 코드 연결 (Claude 담당)
 
-- `features/art/images.ts`의 `DAILY_BOSSES`를 새 보스 그림으로 바꾼다(지금은 일반 몬스터 그림).
+- ~~`features/art/images.ts`의 `DAILY_BOSSES`를 새 보스 그림으로 바꾼다~~ 완료(2026-12-06, GPT로 생성, 요일별 무대 배경 포함).
 - `features/raid/skills.ts`의 `icon`을 새 아이콘으로, `useRaidDirector`의 스킬 연출에 새 효과를 쓴다.
 - `BossArena`의 전투 배경을 `raid_daily.jpg`로, 휘두를 때 캐릭터 그림을 `stage-N-attack.png`로 잠깐 바꾼다.
 - 반딧불·불씨(`AmbientLayer`)를 `ember.png`로 바꿀 수 있다.

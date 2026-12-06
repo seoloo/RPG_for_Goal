@@ -193,7 +193,7 @@ and cushions, holding a TV remote like a scepter, sleepy satisfied face.
 ### 4-2. 새 보스 (추가용)
 
 공부를 방해하는 습관을 몬스터로 만든 새 보스 8마리다. 레이드, 주간 보스, 보스 도감 확장에 쓴다.
-이름과 쓰임새는 그림이 들어온 뒤 게임 규칙과 함께 정한다.
+할당량을 채운 뒤의 **추가 전투** 상대로 쓴다(30분마다 한 마리, 나오는 순서는 `features/art/images.ts`의 `OVERTIME_BOSSES`).
 
 | 파일 이름 | 이름(가제) | 뜻 |
 | --- | --- | --- |

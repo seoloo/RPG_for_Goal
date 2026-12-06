@@ -65,7 +65,8 @@ export function BossArena({
   const idle = useHeroIdle(running && !fighting);
 
   const mood: SceneMood = !fighting ? 'calm' : front?.kind === 'raid' ? 'arena' : 'dungeon';
-  const background = !fighting ? SCENE.library : front?.kind === 'raid' ? SCENE.bossArena : SCENE.dungeon;
+  // The foe's own stage, also while resting (it waits there); the study room once nothing is left today.
+  const background = front?.scene ?? SCENE.library;
   const heroImage = characterImage(characterStage(character.level));
   const heroRotate = d.hero.lean.interpolate({ inputRange: [-1, 0, 1], outputRange: ['-8deg', '0deg', '10deg'] });
   const bossAlive = !!front && front.hp > 0;

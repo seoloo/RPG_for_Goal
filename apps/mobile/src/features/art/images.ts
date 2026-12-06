@@ -54,22 +54,57 @@ export const MONSTERS: readonly Monster[] = [
   { image: require<ImageSourcePropType>('../../../assets/art/monsters/couch_golem.png'), name: '소파 골렘' },
 ];
 
-function monsterImage(i: number): ImageSourcePropType {
-  return (MONSTERS[i] ?? MONSTERS[0] ?? { image: BOSS }).image;
-}
+const raidBoss = {
+  sun: require<ImageSourcePropType>('../../../assets/art/raid/bosses/daily_sun.png'),
+  mon: require<ImageSourcePropType>('../../../assets/art/raid/bosses/daily_mon.png'),
+  tue: require<ImageSourcePropType>('../../../assets/art/raid/bosses/daily_tue.png'),
+  wed: require<ImageSourcePropType>('../../../assets/art/raid/bosses/daily_wed.png'),
+  thu: require<ImageSourcePropType>('../../../assets/art/raid/bosses/daily_thu.png'),
+  fri: require<ImageSourcePropType>('../../../assets/art/raid/bosses/daily_fri.png'),
+  sat: require<ImageSourcePropType>('../../../assets/art/raid/bosses/daily_sat.png'),
+} as const;
+
+/** "Today's boss", one per weekday (index 0 = Sunday): the regular monsters' king versions (docs/ART_SPEC_RAID.md). */
+export const DAILY_BOSSES: readonly Monster[] = [
+  { image: raidBoss.sun, name: '졸음 슬라임 킹' },
+  { image: raidBoss.mon, name: '월요병 골렘' },
+  { image: raidBoss.tue, name: '미루기 대왕거북' },
+  { image: raidBoss.wed, name: '잡념 박쥐 군주' },
+  { image: raidBoss.thu, name: '알림 유령 여왕' },
+  { image: raidBoss.fri, name: '불금 임프 대장' },
+  { image: raidBoss.sat, name: '주말 소파 거인' },
+];
+
+/** Battle stage behind today's boss, one per weekday (index 0 = Sunday), docs/ART_PROMPTS_GPT.md 3장. */
+export const DAILY_STAGES: readonly ImageSourcePropType[] = [
+  require<ImageSourcePropType>('../../../assets/art/scene/stage_sun.jpg'),
+  require<ImageSourcePropType>('../../../assets/art/scene/stage_mon.jpg'),
+  require<ImageSourcePropType>('../../../assets/art/scene/stage_tue.jpg'),
+  require<ImageSourcePropType>('../../../assets/art/scene/stage_wed.jpg'),
+  require<ImageSourcePropType>('../../../assets/art/scene/stage_thu.jpg'),
+  require<ImageSourcePropType>('../../../assets/art/scene/stage_fri.jpg'),
+  require<ImageSourcePropType>('../../../assets/art/scene/stage_sat.jpg'),
+];
+
+/** Shared stages: the clock tower when the exam boss rages, the ink marsh for overtime fights. */
+export const STAGE = {
+  clock: require<ImageSourcePropType>('../../../assets/art/scene/stage_clock.jpg'),
+  ink: require<ImageSourcePropType>('../../../assets/art/scene/stage_ink.jpg'),
+} as const;
 
 /**
- * "Today's boss", one per weekday (index 0 = Sunday). Until Codex draws the
- * dedicated art (docs/ART_SPEC_RAID.md) each one wears a regular monster's image.
+ * Overtime foes after today's quota, one per 30-minute block in this order
+ * (the overtime XP blocks, at most 8): habits that pull you away from studying.
  */
-export const DAILY_BOSSES: readonly Monster[] = [
-  { image: monsterImage(0), name: '졸음 슬라임 킹' },
-  { image: monsterImage(5), name: '월요병 골렘' },
-  { image: monsterImage(4), name: '미루기 대왕거북' },
-  { image: monsterImage(2), name: '잡념 박쥐 군주' },
-  { image: monsterImage(3), name: '알림 유령 여왕' },
-  { image: monsterImage(1), name: '불금 임프 대장' },
-  { image: monsterImage(5), name: '주말 소파 거인' },
+export const OVERTIME_BOSSES: readonly Monster[] = [
+  { image: require<ImageSourcePropType>('../../../assets/art/raid/bosses/boss_scroll_serpent.png'), name: '무한 스크롤 뱀' },
+  { image: require<ImageSourcePropType>('../../../assets/art/raid/bosses/boss_excuse_chameleon.png'), name: '핑계 카멜레온' },
+  { image: require<ImageSourcePropType>('../../../assets/art/raid/bosses/boss_snack_ogre.png'), name: '야식 오우거' },
+  { image: require<ImageSourcePropType>('../../../assets/art/raid/bosses/boss_tomorrow_sphinx.png'), name: '내일의 스핑크스' },
+  { image: require<ImageSourcePropType>('../../../assets/art/raid/bosses/boss_perfection_knight.png'), name: '완벽주의 거울 기사' },
+  { image: require<ImageSourcePropType>('../../../assets/art/raid/bosses/boss_cram_minotaur.png'), name: '벼락치기 미노타우로스' },
+  { image: require<ImageSourcePropType>('../../../assets/art/raid/bosses/boss_wrong_skeleton.png'), name: '오답 해골왕' },
+  { image: require<ImageSourcePropType>('../../../assets/art/raid/bosses/boss_burnout_golem.png'), name: '번아웃 잿더미 골렘' },
 ];
 
 /** White effect sprites (tinted in code), except the chests. */
