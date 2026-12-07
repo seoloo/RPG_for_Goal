@@ -64,18 +64,15 @@ export function useRaidClock({
     level,
   );
 
-  // Lowest HP shown so far per foe (reset when the power changes, e.g. level up).
-  const lowest = useRef(new Map<string, number>());
-  const lastPower = useRef(view.power);
-  if (lastPower.current !== view.power) {
-    lowest.current.clear();
-    lastPower.current = view.power;
-  }
-  const clamp = <T extends { key: string; hp: number }>(foe: T | null): T | null => {
+  // Lowest HP shown so far per foe, for the foe's current max HP. A new max (a
+  // bigger exam plan, a goal added for today, a level-up's power) starts over:
+  // the foe really got more HP, so it may come back up, even from 0.
+  const lowest = useRef(new Map<string, { hpMax: number; hp: number }>());
+  const clamp = <T extends { key: string; hp: number; hpMax: number }>(foe: T | null): T | null => {
     if (!foe) return null;
     const prev = lowest.current.get(foe.key);
-    const hp = prev === undefined ? foe.hp : Math.min(prev, foe.hp);
-    lowest.current.set(foe.key, hp);
+    const hp = prev === undefined || prev.hpMax !== foe.hpMax ? foe.hp : Math.min(prev.hp, foe.hp);
+    lowest.current.set(foe.key, { hpMax: foe.hpMax, hp });
     return hp === foe.hp ? foe : { ...foe, hp };
   };
   return { ...view, front: clamp(view.front), backdrop: clamp(view.backdrop) };

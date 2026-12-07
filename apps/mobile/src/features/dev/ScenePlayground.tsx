@@ -93,6 +93,7 @@ export function ScenePlayground() {
   const [studied, setStudied] = useState(37);
   const [fetchedAt, setFetchedAt] = useState(() => Date.now());
   const [boss, setBoss] = useState<'none' | 'calm' | 'enraged'>('calm');
+  const [planMinutes, setPlanMinutes] = useState(FAKE_BOSS.totalMinutes);
   const [milestone, setMilestone] = useState<ShownMilestone | null>(null);
   const [reveal, setReveal] = useState<Reveal | null>(null);
   const [tab, setTab] = useState<PanelTab>('today');
@@ -125,7 +126,9 @@ export function ScenePlayground() {
     ],
   };
   const bosses =
-    boss === 'none' ? [] : [{ ...FAKE_BOSS, enraged: boss === 'enraged', damageMinutes: FAKE_BOSS.damageMinutes + studied }];
+    boss === 'none'
+      ? []
+      : [{ ...FAKE_BOSS, enraged: boss === 'enraged', totalMinutes: planMinutes, damageMinutes: FAKE_BOSS.damageMinutes + studied }];
   const raid = useRaidClock({
     today,
     todayFetchedAt: fetchedAt,
@@ -190,6 +193,8 @@ export function ScenePlayground() {
           <Btn label="초기화" onPress={() => { setStudied(0); setFetchedAt(Date.now()); }} />
           <Btn label="HP -12" onPress={() => setHp((h) => Math.max(0, h - 12))} />
           <Btn label="HP +10" onPress={() => setHp((h) => h + 10)} />
+          <Btn label="레이드 HP 0" onPress={() => setPlanMinutes(FAKE_BOSS.damageMinutes + studied)} />
+          <Btn label="레이드 +10시간" onPress={() => setPlanMinutes((m) => m + 600)} />
           <Btn label={`보스: ${boss}`} onPress={() => setBoss((b) => (b === 'none' ? 'calm' : b === 'calm' ? 'enraged' : 'none'))} />
           <Btn label="Lv 1" onPress={() => setLevel(1)} />
           <Btn label="Lv 10" onPress={() => setLevel(10)} />
