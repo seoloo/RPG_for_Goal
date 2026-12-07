@@ -1,13 +1,15 @@
 import { compareRarity, type Rarity } from '@rpg/core';
 import type { CollectionEntry } from '@rpg/api';
 import type { ImageSourcePropType } from 'react-native';
-import { collectibleImage } from '@/features/art/images';
+import { collectibleFacesLeft, collectibleImage } from '@/features/art/images';
 
 export interface Companion {
   id: string;
   name: string;
   rarity: Rarity;
   image: ImageSourcePropType;
+  /** the art looks left: mirror it to face the boss */
+  facesLeft: boolean;
 }
 
 /** How many collectibles fight beside the character: one more at Lv.5 and Lv.10. Cosmetic. */
@@ -27,7 +29,7 @@ export function pickCompanions(entries: CollectionEntry[] | null, slots: number)
   for (const e of sorted) {
     if (owned.length >= slots) break;
     const image = collectibleImage(e.id);
-    if (image) owned.push({ id: e.id, name: e.name, rarity: e.rarity, image });
+    if (image) owned.push({ id: e.id, name: e.name, rarity: e.rarity, image, facesLeft: collectibleFacesLeft(e.id) });
   }
   return owned;
 }

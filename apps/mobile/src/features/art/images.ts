@@ -135,6 +135,16 @@ export function collectibleImage(id: string): ImageSourcePropType | undefined {
   return COLLECTIBLES[id];
 }
 
+/**
+ * Collectible art drawn looking left. In the raid the pets stand left of the
+ * boss, so these are mirrored to face it; the rest look right or straight ahead.
+ */
+const FACES_LEFT: ReadonlySet<string> = new Set(['fox_focus', 'dragon_deadline', 'eraser_mimic', 'lamp_wisp']);
+
+export function collectibleFacesLeft(id: string): boolean {
+  return FACES_LEFT.has(id);
+}
+
 export function characterImage(stage: CharacterStage): ImageSourcePropType {
   return CHARACTER[stage];
 }

@@ -91,7 +91,12 @@ export function Companion({
           ]}
         >
           <LoopView loop={GLOW} running={running} style={[styles.glow, { backgroundColor: color }]} />
-          <Image source={companion.image} style={styles.fill} resizeMode="contain" accessibilityLabel={`동료 ${companion.name}`} />
+          <Image
+            source={companion.image}
+            style={[styles.fill, companion.facesLeft ? styles.mirror : null]}
+            resizeMode="contain"
+            accessibilityLabel={`동료 ${companion.name}`}
+          />
         </Animated.View>
       </LoopView>
     </LoopView>
@@ -101,5 +106,6 @@ export function Companion({
 const styles = StyleSheet.create({
   root: { position: 'absolute', width: 56, height: 56 },
   fill: { width: '100%', height: '100%' },
+  mirror: { transform: [{ scaleX: -1 }] },
   glow: { position: 'absolute', left: 6, top: 6, width: 44, height: 44, borderRadius: 22 },
 });
