@@ -7,6 +7,8 @@ export interface Frame {
   translateX?: number;
   translateY?: number;
   scale?: number;
+  /** degrees, clockwise */
+  rotate?: number;
 }
 
 export interface LoopSpec {
@@ -21,16 +23,17 @@ export interface LoopSpec {
 }
 
 const WEB = Platform.OS === 'web';
-const KEYS = ['opacity', 'translateX', 'translateY', 'scale'] as const;
+const KEYS = ['opacity', 'translateX', 'translateY', 'scale', 'rotate'] as const;
 
 // Compiled web styles, one per distinct spec (StyleSheet.create only takes keyframes statically).
 const webCache = new Map<string, ViewStyle>();
 
 function frameCss(f: Frame): Record<string, unknown> {
-  const transform: Array<Record<string, number>> = [];
+  const transform: Array<Record<string, number | string>> = [];
   if (f.translateX !== undefined) transform.push({ translateX: f.translateX });
   if (f.translateY !== undefined) transform.push({ translateY: f.translateY });
   if (f.scale !== undefined) transform.push({ scale: f.scale });
+  if (f.rotate !== undefined) transform.push({ rotate: `${f.rotate}deg` });
   return { ...(f.opacity !== undefined ? { opacity: f.opacity } : null), ...(transform.length ? { transform } : null) };
 }
 
@@ -80,6 +83,9 @@ function useNativeLoop(spec: LoopSpec, running: boolean): Animated.WithAnimatedV
       ...(used('translateX') ? [{ translateX: track('translateX', 0) }] : []),
       ...(used('translateY') ? [{ translateY: track('translateY', 0) }] : []),
       ...(used('scale') ? [{ scale: track('scale', 1) }] : []),
+      ...(used('rotate')
+        ? [{ rotate: t.interpolate({ inputRange, outputRange: spec.frames.map(([, f]) => `${f.rotate ?? 0}deg`) }) }]
+        : []),
     ];
     return { ...(used('opacity') ? { opacity: track('opacity', 1) } : null), ...(transform.length ? { transform } : null) };
   }, [t, spec]);
@@ -124,6 +130,11 @@ export function LoopView({
 /** Up-down bob ("breathing"). */
 export function bobLoop(amplitude: number, ms: number): LoopSpec {
   return { frames: [[0, { translateY: 0 }], [0.5, { translateY: -amplitude }], [1, { translateY: 0 }]], ms };
+}
+
+/** One full clockwise turn at a steady speed (auras, halos). */
+export function spinLoop(ms: number): LoopSpec {
+  return { frames: [[0, { rotate: 0 }], [1, { rotate: 360 }]], ms, linear: true };
 }
 
 /** Opacity going lo → hi → lo (glows, rage). */
