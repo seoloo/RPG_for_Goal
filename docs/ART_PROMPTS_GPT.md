@@ -353,28 +353,48 @@ candle crown and glowing amber eyes clearly visible, the red wax seal at the bot
 Bold simple shapes and thick outlines so it reads at 48px. Square 1:1, centered, transparent background, no text.
 ```
 
-## 5. 플레이어 외형 리뉴얼 (Codex에게 맡김)
+## 5. 플레이어 캐릭터 10명 (Codex에게 맡김)
 
-지금 캐릭터(`assets/art/character/stage-1~4.png`)는 레벨 1/5/10/20에 4번 바뀐다. 이걸 **새 인물로 바꾸고,
-5레벨마다** 바뀌게 늘린다. 그림은 Codex가 그리고, 코드 연결은 Claude가 한다.
+**2026-12-07 결정**: 시안 10개를 모두 쓴다. 캐릭터 도감에서 캐릭터마다 레벨, HP, 경험치를 따로 키운다
+(`docs/GAME_DESIGN.md` "캐릭터 도감"). 그림은 Codex가 그리고, 코드 연결은 Claude가 한다.
+
+**지금 상태**
+
+- 1차(시안 10개)는 받았다: `.art/inbox/player-concepts/`.
+- 앱은 시안 그림을 잘라 임시로 쓴다: `assets/art/heroes/<id>/base.png`(Lv.1 모습), `legend.png`(Lv.30 모습).
+- 남은 일은 **2차 메시지**: 10명 각각의 성장 세트.
 
 **정해 둔 것**
 
-- 외형은 **7단계**: Lv.1, 5, 10, 15, 20, 25, 30. 레벨 곡선(`100 × 레벨^1.5`)으로 Lv.30은 하루 400XP 기준 1년 남짓
-  걸린다. 그 뒤(35, 40…)는 필요해지면 같은 대화에서 이어 그린다.
-- 도감 → 외형 탭에서 열린 외형은 골라 입을 수 있고, 잠긴 외형은 검은 실루엣으로 보인다.
+- 모습은 캐릭터마다 **7단계**: Lv.1, 5, 10, 15, 20, 25, 30. 레벨 곡선(`100 × 레벨^1.5`)으로 Lv.30은 하루 400XP
+  기준 1년 남짓 걸린다. 그 뒤(35, 40…)는 필요해지면 같은 대화에서 이어 그린다.
+- 캐릭터 도감에서 열린 모습은 골라 입을 수 있고, 잠긴 모습은 검은 실루엣으로 보인다.
   그래서 **실루엣만 봐도 단계가 구분**되어야 한다.
-- 사망 연출용 `dead.png`도 새 인물로 바꾼다.
+- 사망 연출용 `dead.png`도 캐릭터마다 하나씩.
+- 캐릭터 id(폴더 이름)는 시안 번호 순서로 고정이다.
+
+| 시안 | id | 이름 |
+| --- | --- | --- |
+| 01 | `ink_mage` | 잉크 마법사 |
+| 02 | `book_knight` | 꼬마 책기사 |
+| 03 | `fox_scholar` | 붉은 여우 학자 |
+| 04 | `clockwork_doll` | 태엽 인형 |
+| 05 | `night_pilgrim` | 밤길 순례자 |
+| 06 | `cat_thief` | 고양이탈 도적 |
+| 07 | `map_explorer` | 지도 탐험가 |
+| 08 | `paper_samurai` | 종이갑옷 무사 |
+| 09 | `star_astrologer` | 별빛 점성술사 |
+| 10 | `mushroom_druid` | 버섯숲 드루이드 |
 
 **쓰는 순서**
 
-1. Codex에서 이 저장소를 열고, 아래 **1차 메시지**를 그대로 보낸다. 시안 10개가
-   `.art/inbox/player-concepts/`에 생긴다.
-2. 시안을 보고 Codex에게 `3번으로 할게` 처럼 번호를 말한다. 섞고 싶으면 `3번 얼굴에 7번 망토` 처럼 말해도 된다.
-3. Codex가 고른 시안으로 7단계와 사망 그림을 `.art/inbox/player/`에 만든다(2차 작업, 1차 메시지에 포함).
-4. Claude에게 "inbox 정리해"라고 하면 Claude가 다음을 한다.
-   - 크기와 용량 맞추기, `assets/art/character/stage-1~7.png`, `dead.png`로 교체
-   - 코드: `CHARACTER_STAGE_LEVELS`, `CharacterStage`, `images.ts`, 단계 이름, 도감 외형 탭, `docs/ART_SPEC.md` 표
+1. (끝남) 1차 메시지로 시안 10개를 받았다.
+2. 같은 Codex 대화에 아래 **2차 메시지**를 보낸다. 80장이라 Codex가 한 명씩 나눠 만든다. 중간에 `lineup.png`를 보고
+   고칠 점을 말하면 된다.
+3. 받는 대로 Claude에게 "inbox 정리해"라고 하면 Claude가 다음을 한다. 일부 캐릭터만 와도 된다.
+   - 크기와 용량 맞추기, `assets/art/heroes/<id>/`로 복사
+   - 코드: `features/art/heroArt.ts`와 `features/character/looks.ts`의 모습 목록(7단계, 단계 이름), 사망 그림 연결,
+     `docs/ART_SPEC.md` 표
 
 **1차 메시지 (Codex에 그대로 붙여 넣기)**
 
@@ -407,32 +427,51 @@ No text, letters, numbers, logos or watermarks. Original design only: do not imi
 - 파일: .art/inbox/player-concepts/concept-01.png ~ concept-10.png
 다 만들면 10명을 한눈에 보는 .art/inbox/player-concepts/all.png(2x5 격자, Lv.1 모습만)도 만들어.
 그리고 .art/inbox/player-concepts/README.md에 번호, 이름(한국어), 한 줄 설명, 성장 방향을 표로 적어.
-여기까지 하고 멈춰서, 내가 번호를 고를 때까지 기다려.
-
-[2차: 내가 고른 시안으로 성장 세트]
-내가 번호를 말하면(섞어 달라고 하면 섞어서) 그 인물로 아래 8장을 만들어. 먼저 그 인물의 고정 설정
-(얼굴, 머리, 눈 색, 체형, 대표 색 2개, 대표 소품)을 README에 적고, 8장 모두 그 설정을 지켜.
-| 파일 | 레벨 | 내용 |
-| stage-1.png | 1–4   | 견습생. 소박한 옷, 작은 소품 하나 |
-| stage-2.png | 5–9   | 첫 장비. 가방, 망토 같은 것이 생김 |
-| stage-3.png | 10–14 | 무기·도구가 제대로 갖춰짐 |
-| stage-4.png | 15–19 | 갑옷이나 로브가 화려해짐, 첫 빛 효과 |
-| stage-5.png | 20–24 | 실루엣이 커짐(큰 망토·날개·후광 중 하나) |
-| stage-6.png | 25–29 | 금빛 장식, 떠다니는 책이나 두루마리 |
-| stage-7.png | 30+   | 전설. 가장 당당한 자세와 큰 빛 효과, 그래도 같은 인물로 보일 것 |
-| dead.png    | 사망  | stage-1 인물이 쓰러져 반투명한 유령이 된 모습. 무섭지 않고 우스꽝스럽게 |
-단계마다 눈에 띄는 변화가 하나 이상 있어야 해. 검은 실루엣만 봐도 몇 단계인지 구분되게.
-규격(8장 모두):
-- 512x512 PNG, 투명 배경(가장자리 흰 테두리나 잔여 배경 없이).
-- 전신, 오른쪽을 바라봄(오른쪽에 있는 보스와 싸움). 발끝이 위에서 약 92% 높이, 머리끝이 위에서 약 10%.
-  가로 가운데 정렬. 단계가 올라도 이 크기 틀은 유지(빛 효과는 틀 밖으로 조금 나가도 됨, 캔버스 안에서 잘리지 않게).
-- 64px로 줄여도 얼굴과 실루엣이 읽힐 것.
-파일: .art/inbox/player/stage-1.png ~ stage-7.png, .art/inbox/player/dead.png
-README.md에 단계별 한국어 칭호(예: 견습생, 모험가 … 4글자 이내)도 적어. 앱 화면에 이 이름이 나와.
-다 만들면 7단계를 가로로 나란히 놓은 .art/inbox/player/lineup.png도 만들어서 보여줘.
+여기까지 하고 멈춰서 기다려.
 ```
 
-**고친 그림 다시 받기**: 같은 Codex 대화에서 `stage-4가 stage-3과 너무 비슷해, 망토를 더 크게` 처럼 그 파일만 다시 요청한다.
+**2차 메시지 (같은 Codex 대화에 그대로 붙여 넣기)**
+
+```text
+시안 10개가 다 마음에 들어서 10명 모두 플레이어 캐릭터로 쓰기로 했어. 캐릭터마다 레벨을 따로 키우고,
+5레벨마다 모습이 바뀌어. 이제 10명 각각의 성장 세트를 만들어 줘. 그림만 만들고 코드, 문서, assets는 건드리지 마.
+
+[캐릭터 id, 시안 번호 순서]
+01 ink_mage, 02 book_knight, 03 fox_scholar, 04 clockwork_doll, 05 night_pilgrim,
+06 cat_thief, 07 map_explorer, 08 paper_samurai, 09 star_astrologer, 10 mushroom_druid
+
+[한 명마다 8장]
+| 파일 | 레벨 | 내용 |
+| stage-1.png | 1–4   | 시안 왼쪽(Lv.1) 모습 그대로. 소박한 옷, 작은 소품 하나 |
+| stage-2.png | 5–9   | 첫 장비. 가방, 망토 같은 것이 생김 |
+| stage-3.png | 10–14 | 무기·도구가 제대로 갖춰짐 |
+| stage-4.png | 15–19 | 옷이나 갑옷이 화려해짐, 첫 빛 효과 |
+| stage-5.png | 20–24 | 실루엣이 커짐(큰 망토·날개·후광 중 하나) |
+| stage-6.png | 25–29 | 금빛 장식, 떠다니는 소품 |
+| stage-7.png | 30+   | 시안 오른쪽(Lv.30) 모습. 가장 당당한 자세와 큰 빛 효과 |
+| dead.png    | 사망  | stage-1 인물이 쓰러져 반투명한 유령이 된 모습. 무섭지 않고 우스꽝스럽게 |
+stage-1과 stage-7은 시안과 같은 인물·옷·소품이어야 하고, 2~6은 그 사이를 자연스럽게 잇는다.
+단계마다 눈에 띄는 변화가 하나 이상 있어야 하고, 검은 실루엣만 봐도 몇 단계인지 구분되어야 해.
+얼굴, 머리, 눈 색, 체형, 대표 색은 8장 모두 같게.
+
+[규격, 80장 모두]
+- 512x512 PNG, 투명 배경(가장자리 흰 테두리나 잔여 배경 없이).
+- 전신, 오른쪽을 바라보는 3/4 측면(오른쪽에 있는 보스와 싸움). 발끝이 위에서 약 92% 높이, 머리끝이 위에서 약 10%.
+  가로 가운데 정렬. 단계가 올라도 이 크기 틀은 유지(빛 효과는 조금 커져도 되지만 캔버스 안에서 잘리지 않게).
+- 64px로 줄여도 얼굴과 실루엣이 읽힐 것.
+- 글자, 숫자, 로고 없음. 화풍은 1차와 같게.
+
+[저장]
+.art/inbox/heroes/<id>/stage-1.png ~ stage-7.png, dead.png
+.art/inbox/heroes/<id>/lineup.png  (stage-1~7을 가로로 나란히, 확인용)
+.art/inbox/heroes/README.md에 캐릭터마다 단계별 한국어 칭호 7개(4글자 이내, 예: 견습 마법사 → 잉크 현자)를 표로 적어.
+앱 화면에 이 칭호가 나와.
+
+[순서]
+한 명씩 끝내. 한 명이 끝날 때마다 lineup.png를 보여주고, 내가 고칠 점을 말하지 않으면 다음 캐릭터로 넘어가.
+```
+
+**고친 그림 다시 받기**: 같은 Codex 대화에서 `cat_thief stage-4가 stage-3과 너무 비슷해, 망토를 더 크게` 처럼 그 파일만 다시 요청한다.
 
 ## 6. 받은 그림 확인
 
