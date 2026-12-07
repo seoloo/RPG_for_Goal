@@ -5,25 +5,18 @@ import { errorText } from '@rpg/api';
 import { api } from '@/lib/api';
 import { formatDay } from '@/lib/format';
 
-/**
- * Creates a boss for a goal or proposes a new plan. The server decides when it
- * applies: harder plans today, easier ones (fewer hours, later date) tomorrow.
- */
+/** Summons the boss of a goal that has none yet (BossPlanEditor changes a running one). */
 export function BossPlanForm({
   goalId,
   initialDeadline,
-  initialHours,
-  isNew,
   onSaved,
 }: {
   goalId: string;
   initialDeadline: string | null;
-  initialHours: number | null;
-  isNew: boolean;
   onSaved: () => void;
 }) {
   const [deadline, setDeadline] = useState(initialDeadline ?? '');
-  const [hours, setHours] = useState(initialHours ? String(initialHours) : '');
+  const [hours, setHours] = useState('');
   const [message, setMessage] = useState<string | null>(null);
 
   const hoursNum = Number.parseInt(hours, 10);
@@ -51,11 +44,9 @@ export function BossPlanForm({
       <TextInput style={styles.input} placeholder="100" keyboardType="number-pad" value={hours} onChangeText={setHours} />
       {validHours ? <Text>처치 보상: XP +{bossRewardXp(hoursNum * 60).toLocaleString()} · 에픽 이상 수집품 1개</Text> : null}
       <Text style={styles.note}>
-        {isNew
-          ? `시험일은 오늘부터 ${BALANCE.bossMinDays}일 이후여야 합니다. 보스가 생긴 날부터의 공부만 피해로 들어갑니다.`
-          : '시간을 늘리거나 시험일을 당기면 바로, 줄이거나 미루면 내일부터 적용됩니다.'}
+        시험일은 오늘부터 {BALANCE.bossMinDays}일 이후여야 합니다. 보스가 생긴 날부터의 공부만 피해로 들어갑니다.
       </Text>
-      <Button title={isNew ? '보스 소환' : '계획 변경'} disabled={!validHours || !validDate} onPress={() => void save()} />
+      <Button title="보스 소환" disabled={!validHours || !validDate} onPress={() => void save()} />
       {message ? <Text>{message}</Text> : null}
     </View>
   );

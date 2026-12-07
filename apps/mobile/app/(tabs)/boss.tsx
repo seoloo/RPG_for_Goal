@@ -1,5 +1,6 @@
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { BossCard } from '@/features/boss/BossCard';
+import { BossPlanEditor } from '@/features/boss/BossPlanEditor';
 import { BossPlanForm } from '@/features/boss/BossPlanForm';
 import { NewGoalBossForm } from '@/features/boss/NewGoalBossForm';
 import { useBosses } from '@/features/boss/useBosses';
@@ -26,13 +27,7 @@ export default function BossScreen() {
         <View key={b.goalId} style={styles.section}>
           <BossCard boss={b} />
           {b.status === 'active' ? (
-            <BossPlanForm
-              goalId={b.goalId}
-              initialDeadline={b.deadline}
-              initialHours={Math.round(b.totalMinutes / 60)}
-              isNew={false}
-              onSaved={() => void refresh()}
-            />
+            <BossPlanEditor boss={b} onSaved={() => void Promise.all([refresh(), refreshGoals()])} />
           ) : null}
         </View>
       ))}
@@ -43,8 +38,6 @@ export default function BossScreen() {
           <BossPlanForm
             goalId={g.id}
             initialDeadline={g.targetDate}
-            initialHours={null}
-            isNew
             onSaved={() => void refresh()}
           />
         </View>

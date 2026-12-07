@@ -45,6 +45,9 @@ interface CommitmentRow {
 }
 
 const GOAL_COLUMNS = 'id, title, kind, target_date, status, closed_from';
+/** Same bounds as the goals.title check constraint. */
+const GOAL_TITLE_MIN = 1;
+const GOAL_TITLE_MAX = 80;
 
 const toGoal = (r: GoalRow): Goal => ({
   id: r.id,
@@ -95,6 +98,21 @@ export function createGoalRepository(sb: SupabaseClient) {
           .order('effective_from'),
       );
       return rows.map((r) => ({ goalId: r.goal_id, effectiveFrom: r.effective_from, targetMinutes: r.target_minutes }));
+    },
+
+    /**
+     * Renames a goal. Only the name changes: commitments, sessions and the boss
+     * stay as they are. RLS limits it to the user's own goals.
+     */
+    async rename(goalId: string, title: string): Promise<Goal> {
+      const name = title.trim();
+      if (name.length < GOAL_TITLE_MIN || name.length > GOAL_TITLE_MAX) {
+        throw new RangeError(`title must be ${GOAL_TITLE_MIN}-${GOAL_TITLE_MAX} characters`);
+      }
+      const row = unwrap<GoalRow>(
+        await sb.from('goals').update({ title: name }).eq('id', goalId).select(GOAL_COLUMNS).single(),
+      );
+      return toGoal(row);
     },
 
     /** Passed or given up: still settled today, gone from tomorrow. Returns that day. */
