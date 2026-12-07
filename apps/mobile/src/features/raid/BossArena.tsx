@@ -10,7 +10,7 @@ import { Particles } from '@/features/scene/Particles';
 import { LoopView, bobLoop } from '@/features/scene/LoopView';
 import { useHeroIdle } from '@/features/scene/useHeroIdle';
 import { C, F, G, outlined } from '@/features/theme/theme';
-import { ArenaHud, RAIL_SPACE } from './ArenaHud';
+import { ArenaHud } from './ArenaHud';
 import { BossFigure, FallingFoe } from './BossFigure';
 import { DamageNumbers } from './DamageNumbers';
 import type { RaidView } from './raidModel';
@@ -30,14 +30,14 @@ function shade(gradient: string, flat: string): ViewStyle {
 const ART_RATIO = 1920 / 1080; // portrait scene art (docs/ART_SPEC_IDLE.md)
 const CROP_BOTTOM = 0.12;
 /** Box the hero stands in. */
-const HERO_BOX = { position: 'absolute', left: '17%', top: '47%', width: '34%', height: '30%' } as const;
+const HERO_BOX = { position: 'absolute', left: '17%', top: '55%', width: '34%', height: '30%' } as const;
 const HERO_BOB_REST = bobLoop(4, 2400);
 const HERO_BOB_FIGHT = bobLoop(3, 1200);
 // A column at the left edge, behind the hero: clear of the hero, the boss and the nameplate.
 const ALLY_SPOTS = [
-  { left: '3%', top: '58%' },
-  { left: '4%', top: '44%' },
-  { left: '3%', top: '72%' },
+  { left: '3%', top: '64%' },
+  { left: '5%', top: '50%' },
+  { left: '3%', top: '77%' },
 ] as const;
 
 /**
@@ -164,6 +164,7 @@ export function BossArena({
             fighting={fighting}
             kills={kills}
             running={running}
+            index={i}
             style={ALLY_SPOTS[i] ?? ALLY_SPOTS[0]}
           />
         ))}
@@ -193,9 +194,10 @@ export function BossArena({
         </LoopView>
 
         {taunt ? (
-          <View style={styles.taunt} pointerEvents="none">
+          <View style={front?.kind === 'raid' ? styles.tauntLord : styles.taunt} pointerEvents="none">
             <View style={styles.bubble}>
               <Text style={styles.tauntText}>{taunt}</Text>
+              <View style={[styles.tail, front?.kind === 'raid' ? styles.tailLord : styles.tailBoss]} />
             </View>
           </View>
         ) : null}
@@ -261,13 +263,15 @@ const styles = StyleSheet.create({
     left: 0,
     right: 0,
     bottom: 0,
-    height: '22%',
+    height: '14%',
     ...shade(`linear-gradient(#0000, #000a 60%, ${C.bg})`, '#0a070466'),
   },
-  burst: { position: 'absolute', left: '28%', top: '22%', width: '72%', height: '52%', tintColor: '#fde68a' },
-  pillar: { position: 'absolute', left: '52%', top: 0, width: '26%', bottom: '24%', backgroundColor: '#fde68a' },
-  // Between the side rails (camera space is 12px wider on each side).
-  taunt: { position: 'absolute', left: RAIL_SPACE + 24, right: RAIL_SPACE + 12, top: '40%', alignItems: 'flex-end' },
+  burst: { position: 'absolute', left: '28%', top: '30%', width: '72%', height: '52%', tintColor: '#fde68a' },
+  pillar: { position: 'absolute', left: '52%', top: 0, width: '26%', bottom: '16%', backgroundColor: '#fde68a' },
+  // Above the boss's head, centred on it, pointing down at it.
+  taunt: { position: 'absolute', left: '30%', right: '10%', top: '42%', alignItems: 'center' },
+  // The lord stands taller: the bubble moves to the hero's side and points right at him.
+  tauntLord: { position: 'absolute', left: '6%', right: '50%', top: '42%', alignItems: 'flex-end' },
   bubble: {
     paddingHorizontal: 10,
     paddingVertical: 6,
@@ -276,8 +280,21 @@ const styles = StyleSheet.create({
     borderWidth: 1.5,
     borderColor: C.gold,
   },
+  tail: {
+    position: 'absolute',
+    bottom: -6,
+    width: 10,
+    height: 10,
+    backgroundColor: '#f3ead9',
+    borderRightWidth: 1.5,
+    borderBottomWidth: 1.5,
+    borderColor: C.gold,
+    transform: [{ rotate: '45deg' }],
+  },
+  tailBoss: { left: '50%', marginLeft: -5 },
+  tailLord: { right: 12 },
   tauntText: { color: C.stroke, fontFamily: F.body, fontWeight: '800', fontSize: 13, lineHeight: 18 },
-  banner: { position: 'absolute', left: 0, right: 0, top: '40%', alignItems: 'center' },
+  banner: { position: 'absolute', left: 0, right: 0, top: '42%', alignItems: 'center' },
   bannerText: { ...outlined(30, '900'), color: C.accent, fontFamily: F.title, textShadowRadius: 4 },
   bottom: { position: 'absolute', left: G.edge, right: G.edge, bottom: G.gap, gap: G.gap },
   hint: { ...outlined(12), textAlign: 'center' },
