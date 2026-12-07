@@ -18,7 +18,8 @@ export const BALANCE = {
   streakBonusCap: 0.3,
   overtimeXpPerBlock: 50,
   overtimeBlockCap: 8,
-  successHpRegen: 10,
+  /** a successful day heals this share of max HP, rounded up (see successHpRegen) */
+  successHpRegenPercent: 10,
 
   // focus combo (B): k-th clean 30-minute block in a row pays step * min(k-1, cap)
   comboXpPerStep: 10,

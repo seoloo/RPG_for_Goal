@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { commitmentXp, settleGoalDay } from '@rpg/core';
+import { BALANCE, commitmentXp, settleGoalDay } from '@rpg/core';
 import { errorText, goalPauseOpen, goalPausedOn, type Goal } from '@rpg/api';
 import { api } from '@/lib/api';
 import { formatDay, formatMinutes } from '@/lib/format';
@@ -87,7 +87,7 @@ export function GoalItem({
       '다시 시작하지 못했습니다.',
     );
 
-  const failHp = settleGoalDay({ targetMinutes: target, studiedMinutes: 0, streak: 0 }).hpDelta;
+  const failHp = settleGoalDay({ targetMinutes: target, studiedMinutes: 0, streak: 0, maxHp: BALANCE.baseMaxHp }).hpDelta;
 
   return (
     <View style={[styles.card, closing && styles.cardClosing]}>

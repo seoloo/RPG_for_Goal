@@ -47,7 +47,7 @@ export function NewGoalForm({
     Number.isInteger(hoursNum) && hoursNum >= BALANCE.bossMinHours && hoursNum <= BALANCE.bossMaxHours;
   const earliest = addDays(localDay, BALANCE.bossMinDays);
   const validDate = ISO_DAY.test(deadline) && deadline >= earliest;
-  const failHp = settleGoalDay({ targetMinutes: target, studiedMinutes: 0, streak: 0 }).hpDelta;
+  const failHp = settleGoalDay({ targetMinutes: target, studiedMinutes: 0, streak: 0, maxHp: BALANCE.baseMaxHp }).hpDelta;
   const tight = target > minutesLeftInDay;
   const ready = name.length > 0 && name.length <= TITLE_MAX && (!exam || (validHours && validDate)) && !busy;
 

@@ -2,6 +2,11 @@ import { BALANCE as B } from './balance';
 import { blocksFor } from './commitment';
 import type { DayInput, DistractionContext, GoalDayInput, GoalDayResult } from './types';
 
+/** HP a successful day heals: a share of max HP, rounded up. Mirrors app_private.settle_user_day. */
+export function successHpRegen(maxHp: number): number {
+  return Math.ceil((maxHp * B.successHpRegenPercent) / 100);
+}
+
 export function streakMultiplier(streak: number): number {
   return 1 + Math.min(streak * B.streakBonusPerDay, B.streakBonusCap);
 }
@@ -66,7 +71,7 @@ export function settleDay(input: DayInput): GoalDayResult {
       success,
       xpDelta:
         commitmentXp(Math.min(target, B.maxTargetMinutes), streak) + overtimeBlocks * B.overtimeXpPerBlock + comboXp,
-      hpDelta: B.successHpRegen,
+      hpDelta: successHpRegen(input.maxHp),
       missedBlocks: 0,
       overtimeBlocks,
       comboXp,
@@ -86,8 +91,8 @@ export function settleDay(input: DayInput): GoalDayResult {
 
 /** A day with this one goal only (settleDay with one goal), for previews. */
 export function settleGoalDay(input: GoalDayInput): GoalDayResult {
-  const { targetMinutes, studiedMinutes, streak, comboXp } = input;
-  return settleDay({ goals: [{ targetMinutes, studiedMinutes }], streak, comboXp });
+  const { targetMinutes, studiedMinutes, streak, comboXp, maxHp } = input;
+  return settleDay({ goals: [{ targetMinutes, studiedMinutes }], streak, comboXp, maxHp });
 }
 
 /**

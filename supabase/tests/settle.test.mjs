@@ -47,6 +47,14 @@ check('history shows the whole day', wd?.goal_count === 3 && wd.target_minutes =
 await db.query('select app_private.settle_due_days()');
 check('settled only once', (await events(W)).length === 1);
 
+// --- success heals 10% of max HP, rounded up (20261207210000_hp_regen_by_max_hp.sql)
+const H = '51515151-0000-0000-0000-000000000009';
+await setupUser(H, [60]);
+await db.query('update public.character_state set level = 20, xp_total = 67128, max_hp = 195, hp = 100 where user_id = $1', [H]);
+await db.query('select app_private.settle_due_days()');
+const h = await events(H);
+check('Lv.20 (195 HP) heals 20', h[0]?.reason === 'day_success' && h[0].hp_delta === 20, h);
+
 // --- one goal over, the others short: a failure, charged once
 const L = '51515151-0000-0000-0000-000000000002';
 await setupUser(L, [180, 0, 45]);

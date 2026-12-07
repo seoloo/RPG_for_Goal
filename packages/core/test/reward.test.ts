@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { chargedMinutes, comboBonusXp, commitmentXp, distractionDamage, settleDay, settleGoalDay } from '../src';
+import { chargedMinutes, comboBonusXp, commitmentXp, distractionDamage, settleDay, settleGoalDay, successHpRegen } from '../src';
 
 describe('commitmentXp', () => {
   it('pays more per block for bigger commitments', () => {
@@ -17,7 +17,7 @@ describe('commitmentXp', () => {
 
 describe('settleGoalDay', () => {
   it('rewards success and overtime', () => {
-    const r = settleGoalDay({ targetMinutes: 60, studiedMinutes: 125, streak: 0 });
+    const r = settleGoalDay({ targetMinutes: 60, studiedMinutes: 125, streak: 0, maxHp: 100 });
     expect(r.success).toBe(true);
     expect(r.overtimeBlocks).toBe(2);
     expect(r.xpDelta).toBe(220 + 2 * 50);
@@ -25,7 +25,7 @@ describe('settleGoalDay', () => {
   });
 
   it('gives no partial credit and damages per missed block', () => {
-    const r = settleGoalDay({ targetMinutes: 120, studiedMinutes: 100, streak: 3 });
+    const r = settleGoalDay({ targetMinutes: 120, studiedMinutes: 100, streak: 3, maxHp: 100 });
     expect(r.success).toBe(false);
     expect(r.xpDelta).toBe(0);
     expect(r.missedBlocks).toBe(1);
@@ -33,8 +33,23 @@ describe('settleGoalDay', () => {
   });
 
   it('hits hardest when nothing was done', () => {
-    const r = settleGoalDay({ targetMinutes: 120, studiedMinutes: 0, streak: 0 });
+    const r = settleGoalDay({ targetMinutes: 120, studiedMinutes: 0, streak: 0, maxHp: 100 });
     expect(r.hpDelta).toBe(-(10 + 15 * 4));
+  });
+});
+
+describe('successHpRegen', () => {
+  it('heals 10% of max HP, rounded up', () => {
+    expect(successHpRegen(100)).toBe(10);
+    expect(successHpRegen(120)).toBe(12);
+    expect(successHpRegen(145)).toBe(15);
+    expect(successHpRegen(195)).toBe(20);
+    expect(successHpRegen(245)).toBe(25);
+  });
+
+  it('is what a successful day heals', () => {
+    const r = settleDay({ goals: [{ targetMinutes: 60, studiedMinutes: 60 }], streak: 0, maxHp: 195 });
+    expect(r.hpDelta).toBe(20);
   });
 });
 
@@ -47,6 +62,7 @@ describe('settleDay', () => {
         { targetMinutes: 60, studiedMinutes: 70 },
       ],
       streak: 0,
+      maxHp: 100,
       comboXp: 20,
     });
     expect(r.success).toBe(true);
@@ -63,6 +79,7 @@ describe('settleDay', () => {
         { targetMinutes: 480, studiedMinutes: 480 },
       ],
       streak: 0,
+      maxHp: 100,
     });
     expect(two.xpDelta).toBe(commitmentXp(720, 0));
   });
@@ -74,6 +91,7 @@ describe('settleDay', () => {
         { targetMinutes: 60, studiedMinutes: 20 },
       ],
       streak: 0,
+      maxHp: 100,
       comboXp: 30,
     });
     expect(r.success).toBe(false);
@@ -90,14 +108,15 @@ describe('settleDay', () => {
         { targetMinutes: 60, studiedMinutes: 45 },
       ],
       streak: 0,
+      maxHp: 100,
     });
     // 60 + 60 + 15 = 135 minutes missing: 5 blocks
     expect(r.hpDelta).toBe(-(10 + 15 * 5));
   });
 
   it('is settleGoalDay for a single goal', () => {
-    const one = settleDay({ goals: [{ targetMinutes: 120, studiedMinutes: 100 }], streak: 3 });
-    expect(one).toEqual(settleGoalDay({ targetMinutes: 120, studiedMinutes: 100, streak: 3 }));
+    const one = settleDay({ goals: [{ targetMinutes: 120, studiedMinutes: 100 }], streak: 3, maxHp: 100 });
+    expect(one).toEqual(settleGoalDay({ targetMinutes: 120, studiedMinutes: 100, streak: 3, maxHp: 100 }));
   });
 });
 
@@ -131,8 +150,8 @@ describe('comboBonusXp', () => {
   });
 
   it('is paid only on a successful day', () => {
-    expect(settleGoalDay({ targetMinutes: 60, studiedMinutes: 60, streak: 0, comboXp: 10 }).xpDelta).toBe(230);
-    const failed = settleGoalDay({ targetMinutes: 60, studiedMinutes: 30, streak: 0, comboXp: 10 });
+    expect(settleGoalDay({ targetMinutes: 60, studiedMinutes: 60, streak: 0, maxHp: 100, comboXp: 10 }).xpDelta).toBe(230);
+    const failed = settleGoalDay({ targetMinutes: 60, studiedMinutes: 30, streak: 0, maxHp: 100, comboXp: 10 });
     expect(failed.xpDelta).toBe(0);
     expect(failed.comboXp).toBe(0);
   });

@@ -21,6 +21,8 @@ export interface GoalDayInput {
   streak: number;
   /** focus combo XP earned that day (see comboBonusXp); paid only on success */
   comboXp?: number;
+  /** max HP of the hero in play (success heals a share of it) */
+  maxHp: number;
 }
 
 /** One game day of all goals with a commitment, settled once. Mirrors app_private.settle_user_day. */
@@ -30,6 +32,8 @@ export interface DayInput {
   streak: number;
   /** focus combo XP earned that day over all goals; paid only on success */
   comboXp?: number;
+  /** max HP of the hero in play (success heals a share of it) */
+  maxHp: number;
 }
 
 export interface GoalDayResult {
