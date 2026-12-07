@@ -1,15 +1,17 @@
 import { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { AppearanceBook } from '@/features/collection/AppearanceBook';
 import { BossBook } from '@/features/collection/BossBook';
 import { CollectibleCard } from '@/features/collection/CollectibleCard';
 import { TileGrid } from '@/features/collection/TileGrid';
 import { useCollection } from '@/features/collection/useCollection';
 
-type Book = 'pets' | 'bosses';
+type Book = 'pets' | 'bosses' | 'looks';
 
 const BOOKS: readonly { id: Book; label: string }[] = [
   { id: 'pets', label: '동료' },
   { id: 'bosses', label: '보스' },
+  { id: 'looks', label: '외형' },
 ];
 
 export default function CollectionScreen() {
@@ -37,6 +39,8 @@ export default function CollectionScreen() {
 
       {book === 'bosses' ? (
         <BossBook />
+      ) : book === 'looks' ? (
+        <AppearanceBook />
       ) : (
         <>
           <Text style={styles.summary}>

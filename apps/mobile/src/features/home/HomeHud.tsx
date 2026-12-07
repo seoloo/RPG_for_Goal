@@ -2,11 +2,11 @@ import { Image, Platform, Pressable, StyleSheet, Text, View, type ViewStyle } fr
 import { Link } from 'expo-router';
 import { characterStage, type CharacterState, type LevelProgress } from '@rpg/core';
 import { characterImage } from '@/features/art/images';
+import { STAGE_NAME, useAppearance } from '@/features/character/appearance';
 import { TrailBar } from '@/features/raid/TrailBar';
 import { C, F, G, outlined } from '@/features/theme/theme';
 
 // Names and level ranges from docs/ART_SPEC.md (character stages).
-const STAGE_NAME = ['', '견습생', '모험가', '기사', '대현자'] as const;
 const NEXT_STAGE_LEVEL = [0, 5, 10, 20, null] as const;
 
 /** Height of the bar itself, below the top gap. */
@@ -47,6 +47,7 @@ export function HomeHud({
   safeTop: number;
 }) {
   const stage = characterStage(character.level);
+  const look = useAppearance(character.level);
   const xpRatio = progress.xpIntoLevel / Math.max(1, progress.xpForLevel);
   const next = NEXT_STAGE_LEVEL[stage];
   const hours = studiedToday === null ? '-' : `${Math.floor((studiedToday / 60) * 10) / 10}h`;
@@ -58,7 +59,7 @@ export function HomeHud({
         accessibilityLabel="캐릭터 보기"
       >
         <View style={styles.avatar}>
-          <Image source={characterImage(stage)} style={styles.portrait} resizeMode="contain" />
+          <Image source={characterImage(look)} style={styles.portrait} resizeMode="contain" />
           <Text style={styles.level}>Lv.{character.level}</Text>
         </View>
         <View style={styles.who}>
