@@ -1,5 +1,6 @@
 import { Image, StyleSheet, Text, View, type ImageSourcePropType } from 'react-native';
 import { BOSS, DAILY_BOSSES, OVERTIME_BOSSES } from '@/features/art/images';
+import { OVERTIME_BOSS_MINUTES } from '@/features/raid/raidModel';
 import { TileGrid } from './TileGrid';
 
 interface BossEntry {
@@ -23,7 +24,7 @@ const OVERTIME: BossEntry[] = OVERTIME_BOSSES.map((b, i) => ({
   key: `overtime-${i}`,
   image: b.image,
   name: b.name,
-  when: `추가 전투 ${i + 1}번째 (${(i + 1) * 30}분)`,
+  when: `추가 전투 ${i + 1}번째 (초과 ${i * OVERTIME_BOSS_MINUTES}~${(i + 1) * OVERTIME_BOSS_MINUTES}분)`,
 }));
 
 function BossTile({ boss, width }: { boss: BossEntry; width: number }) {
@@ -61,7 +62,11 @@ export function BossBook() {
     <View style={styles.root}>
       <Section title="시험의 군주" note="목표에 시험일을 정하면 나타나는 최종 보스." bosses={LORD} />
       <Section title="오늘의 보스" note="요일마다 바뀌는 보스. HP는 그날 약속한 공부 시간." bosses={DAILY} />
-      <Section title="추가 전투" note="할당량을 다 채운 뒤 20분마다 차례로 나오는 보스." bosses={OVERTIME} />
+      <Section
+        title="추가 전투"
+        note={`할당량을 다 채운 뒤 ${OVERTIME_BOSS_MINUTES}분마다 차례로 나오는 보스.`}
+        bosses={OVERTIME}
+      />
     </View>
   );
 }

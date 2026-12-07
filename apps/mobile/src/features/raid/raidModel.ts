@@ -7,7 +7,7 @@ import { BOSS, BOSS_ENRAGED, DAILY_BOSSES, DAILY_STAGES, OVERTIME_BOSSES, SCENE,
  * OVERTIME_FOES. Display only; the overtime XP still comes in 30-minute blocks
  * (docs/GAME_DESIGN.md 2장: 초과 30분마다 +50 XP, 최대 8블록).
  */
-const OVERTIME_BOSS_MINUTES = 20;
+export const OVERTIME_BOSS_MINUTES = 20;
 const OVERTIME_FOES = 8;
 
 export type FoeKind = 'daily' | 'raid' | 'overtime';
