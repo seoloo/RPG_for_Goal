@@ -5,7 +5,7 @@ import { readKey, writeKey } from '@/platform/kv';
 export const POWER_SAVE_CHOICES = [null, 30_000, 60_000, 180_000, 300_000] as const;
 export type PowerSaveDelay = (typeof POWER_SAVE_CHOICES)[number];
 
-const DEFAULT: PowerSaveDelay = 60_000;
+const DEFAULT: PowerSaveDelay = null;
 /** Per device and cosmetic: the delay in ms, or "off". */
 const KEY = 'rpg.powerSaveAfter';
 
