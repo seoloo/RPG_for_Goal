@@ -219,7 +219,7 @@ export function ScenePlayground() {
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: '#140f22' },
   arena: { height: 400 },
-  home: { height: 262 },
+  home: { height: 196 },
   devBox: { maxHeight: 120 },
   panel: { padding: 12, gap: 10, backgroundColor: '#f5f1e8' },
   info: { fontWeight: '700' },

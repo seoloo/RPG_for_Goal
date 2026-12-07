@@ -33,7 +33,11 @@ const HUD_HEIGHT = 64;
 const TOP_AIR = 18;
 /** The field never gets shorter than this: rails, nameplate, actors and the dock all fit. */
 const MIN_FIELD = 360;
-const PANEL_MAX = 262;
+/**
+ * Tabs plus two 62px rows: the rest of the list scrolls, so the field keeps
+ * the height a third row would take.
+ */
+const PANEL_MAX = 196;
 const PANEL_MIN = 150;
 
 export default function HomeScreen() {
