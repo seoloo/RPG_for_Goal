@@ -11,7 +11,6 @@ import { useDetox } from '@/features/detox/useDetox';
 import { useActiveGoals } from '@/features/goals/useActiveGoals';
 import { HomeHud } from '@/features/home/HomeHud';
 import { HomePanel, type PanelTab } from '@/features/home/HomePanel';
-import { HomeRails } from '@/features/home/HomeRails';
 import { QuestDock } from '@/features/home/QuestDock';
 import { PowerSaveScreen } from '@/features/power/PowerSaveScreen';
 import { usePowerSave } from '@/features/power/usePowerSave';
@@ -88,8 +87,6 @@ export default function HomeScreen() {
       : questGoal && questGoal.targetMinutes > 0
         ? Math.min(1, questGoal.studiedMinutes / questGoal.targetMinutes)
         : 0;
-  const focusBoss = bosses.bosses?.find((b) => b.status === 'active' && (!focusGoalId || b.goalId === focusGoalId));
-  const raidBadge = focusBoss ? (focusBoss.daysLeft > 0 ? `D-${focusBoss.daysLeft}` : 'D-Day') : null;
   const studiedToday = today.status ? today.status.goals.reduce((sum, g) => sum + g.studiedMinutes, 0) : null;
 
   return (
@@ -118,7 +115,6 @@ export default function HomeScreen() {
             view={raid}
             fighting={fighting}
             companions={companions}
-            overlay={<HomeRails raidBadge={raidBadge} detoxOn={detox.detox !== null} onDetox={() => setTab('detox')} />}
             dock={questGoal ? <QuestDock goal={questGoal} ratio={questRatio} /> : null}
           />
         )}

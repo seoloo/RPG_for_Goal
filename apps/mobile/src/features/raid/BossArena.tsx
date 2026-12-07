@@ -52,7 +52,6 @@ export function BossArena({
   view,
   fighting,
   companions,
-  overlay,
   dock,
 }: {
   character: CharacterState;
@@ -60,8 +59,6 @@ export function BossArena({
   view: RaidView;
   fighting: boolean;
   companions: CompanionInfo[];
-  /** screen-space controls drawn over the field (the home screen's side rails) */
-  overlay?: ReactNode;
   /** block above the skill slots (today's quest) */
   dock?: ReactNode;
 }) {
@@ -234,7 +231,6 @@ export function BossArena({
 
       <View style={styles.fieldShade} pointerEvents="none" />
       <ArenaHud front={front} backdrop={backdrop} />
-      {overlay}
 
       <View style={styles.bottom} pointerEvents="box-none">
         {hint ? (

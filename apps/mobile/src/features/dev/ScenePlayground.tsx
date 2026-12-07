@@ -8,7 +8,6 @@ import { companionSlots, pickCompanions } from '@/features/collection/companion'
 import type { DetoxState } from '@/features/detox/useDetox';
 import { HomeHud } from '@/features/home/HomeHud';
 import { HomePanel, type PanelTab } from '@/features/home/HomePanel';
-import { HomeRails } from '@/features/home/HomeRails';
 import { QuestDock } from '@/features/home/QuestDock';
 import { PowerSaveScreen } from '@/features/power/PowerSaveScreen';
 import { usePowerSave } from '@/features/power/usePowerSave';
@@ -157,7 +156,6 @@ export function ScenePlayground() {
             view={raid}
             fighting={fighting}
             companions={companions}
-            overlay={<HomeRails raidBadge={boss === 'none' ? null : 'D-6'} detoxOn={false} onDetox={() => setTab('detox')} />}
             dock={
               today.goals[0] ? (
                 <QuestDock

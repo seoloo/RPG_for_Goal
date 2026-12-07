@@ -4,6 +4,7 @@ import { StatEventRow } from '@/features/character/StatEventRow';
 import { useCharacter } from '@/features/character/useCharacter';
 import { useStatEvents } from '@/features/character/useStatEvents';
 import { HardModeToggle } from '@/features/hardmode/HardModeToggle';
+import { ScreenLinks } from '@/features/menu/ScreenLinks';
 import { QuotaReminderToggle } from '@/features/notifications/QuotaReminderToggle';
 import { StudyKeywordsCard } from '@/features/studyVideo/StudyKeywordsCard';
 
@@ -18,6 +19,7 @@ export default function CharacterScreen() {
       ) : (
         <Text>{error ?? '불러오는 중...'}</Text>
       )}
+      <ScreenLinks />
       <HardModeToggle />
       <StudyKeywordsCard />
       <QuotaReminderToggle />
