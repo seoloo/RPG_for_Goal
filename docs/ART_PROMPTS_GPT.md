@@ -353,7 +353,88 @@ candle crown and glowing amber eyes clearly visible, the red wax seal at the bot
 Bold simple shapes and thick outlines so it reads at 48px. Square 1:1, centered, transparent background, no text.
 ```
 
-## 5. 받은 그림 확인
+## 5. 플레이어 외형 리뉴얼 (Codex에게 맡김)
+
+지금 캐릭터(`assets/art/character/stage-1~4.png`)는 레벨 1/5/10/20에 4번 바뀐다. 이걸 **새 인물로 바꾸고,
+5레벨마다** 바뀌게 늘린다. 그림은 Codex가 그리고, 코드 연결은 Claude가 한다.
+
+**정해 둔 것**
+
+- 외형은 **7단계**: Lv.1, 5, 10, 15, 20, 25, 30. 레벨 곡선(`100 × 레벨^1.5`)으로 Lv.30은 하루 400XP 기준 1년 남짓
+  걸린다. 그 뒤(35, 40…)는 필요해지면 같은 대화에서 이어 그린다.
+- 도감 → 외형 탭에서 열린 외형은 골라 입을 수 있고, 잠긴 외형은 검은 실루엣으로 보인다.
+  그래서 **실루엣만 봐도 단계가 구분**되어야 한다.
+- 사망 연출용 `dead.png`도 새 인물로 바꾼다.
+
+**쓰는 순서**
+
+1. Codex에서 이 저장소를 열고, 아래 **1차 메시지**를 그대로 보낸다. 시안 10개가
+   `.art/inbox/player-concepts/`에 생긴다.
+2. 시안을 보고 Codex에게 `3번으로 할게` 처럼 번호를 말한다. 섞고 싶으면 `3번 얼굴에 7번 망토` 처럼 말해도 된다.
+3. Codex가 고른 시안으로 7단계와 사망 그림을 `.art/inbox/player/`에 만든다(2차 작업, 1차 메시지에 포함).
+4. Claude에게 "inbox 정리해"라고 하면 Claude가 다음을 한다.
+   - 크기와 용량 맞추기, `assets/art/character/stage-1~7.png`, `dead.png`로 교체
+   - 코드: `CHARACTER_STAGE_LEVELS`, `CharacterStage`, `images.ts`, 단계 이름, 도감 외형 탭, `docs/ART_SPEC.md` 표
+
+**1차 메시지 (Codex에 그대로 붙여 넣기)**
+
+```text
+이 저장소는 공부 시간을 채우면 캐릭터가 성장하는 모바일 RPG야. 플레이어 캐릭터 외형을 새로 만들고 싶어.
+너는 그림만 만들어. 코드, 문서, assets 폴더는 건드리지 마. 결과는 모두 .art/inbox/ 아래에만 저장해.
+
+[참고할 파일]
+- 화풍: apps/mobile/assets/art/monsters/procrastination_turtle.png, apps/mobile/assets/art/scene/library.jpg
+- 지금 캐릭터(바꿀 대상, 화풍과 크기 참고만): apps/mobile/assets/art/character/stage-1.png ~ stage-4.png
+- 규격: docs/ART_SPEC.md, 공통 스타일: docs/ART_PROMPTS_GPT.md 2장
+
+[공통 화풍, 모든 그림에 적용]
+Hand-drawn 2D cartoon illustration, cozy warm fantasy, clean dark-brown outlines, soft cel shading.
+Muted, low-saturation earthy palette: bronze, aged gold, ochre, sage green, slate blue, dusty red, warm candlelight.
+Theme: a student adventurer whose gear is made of study objects (books, scrolls, quills, ink, clocks, lamps, bookmarks).
+Cute but readable silhouette, chibi-ish proportions (head about 1/3 of the height), gentle humor, never scary.
+No text, letters, numbers, logos or watermarks. Original design only: do not imitate any existing game, anime or franchise.
+
+[1차: 시안 10개]
+서로 확실히 다른 플레이어 캐릭터 10명을 만들어. 체형, 실루엣, 머리 모양, 대표 색, 대표 소품이 겹치지 않게 해.
+방향 예시(그대로 안 따라도 됨, 다양성이 목적):
+ 1 잉크 마법사(큰 모자, 잉크병 지팡이)   2 꼬마 기사(책 방패, 펜촉 창)   3 여우귀 수인 학자(두루마리 꼬리 장식)
+ 4 시계태엽 인형(등에 태엽 열쇠)        5 등불 든 야간 순례자(긴 망토)  6 고양이 탈을 쓴 견습 도적(책갈피 단검)
+ 7 거대한 배낭을 멘 탐험가(지도, 나침반) 8 종이 갑옷 무사(접은 종이 투구) 9 별을 읽는 점성술사(망원경, 별지도)
+ 10 버섯 숲 드루이드(이끼 망토, 압화 노트)
+각 시안마다:
+- 1536x1024 그림 1장. 왼쪽에 Lv.1 모습(소박한 견습생), 오른쪽에 Lv.30 모습(같은 인물이 전설급으로 성장).
+  둘 다 전신, 오른쪽을 바라보는 3/4 측면, 단색 밝은 양피지색 배경.
+- 파일: .art/inbox/player-concepts/concept-01.png ~ concept-10.png
+다 만들면 10명을 한눈에 보는 .art/inbox/player-concepts/all.png(2x5 격자, Lv.1 모습만)도 만들어.
+그리고 .art/inbox/player-concepts/README.md에 번호, 이름(한국어), 한 줄 설명, 성장 방향을 표로 적어.
+여기까지 하고 멈춰서, 내가 번호를 고를 때까지 기다려.
+
+[2차: 내가 고른 시안으로 성장 세트]
+내가 번호를 말하면(섞어 달라고 하면 섞어서) 그 인물로 아래 8장을 만들어. 먼저 그 인물의 고정 설정
+(얼굴, 머리, 눈 색, 체형, 대표 색 2개, 대표 소품)을 README에 적고, 8장 모두 그 설정을 지켜.
+| 파일 | 레벨 | 내용 |
+| stage-1.png | 1–4   | 견습생. 소박한 옷, 작은 소품 하나 |
+| stage-2.png | 5–9   | 첫 장비. 가방, 망토 같은 것이 생김 |
+| stage-3.png | 10–14 | 무기·도구가 제대로 갖춰짐 |
+| stage-4.png | 15–19 | 갑옷이나 로브가 화려해짐, 첫 빛 효과 |
+| stage-5.png | 20–24 | 실루엣이 커짐(큰 망토·날개·후광 중 하나) |
+| stage-6.png | 25–29 | 금빛 장식, 떠다니는 책이나 두루마리 |
+| stage-7.png | 30+   | 전설. 가장 당당한 자세와 큰 빛 효과, 그래도 같은 인물로 보일 것 |
+| dead.png    | 사망  | stage-1 인물이 쓰러져 반투명한 유령이 된 모습. 무섭지 않고 우스꽝스럽게 |
+단계마다 눈에 띄는 변화가 하나 이상 있어야 해. 검은 실루엣만 봐도 몇 단계인지 구분되게.
+규격(8장 모두):
+- 512x512 PNG, 투명 배경(가장자리 흰 테두리나 잔여 배경 없이).
+- 전신, 오른쪽을 바라봄(오른쪽에 있는 보스와 싸움). 발끝이 위에서 약 92% 높이, 머리끝이 위에서 약 10%.
+  가로 가운데 정렬. 단계가 올라도 이 크기 틀은 유지(빛 효과는 틀 밖으로 조금 나가도 됨, 캔버스 안에서 잘리지 않게).
+- 64px로 줄여도 얼굴과 실루엣이 읽힐 것.
+파일: .art/inbox/player/stage-1.png ~ stage-7.png, .art/inbox/player/dead.png
+README.md에 단계별 한국어 칭호(예: 견습생, 모험가 … 4글자 이내)도 적어. 앱 화면에 이 이름이 나와.
+다 만들면 7단계를 가로로 나란히 놓은 .art/inbox/player/lineup.png도 만들어서 보여줘.
+```
+
+**고친 그림 다시 받기**: 같은 Codex 대화에서 `stage-4가 stage-3과 너무 비슷해, 망토를 더 크게` 처럼 그 파일만 다시 요청한다.
+
+## 6. 받은 그림 확인
 
 - [ ] 글자, 숫자, 로고가 없다
 - [ ] 배경은 세로이고, 위쪽과 양옆이 단순하며, 가운데에 평평한 바닥이 있다
