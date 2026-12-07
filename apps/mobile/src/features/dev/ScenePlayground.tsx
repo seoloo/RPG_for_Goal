@@ -226,6 +226,7 @@ export function ScenePlayground() {
           <Btn label="Lv 1" onPress={() => setLevel(1)} />
           <Btn label="Lv 10" onPress={() => setLevel(10)} />
           <Btn label="Lv 20" onPress={() => setLevel(20)} />
+          <Btn label="Lv 30" onPress={() => setLevel(30)} />
           <Btn label={`캐릭터: ${heroId ?? '기본'}`} onPress={() => setHeroIndex((i) => (i + 1 >= HERO_IDS.length ? -1 : i + 1))} />
           <Btn label="레벨업 연출" onPress={() => setMilestone({ milestone: { kind: 'level_up', from: level, to: level + 1 }, xpLost: null, reset: false, heroId })} />
           <Btn label="사망 연출" onPress={() => setMilestone({ milestone: { kind: 'death', times: 1, level }, xpLost: 420, reset: false, heroId })} />
