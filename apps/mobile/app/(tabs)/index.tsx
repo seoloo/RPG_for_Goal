@@ -9,7 +9,7 @@ import { useMilestones } from '@/features/character/useMilestones';
 import { useCompanions } from '@/features/collection/useCollection';
 import { useDetox } from '@/features/detox/useDetox';
 import { useActiveGoals } from '@/features/goals/useActiveGoals';
-import { HomeHud } from '@/features/home/HomeHud';
+import { HomeHud, HUD_HEIGHT, hudFrame } from '@/features/home/HomeHud';
 import { HomePanel, type PanelTab } from '@/features/home/HomePanel';
 import { PowerSaveScreen } from '@/features/power/PowerSaveScreen';
 import { usePowerSave } from '@/features/power/usePowerSave';
@@ -23,12 +23,6 @@ import { C, G } from '@/features/theme/theme';
 import { useTodayStatus } from '@/features/today/useTodayStatus';
 
 const LIVE_REFRESH_MS = 60_000;
-const HUD_HEIGHT = 64;
-/**
- * Empty strip between the status bar and the top bar: iOS home-screen apps
- * blur and dim the content right under the status bar, so nothing sits there.
- */
-const TOP_AIR = 18;
 /** The field never gets shorter than this: the nameplate and the actors fit. */
 const MIN_FIELD = 360;
 /**
@@ -75,8 +69,9 @@ export default function HomeScreen() {
   const power = usePowerSave(fighting);
   const insets = useSafeAreaInsets();
   const [rootHeight, setRootHeight] = useState(0);
-  const top = insets.top + TOP_AIR;
-  const panelHeight = Math.max(PANEL_MIN, Math.min(PANEL_MAX, rootHeight - HUD_HEIGHT - top - MIN_FIELD));
+  // measured, since on the web the top gap comes from CSS env()
+  const [hudHeight, setHudHeight] = useState(HUD_HEIGHT + insets.top);
+  const panelHeight = Math.max(PANEL_MIN, Math.min(PANEL_MAX, rootHeight - hudHeight - MIN_FIELD));
 
   const studiedToday = today.status ? today.status.goals.reduce((sum, g) => sum + g.studiedMinutes, 0) : null;
 
@@ -89,13 +84,15 @@ export default function HomeScreen() {
         return false;
       }}
     >
-      {character && progress ? (
-        <HomeHud character={character} progress={progress} studiedToday={studiedToday} topInset={top} />
-      ) : (
-        <View style={{ height: HUD_HEIGHT + top, paddingTop: top }}>
-          <Text style={styles.loading}>{error ?? '불러오는 중...'}</Text>
-        </View>
-      )}
+      <View onLayout={(e) => setHudHeight(e.nativeEvent.layout.height)}>
+        {character && progress ? (
+          <HomeHud character={character} progress={progress} studiedToday={studiedToday} safeTop={insets.top} />
+        ) : (
+          <View style={hudFrame(insets.top)}>
+            <Text style={styles.loading}>{error ?? '불러오는 중...'}</Text>
+          </View>
+        )}
+      </View>
 
       <View style={styles.field}>
         {/* Power save unmounts the raid: nothing animates or repaints under the black screen. */}

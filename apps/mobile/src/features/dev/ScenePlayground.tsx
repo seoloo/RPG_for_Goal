@@ -146,7 +146,7 @@ export function ScenePlayground() {
         return false;
       }}
     >
-      <HomeHud character={character} progress={progress} studiedToday={studied} topInset={0} />
+      <HomeHud character={character} progress={progress} studiedToday={studied} safeTop={0} />
       <View style={styles.arena}>
         {power.asleep ? null : (
           <BossArena

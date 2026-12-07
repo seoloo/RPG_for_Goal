@@ -1,4 +1,4 @@
-import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Image, Platform, Pressable, StyleSheet, Text, View, type ViewStyle } from 'react-native';
 import { Link } from 'expo-router';
 import { characterStage, type CharacterState, type LevelProgress } from '@rpg/core';
 import { characterImage } from '@/features/art/images';
@@ -9,18 +9,42 @@ import { C, F, G, outlined } from '@/features/theme/theme';
 const STAGE_NAME = ['', '견습생', '모험가', '기사', '대현자'] as const;
 const NEXT_STAGE_LEVEL = [0, 5, 10, 20, null] as const;
 
+/** Height of the bar itself, below the top gap. */
+export const HUD_HEIGHT = 64;
+/**
+ * Empty strip between the status bar and the bar: iOS home-screen apps blur
+ * and dim the content right under the status bar, so nothing sits there.
+ */
+const TOP_AIR = 18;
+
+/**
+ * Top padding and full height of the bar. On the iPhone home-screen app the JS
+ * safe-area inset can read 0 at launch (the bar then hides under the status
+ * bar), so the web takes the inset from CSS env() like the tab bar does.
+ * Native uses the inset it is given.
+ */
+export function hudFrame(safeTop: number): ViewStyle {
+  if (Platform.OS === 'web') {
+    const gap = `calc(env(safe-area-inset-top) + ${TOP_AIR}px)`;
+    // CSS strings pass straight through react-native-web; RN's types only know numbers.
+    return { paddingTop: gap, height: `calc(${HUD_HEIGHT}px + ${gap})` } as unknown as ViewStyle;
+  }
+  return { paddingTop: safeTop + TOP_AIR, height: HUD_HEIGHT + safeTop + TOP_AIR };
+}
+
 /** Top bar of the home screen: portrait with level, HP / XP bars, streak and today's study time. */
 export function HomeHud({
   character,
   progress,
   studiedToday,
-  topInset,
+  safeTop,
 }: {
   character: CharacterState;
   progress: LevelProgress;
   /** minutes credited today, all goals */
   studiedToday: number | null;
-  topInset: number;
+  /** safe-area inset at the top (native; the web reads CSS env()) */
+  safeTop: number;
 }) {
   const stage = characterStage(character.level);
   const xpRatio = progress.xpIntoLevel / Math.max(1, progress.xpForLevel);
@@ -29,7 +53,7 @@ export function HomeHud({
   return (
     <Link href="/character" asChild>
       <Pressable
-        style={StyleSheet.flatten([styles.root, { paddingTop: topInset, height: 64 + topInset }])}
+        style={StyleSheet.flatten([styles.root, hudFrame(safeTop)])}
         accessibilityRole="link"
         accessibilityLabel="캐릭터 보기"
       >
