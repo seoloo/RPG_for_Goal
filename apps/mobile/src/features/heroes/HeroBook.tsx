@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
 import { HERO_IDS, type HeroId } from '@rpg/core';
-import { HERO_ART } from '@/features/art/heroArt';
+import { looksOf, newestLook } from '@/features/character/looks';
 import { TileGrid } from '@/features/collection/TileGrid';
 import { HeroDetail } from './HeroDetail';
 import { HERO_INFO } from './heroInfo';
@@ -31,7 +31,8 @@ function HeroTile({
   onPress: () => void;
 }) {
   const { roster } = book;
-  const owned = roster.heroes.some((h) => h.id === id) || roster.current === null;
+  const hero = roster.heroes.find((h) => h.id === id);
+  const owned = !!hero || roster.current === null;
   const playing = roster.current === id;
   const box = { width: width - INSET, height: width - INSET };
   return (
@@ -42,7 +43,7 @@ function HeroTile({
       onPress={onPress}
       style={[styles.card, { width }, playing ? styles.cardPlaying : null, selected ? styles.cardSelected : null]}
     >
-      <Image source={HERO_ART[id].base} style={[box, owned ? null : styles.locked]} resizeMode="contain" />
+      <Image source={newestLook(looksOf(id), hero?.level ?? 1).image} style={[box, owned ? null : styles.locked]} resizeMode="contain" />
       <Text style={styles.name} numberOfLines={1}>
         {HERO_INFO[id].name}
       </Text>

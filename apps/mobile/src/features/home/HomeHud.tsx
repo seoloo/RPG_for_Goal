@@ -2,7 +2,6 @@ import { Image, Platform, Pressable, StyleSheet, Text, View, type ViewStyle } fr
 import { Link } from 'expo-router';
 import type { CharacterState, LevelProgress } from '@rpg/core';
 import { looksOf, newestLook, nextLookLevel, useLook } from '@/features/character/looks';
-import { heroName } from '@/features/heroes/heroInfo';
 import { TrailBar } from '@/features/raid/TrailBar';
 import { C, F, G, outlined } from '@/features/theme/theme';
 
@@ -44,8 +43,8 @@ export function HomeHud({
   safeTop: number;
 }) {
   const look = useLook(character.heroId, character.level);
-  // the hero's name; before the first pick, the title of the level's look
-  const title = heroName(character.heroId) ?? newestLook(looksOf(null), character.level).name;
+  // title of the newest look the level has opened (견습술사 → 잉크현자)
+  const title = newestLook(looksOf(character.heroId), character.level).name;
   const xpRatio = progress.xpIntoLevel / Math.max(1, progress.xpForLevel);
   const next = nextLookLevel(character.heroId, character.level);
   const hours = studiedToday === null ? '-' : `${Math.floor((studiedToday / 60) * 10) / 10}h`;

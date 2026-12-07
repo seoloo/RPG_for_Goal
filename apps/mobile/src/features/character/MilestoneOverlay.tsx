@@ -1,8 +1,8 @@
 import { useEffect, useRef } from 'react';
 import { Animated, Button, Easing, Modal, StyleSheet, Text, View } from 'react-native';
 import { BALANCE } from '@rpg/core';
-import { DEAD_CHARACTER, FX } from '@/features/art/images';
-import { looksOf, newestLook } from './looks';
+import { FX } from '@/features/art/images';
+import { deadImageOf, looksOf, newestLook } from './looks';
 import { Particles, useParticles } from '@/features/scene/Particles';
 import { NATIVE, shake, useSpin } from '@/features/scene/motion';
 import type { ShownMilestone } from './useMilestones';
@@ -55,7 +55,7 @@ export function MilestoneOverlay({ shown, onClose }: { shown: ShownMilestone | n
   const m = shown.milestone;
 
   const looks = looksOf(shown.heroId);
-  const image = m.kind === 'death' ? DEAD_CHARACTER : newestLook(looks, m.to).image;
+  const image = m.kind === 'death' ? deadImageOf(shown.heroId) : newestLook(looks, m.to).image;
   const title = shown.reset ? '리셋' : death ? '쓰러졌습니다' : '레벨 업!';
   const lines: string[] =
     m.kind === 'death' && shown.reset

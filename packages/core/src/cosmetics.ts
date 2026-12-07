@@ -6,6 +6,9 @@ export const RARITY_ORDER: readonly Rarity[] = ['common', 'rare', 'epic', 'legen
 /** Level at which each character art stage starts (stage 1 starts at level 1). */
 export const CHARACTER_STAGE_LEVELS = [1, 5, 10, 20] as const;
 
+/** Level at which each look of a hero (heroes.ts) starts: a new look every 5 levels up to 30. Purely cosmetic. */
+export const HERO_LOOK_LEVELS = [1, 5, 10, 15, 20, 25, 30] as const;
+
 export type CharacterStage = 1 | 2 | 3 | 4;
 
 /** Which character art to show for a level. Purely cosmetic. */

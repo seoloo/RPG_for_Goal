@@ -31,8 +31,8 @@ Codex는 같은 파일 이름으로 덮어쓰면 된다.
 ### 플레이어 캐릭터 10명 (`apps/mobile/assets/art/heroes/<id>/`)
 
 캐릭터 도감의 10명(`docs/GAME_DESIGN.md` "캐릭터 도감"). id와 그리는 방법은 `ART_PROMPTS_GPT.md` 5장.
-지금은 Codex 시안을 잘라 쓴 두 장만 있다: `base.png`(Lv.1 모습), `legend.png`(Lv.30 모습).
-성장 세트가 오면 `stage-1.png`~`stage-7.png`(Lv.1, 5, 10 … 30)와 `dead.png`로 바뀐다.
+캐릭터마다 `stage-1.png`~`stage-7.png`(Lv.1, 5, 10, 15, 20, 25, 30)와 사망 연출 `dead.png`. 512×512 투명 PNG,
+오른쪽을 보고 발끝이 위에서 92%. 단계별 칭호는 `features/heroes/heroInfo.ts`.
 
 ### 첫 선택 전 캐릭터 (`apps/mobile/assets/art/character/`)
 

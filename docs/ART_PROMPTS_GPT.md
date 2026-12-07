@@ -360,9 +360,8 @@ Bold simple shapes and thick outlines so it reads at 48px. Square 1:1, centered,
 
 **지금 상태**
 
-- 1차(시안 10개)는 받았다: `.art/inbox/player-concepts/`.
-- 앱은 시안 그림을 잘라 임시로 쓴다: `assets/art/heroes/<id>/base.png`(Lv.1 모습), `legend.png`(Lv.30 모습).
-- 남은 일은 **2차 메시지**: 10명 각각의 성장 세트.
+- **2026-12-07 반영 완료.** 1차(시안 10개)와 2차(10명 × 7단계 + 사망 그림 80장)를 모두 받아
+  `assets/art/heroes/<id>/`에 넣었다. 다시 그릴 때만 아래를 쓴다.
 
 **정해 둔 것**
 

@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react';
 import type { ImageSourcePropType } from 'react-native';
-import { CHARACTER_STAGE_LEVELS, isHeroId, type CharacterStage } from '@rpg/core';
-import { characterImage } from '@/features/art/images';
+import { CHARACTER_STAGE_LEVELS, HERO_LOOK_LEVELS, isHeroId, type CharacterStage } from '@rpg/core';
+import { DEAD_CHARACTER, characterImage } from '@/features/art/images';
 import { HERO_ART } from '@/features/art/heroArt';
+import { HERO_INFO } from '@/features/heroes/heroInfo';
 import { readKey, writeKey } from '@/platform/kv';
 
 /** One look of a hero, worn from `level` on. */
@@ -26,10 +27,16 @@ const LEGACY: readonly Look[] = LEGACY_STAGES.map((s) => ({
 export function looksOf(heroId: string | null): readonly Look[] {
   if (!isHeroId(heroId)) return LEGACY;
   const art = HERO_ART[heroId];
-  return [
-    { level: 1, name: '견습 모습', image: art.base },
-    { level: 30, name: '전설 모습', image: art.legend },
-  ];
+  const titles = HERO_INFO[heroId].titles;
+  return HERO_LOOK_LEVELS.flatMap((level, i) => {
+    const image = art.stages[i];
+    return image ? [{ level, name: titles[i] ?? `Lv.${level}`, image }] : [];
+  });
+}
+
+/** The death scene of a hero (the old character before the first pick). */
+export function deadImageOf(heroId: string | null): ImageSourcePropType {
+  return isHeroId(heroId) ? HERO_ART[heroId].dead : DEAD_CHARACTER;
 }
 
 /** The newest look this level has opened. */

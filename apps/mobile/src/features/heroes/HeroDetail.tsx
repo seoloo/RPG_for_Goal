@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
 import { BALANCE, type HeroId } from '@rpg/core';
 import type { Hero } from '@rpg/api';
-import { HERO_ART } from '@/features/art/heroArt';
+import { useLook } from '@/features/character/looks';
 import { formatDay } from '@/lib/format';
 import { HERO_INFO } from './heroInfo';
 import { LookPicker } from './LookPicker';
@@ -28,13 +28,16 @@ export function HeroDetail({
   const hero: Hero | undefined = roster.heroes.find((h) => h.id === id);
   const current = roster.current === id;
   const next = roster.next === id;
+  // the look it wears now (a locked hero: its first look)
+  const look = useLook(id, hero?.level ?? 1);
 
   return (
     <View style={styles.root}>
       <View style={styles.head}>
-        <Image source={HERO_ART[id].base} style={[styles.image, hero ? null : styles.locked]} resizeMode="contain" />
+        <Image source={look.image} style={[styles.image, hero ? null : styles.locked]} resizeMode="contain" />
         <View style={styles.who}>
           <Text style={styles.name}>{info.name}</Text>
+          {hero ? <Text style={styles.title}>{look.name}</Text> : null}
           <Text style={styles.blurb}>{info.blurb}</Text>
           {hero ? (
             <Text style={styles.stats}>
@@ -130,6 +133,7 @@ const styles = StyleSheet.create({
   locked: { opacity: 0.45 },
   who: { flex: 1, gap: 4 },
   name: { fontSize: 17, fontWeight: '800' },
+  title: { fontSize: 13, fontWeight: '700', color: '#a8875a' },
   blurb: { fontSize: 13, opacity: 0.75 },
   stats: { fontSize: 13, fontWeight: '700' },
   state: { fontSize: 13, fontWeight: '600' },
