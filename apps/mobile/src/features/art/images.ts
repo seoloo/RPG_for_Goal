@@ -43,6 +43,12 @@ export const SCENE = {
 export interface Monster {
   image: ImageSourcePropType;
   name: string;
+  /**
+   * How much bigger it stands than the standard boss box. Short, wide art
+   * (visible height about 0.6 of the canvas) would otherwise look no taller
+   * than the hero.
+   */
+  size?: number;
 }
 
 /** Regular monsters: one per 30-minute study block. Order is the encounter order. */
@@ -70,13 +76,13 @@ const raidBoss = {
 
 /** "Today's boss", one per weekday (index 0 = Sunday): the regular monsters' king versions (docs/ART_SPEC_RAID.md). */
 export const DAILY_BOSSES: readonly Monster[] = [
-  { image: raidBoss.sun, name: '졸음 슬라임 킹' },
-  { image: raidBoss.mon, name: '월요병 골렘' },
-  { image: raidBoss.tue, name: '미루기 대왕거북' },
-  { image: raidBoss.wed, name: '잡념 박쥐 군주' },
+  { image: raidBoss.sun, name: '졸음 슬라임 킹', size: 1.3 },
+  { image: raidBoss.mon, name: '월요병 골렘', size: 1.2 },
+  { image: raidBoss.tue, name: '미루기 대왕거북', size: 1.2 },
+  { image: raidBoss.wed, name: '잡념 박쥐 군주', size: 1.3 },
   { image: raidBoss.thu, name: '알림 유령 여왕' },
   { image: raidBoss.fri, name: '불금 임프 대장' },
-  { image: raidBoss.sat, name: '주말 소파 거인' },
+  { image: raidBoss.sat, name: '주말 소파 거인', size: 1.1 },
 ];
 
 /** Battle stage behind today's boss, one per weekday (index 0 = Sunday), docs/ART_PROMPTS_GPT.md 3장. */
@@ -101,10 +107,10 @@ export const STAGE = {
  * (the overtime XP blocks, at most 8): habits that pull you away from studying.
  */
 export const OVERTIME_BOSSES: readonly Monster[] = [
-  { image: require<ImageSourcePropType>('../../../assets/art/raid/bosses/boss_scroll_serpent.png'), name: '무한 스크롤 뱀' },
-  { image: require<ImageSourcePropType>('../../../assets/art/raid/bosses/boss_excuse_chameleon.png'), name: '핑계 카멜레온' },
+  { image: require<ImageSourcePropType>('../../../assets/art/raid/bosses/boss_scroll_serpent.png'), name: '무한 스크롤 뱀', size: 1.2 },
+  { image: require<ImageSourcePropType>('../../../assets/art/raid/bosses/boss_excuse_chameleon.png'), name: '핑계 카멜레온', size: 1.3 },
   { image: require<ImageSourcePropType>('../../../assets/art/raid/bosses/boss_snack_ogre.png'), name: '야식 오우거' },
-  { image: require<ImageSourcePropType>('../../../assets/art/raid/bosses/boss_tomorrow_sphinx.png'), name: '내일의 스핑크스' },
+  { image: require<ImageSourcePropType>('../../../assets/art/raid/bosses/boss_tomorrow_sphinx.png'), name: '내일의 스핑크스', size: 1.2 },
   { image: require<ImageSourcePropType>('../../../assets/art/raid/bosses/boss_perfection_knight.png'), name: '완벽주의 거울 기사' },
   { image: require<ImageSourcePropType>('../../../assets/art/raid/bosses/boss_cram_minotaur.png'), name: '벼락치기 미노타우로스' },
   { image: require<ImageSourcePropType>('../../../assets/art/raid/bosses/boss_wrong_skeleton.png'), name: '오답 해골왕' },

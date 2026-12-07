@@ -13,8 +13,20 @@ const SLASH_ANGLES = ['-20deg', '35deg', '-70deg'] as const;
 /** The exam lord (raid boss) stands bigger, with regalia behind and in front of him. */
 const isLord = (foe: Foe) => foe.kind === 'raid';
 
-/** Box the boss stands in (shared with BossArena's layout). */
-export const BOSS_BOX = { position: 'absolute', left: '40%', top: '45%', width: '44%', height: '40%' } as const;
+/** Box the boss stands in: centred at 62% of the width, feet at 85% of the height. */
+const BOX = { centerX: 62, bottom: 85, width: 44, height: 40 } as const;
+
+/** The standard boss box, scaled by the foe's size with its feet kept on the ground. */
+function bossBox(size: number) {
+  const pct = (n: number) => `${Math.round(n * 10) / 10}%` as const;
+  return {
+    position: 'absolute',
+    left: pct(BOX.centerX - (BOX.width * size) / 2),
+    top: pct(BOX.bottom - BOX.height * size),
+    width: pct(BOX.width * size),
+    height: pct(BOX.height * size),
+  } as const;
+}
 /** The exam lord stands taller and wider than the daily bosses. */
 const LORD_BOX = { position: 'absolute', left: '37%', top: '34%', width: '58%', height: '52%' } as const;
 
@@ -43,7 +55,7 @@ export function BossFigure({
   const fade = (v: Animated.Value) => v.interpolate({ inputRange: [0, 0.15, 1], outputRange: [0, 1, 0] });
   const lord = isLord(foe);
   return (
-    <LoopView loop={fighting ? BOB_FIGHT : BOB_REST} running={running} style={lord ? LORD_BOX : BOSS_BOX}>
+    <LoopView loop={fighting ? BOB_FIGHT : BOB_REST} running={running} style={lord ? LORD_BOX : bossBox(foe.size)}>
       <Animated.View
         style={[
           styles.fill,
@@ -109,7 +121,7 @@ export function FallingFoe({ foe, t }: { foe: Foe; t: Animated.Value }) {
     <Animated.View
       pointerEvents="none"
       style={[
-        lord ? LORD_BOX : BOSS_BOX,
+        lord ? LORD_BOX : bossBox(foe.size),
         {
           opacity: t.interpolate({ inputRange: [0, 0.7, 1], outputRange: [1, 0.8, 0] }),
           transform: [

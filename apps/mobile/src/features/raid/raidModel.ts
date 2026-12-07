@@ -16,6 +16,8 @@ export interface Foe {
   /** small line under the name */
   caption: string;
   image: ImageSourcePropType;
+  /** scale of the boss box, feet kept on the ground (see Monster.size) */
+  size: number;
   /** battle stage behind this foe */
   scene: ImageSourcePropType;
   enraged: boolean;
@@ -78,6 +80,7 @@ function raidFoe(boss: BossStatus, clock: RaidClock, power: number): Foe {
     name: `시험의 군주 · ${boss.title}`,
     caption: left > 0 ? `레이드 ${daysLeft} · ${Math.ceil(left / 3600)}시간 남음` : '쓰러지기 직전 · 정산 때 처치',
     image: boss.enraged ? BOSS_ENRAGED : BOSS,
+    size: 1,
     // the lord's throne hall; the same hall in a red storm once the exam is close and progress lags
     scene: boss.enraged ? SCENE.bossArenaEnraged : SCENE.bossArena,
     enraged: boss.enraged,
@@ -144,6 +147,7 @@ export function raidView(
         name: look?.name ?? '오늘의 보스',
         caption: focusTitle ? `${focusTitle} · ${quota}` : `오늘의 보스 · ${quota}`,
         image: look?.image ?? BOSS,
+        size: look?.size ?? 1,
         scene: DAILY_STAGES[weekday] ?? SCENE.dungeon,
         enraged: false,
         hp: (target - done) * power,
@@ -169,6 +173,7 @@ export function raidView(
           name: monster.name,
           caption: `추가 전투 ${block + 1}/${OVERTIME_BLOCKS} · 30분마다 XP +50`,
           image: monster.image,
+          size: monster.size ?? 1,
           scene: STAGE.ink,
           enraged: false,
           hp: (blockSec - (over % blockSec)) * power,
