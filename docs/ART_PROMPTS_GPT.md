@@ -256,6 +256,46 @@ Same creature as the attached image, same pose, size and framing, but enraged: g
 dusty-red aura around the body, steam puffs, slightly darker shading. Transparent background, facing left, no text.
 ```
 
+### 4-4. 시험의 군주 (다시 그리기)
+
+시험일 보스(레이드)다. 지금 그림(`boss/boss.png`, OMR 골렘)은 밋밋하고 오른쪽을 봐서, 코드가 좌우를 뒤집어 쓰고 있다.
+마지막 보스답게 **위엄 있고 강해 보이게** 새로 그린다. 이 보스만은 귀여움보다 위엄이 먼저다.
+
+- 참고 그림: `monsters/procrastination_turtle.png`(화풍), `boss/boss.png`(지금 모습. "이것보다 훨씬 위엄 있게")
+- 공통 보스 문장 대신 아래 프롬프트에 규칙을 다 넣었다. 그대로 붙여 넣는다.
+- 한 번에 마음에 들지 않으면 같은 대화에서 `Another version, more majestic.`으로 다시 받는다.
+
+| 파일 이름 | 뜻 |
+| --- | --- |
+| `boss.png` | 시험의 군주 (평소) |
+| `boss-enraged.png` | 분노한 시험의 군주 (시험이 가까운데 진도가 늦을 때) |
+
+```text
+[boss] The final boss of the game, "the Exam Sovereign": a towering armored monarch made of exam-hall things.
+- Body: heavy ornate bronze and aged-gold plate armor built from stacked, sealed exam booklets, with rows of
+  empty answer bubbles engraved as decoration (circles only, no letters or numbers).
+- Head: a tall regal helm with a stern visor and calm glowing amber eyes; a crown of brass clock hands and
+  small candle flames rising from it.
+- A long flowing royal cape of thick parchment with a deep dusty-red lining, fastened by a large red wax seal.
+- Holds a giant fountain-pen-nib greatsword planted point-down in front of it, both hands resting on the pommel.
+- A few blank pages and a small golden hourglass float around it like a halo of power.
+- Pose: upright, broad shoulders, chin raised, looking down on the challenger. Majestic, powerful and intimidating
+  rather than cute, but never gory or horror. Same hand-drawn style, outlines and muted palette as the references.
+Sprite rules: single full-body figure, facing LEFT, side three-quarter view, centered, feet near the bottom edge with
+about 8% margin, the figure fills about 85% of the image height, whole body and cape visible, transparent background,
+no ground, no shadow, no text. Clear silhouette readable at 96px.
+```
+
+```text
+[boss-enraged] Same Exam Sovereign as the attached image, same pose, size and framing, but enraged: eyes blazing
+dusty red, the candle crown flaring high, cracks of red light glowing between the armor plates, the floating pages
+torn and swirling faster, a dusty-red aura around the whole body, slightly darker shading.
+Facing LEFT, transparent background, no ground, no shadow, no text.
+```
+
+받은 그림을 `.art/inbox/`에 넣고 "inbox 정리해"라고 하면, Claude가 `assets/art/boss/`의 두 파일을 바꾸고
+코드의 좌우 반전(`raid/BossFigure.tsx`의 `isLord` 반전)을 끈다. 새 그림은 처음부터 왼쪽을 보기 때문이다.
+
 ## 5. 받은 그림 확인
 
 - [ ] 글자, 숫자, 로고가 없다
