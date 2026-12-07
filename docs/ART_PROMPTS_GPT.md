@@ -256,45 +256,99 @@ Same creature as the attached image, same pose, size and framing, but enraged: g
 dusty-red aura around the body, steam puffs, slightly darker shading. Transparent background, facing left, no text.
 ```
 
-### 4-4. 시험의 군주 (다시 그리기)
+### 4-4. 시험의 군주 리뉴얼 (5장 세트)
 
-시험일 보스(레이드)다. 지금 그림(`boss/boss.png`, OMR 골렘)은 밋밋하고 오른쪽을 봐서, 코드가 좌우를 뒤집어 쓰고 있다.
-마지막 보스답게 **위엄 있고 강해 보이게** 새로 그린다. 이 보스만은 귀여움보다 위엄이 먼저다.
+시험일 보스(레이드)를 처음부터 다시 만든다. 지금 그림(`boss/boss.png`, OMR 골렘)은 밋밋하고 오른쪽을 봐서,
+코드가 좌우를 뒤집어 쓰고 있다. 무대(교실)와 아이콘(마감 드래곤 수집품을 빌려 씀)도 보스와 따로 논다.
+그래서 **보스·분노 모습·무대 2장·아이콘을 한 세트로** 같은 대화에서 만든다. 마지막 보스라 이 세트만은
+귀여움보다 **위엄과 힘**이 먼저다.
 
-- 참고 그림: `monsters/procrastination_turtle.png`(화풍), `boss/boss.png`(지금 모습. "이것보다 훨씬 위엄 있게")
-- 공통 보스 문장 대신 아래 프롬프트에 규칙을 다 넣었다. 그대로 붙여 넣는다.
-- 한 번에 마음에 들지 않으면 같은 대화에서 `Another version, more majestic.`으로 다시 받는다.
+| 순서 | 파일 이름 | 무엇 | 바꾸는 것 |
+| --- | --- | --- | --- |
+| 1 | `boss.png` | 시험의 군주 (평소) | `boss/boss.png` |
+| 2 | `boss-enraged.png` | 분노한 시험의 군주 | `boss/boss-enraged.png` |
+| 3 | `boss-arena.jpg` | 레이드 무대: 시험의 왕좌 홀 | `scene/boss-arena.jpg` (지금은 교실) |
+| 4 | `boss-arena-enraged.jpg` | 분노 무대: 같은 홀, 붉은 폭풍 | 분노 때 쓰던 `stage_clock.jpg` 대신 |
+| 5 | `raid_icon.png` | 군주 얼굴 아이콘 | 레이드 줄·탭의 마감 드래곤 그림 대신 |
 
-| 파일 이름 | 뜻 |
-| --- | --- |
-| `boss.png` | 시험의 군주 (평소) |
-| `boss-enraged.png` | 분노한 시험의 군주 (시험이 가까운데 진도가 늦을 때) |
+**쓰는 순서**
+
+1. 새 대화를 연다. 참고 그림으로 `monsters/procrastination_turtle.png`(화풍)와 `scene/library.jpg`(배경 화풍)를
+   첨부하고, 2장 **공통 스타일** 메시지를 보낸다.
+2. 아래 **설정 메시지**를 보낸다. 군주의 생김새를 먼저 정해 두어 5장이 같은 인물로 나오게 한다.
+3. 1번부터 차례로 한 장씩 요청한다. 2번과 5번은 1번 그림을 첨부한다.
+   마음에 들지 않으면 같은 대화에서 `Another version, more majestic.`으로 다시 받는다.
+4. 받은 그림을 위 파일 이름으로 `.art/inbox/`에 넣고 "inbox 정리해"라고 하면 Claude가 다음을 한다.
+   - 크기와 용량 맞추기, 제자리 교체
+   - 코드 연결: 분노 무대와 아이콘을 새로 연결한다.
+   - 좌우 반전(`raid/BossFigure.tsx`의 `isLord`) 끄기: 새 그림은 처음부터 왼쪽을 본다.
+
+**설정 메시지**
 
 ```text
-[boss] The final boss of the game, "the Exam Sovereign": a towering armored monarch made of exam-hall things.
-- Body: heavy ornate bronze and aged-gold plate armor built from stacked, sealed exam booklets, with rows of
-  empty answer bubbles engraved as decoration (circles only, no letters or numbers).
-- Head: a tall regal helm with a stern visor and calm glowing amber eyes; a crown of brass clock hands and
-  small candle flames rising from it.
-- A long flowing royal cape of thick parchment with a deep dusty-red lining, fastened by a large red wax seal.
-- Holds a giant fountain-pen-nib greatsword planted point-down in front of it, both hands resting on the pommel.
-- A few blank pages and a small golden hourglass float around it like a halo of power.
-- Pose: upright, broad shoulders, chin raised, looking down on the challenger. Majestic, powerful and intimidating
-  rather than cute, but never gory or horror. Same hand-drawn style, outlines and muted palette as the references.
-Sprite rules: single full-body figure, facing LEFT, side three-quarter view, centered, feet near the bottom edge with
-about 8% margin, the figure fills about 85% of the image height, whole body and cape visible, transparent background,
-no ground, no shadow, no text. Clear silhouette readable at 96px.
+Before the next images, here is one character we will draw several times. Do not draw yet, reply "OK".
+"The Exam Sovereign" is the final boss of this study RPG: the ruler of every exam hall, who appears on exam day.
+He must look majestic, powerful and a little intimidating, far grander than any other monster, but never gory or horror.
+Fixed design (keep identical in every image):
+- Towering armored monarch, broad shoulders, heavy ornate bronze and aged-gold plate armor built from stacked,
+  sealed exam booklets; rows of empty answer bubbles engraved as decoration (circles only, no letters or numbers).
+- Tall regal helm with a stern visor; calm glowing amber eyes behind it.
+- Crown of brass clock hands with small candle flames rising from its points.
+- Long flowing royal cape of thick parchment, deep dusty-red lining, fastened by a large red wax seal at the chest.
+- Weapon: a giant fountain-pen-nib greatsword.
+- A few blank pages and a small golden hourglass float around him like a halo of power.
+Palette: bronze, aged gold, parchment cream, deep dusty red, warm amber glow. Muted, never neon.
 ```
+
+**1. 보스 (평소)**
 
 ```text
-[boss-enraged] Same Exam Sovereign as the attached image, same pose, size and framing, but enraged: eyes blazing
-dusty red, the candle crown flaring high, cracks of red light glowing between the armor plates, the floating pages
-torn and swirling faster, a dusty-red aura around the whole body, slightly darker shading.
-Facing LEFT, transparent background, no ground, no shadow, no text.
+[boss] Draw the Exam Sovereign, full body. Pose: standing upright, chin raised, looking down at the challenger,
+the pen-nib greatsword planted point-down in front of him with both gauntlets resting on the pommel, cape flowing
+behind, pages and hourglass floating around him.
+Sprite rules: single figure, facing LEFT, side three-quarter view, centered, feet near the bottom edge with about 8% margin,
+the figure fills about 85% of the image height, whole body and cape visible, transparent background,
+no ground, no shadow, no text. Clear silhouette readable at 96px. Square 1:1.
 ```
 
-받은 그림을 `.art/inbox/`에 넣고 "inbox 정리해"라고 하면, Claude가 `assets/art/boss/`의 두 파일을 바꾸고
-코드의 좌우 반전(`raid/BossFigure.tsx`의 `isLord` 반전)을 끈다. 새 그림은 처음부터 왼쪽을 보기 때문이다.
+**2. 분노 모습** (1번 그림 첨부)
+
+```text
+[boss-enraged] Same Exam Sovereign as the attached image, same pose, size and framing, but enraged:
+eyes blazing dusty red, the candle crown flaring high, cracks of red light glowing between the armor plates,
+the floating pages torn and swirling, a dusty-red aura around the whole body, slightly darker shading.
+Facing LEFT, transparent background, no ground, no shadow, no text. Square 1:1.
+```
+
+**3. 레이드 무대**
+
+```text
+[boss-arena] The Exam Sovereign's throne hall, an empty grand exam hall turned into a royal court:
+tall bronze pillars, long rows of old wooden exam desks fading into the dark sides, a raised stone dais in the far back
+with an empty high-backed throne, hanging banners with an hourglass emblem (no letters), a huge round clock window
+behind the throne letting in shafts of warm golden light and floating dust. Solemn, grand, warm-dark.
+Composition rules: vertical 9:16 full-bleed background for a mobile battle screen, no characters or creatures.
+Top 25%: darker and simple. Middle band: a wide, flat, open stone floor where a hero stands on the left and
+a very large boss on the right, eye-level side view. Bottom 20%: plain floor continuing, low detail.
+Keep the center uncluttered. No text.
+```
+
+**4. 분노 무대** (3번 그림 첨부)
+
+```text
+[boss-arena-enraged] The same throne hall as the attached image, same layout and camera, but in a storm of the
+Sovereign's anger: the clock window glowing dusty red, torn exam pages whirling through the air, the banners
+ripped and blown sideways, red embers drifting, deep shadows and a red-amber light. Tense, not horror.
+Keep the same composition rules: vertical 9:16, no characters, flat open floor in the middle band, no text.
+```
+
+**5. 아이콘** (1번 그림 첨부)
+
+```text
+[raid_icon] Icon of the attached Exam Sovereign: head and shoulders only, front three-quarter view, helm, clock-hand
+candle crown and glowing amber eyes clearly visible, the red wax seal at the bottom edge.
+Bold simple shapes and thick outlines so it reads at 48px. Square 1:1, centered, transparent background, no text.
+```
 
 ## 5. 받은 그림 확인
 
