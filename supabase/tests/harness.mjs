@@ -13,8 +13,10 @@ create schema auth;
 create table auth.users (id uuid primary key, email text);
 create function auth.uid() returns uuid language sql stable as
   $$ select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid $$;
+create function auth.jwt() returns jsonb language sql stable as
+  $$ select nullif(current_setting('request.jwt.claims', true), '')::jsonb $$;
 grant usage on schema auth to anon, authenticated, service_role;
-grant execute on function auth.uid() to anon, authenticated, service_role;
+grant execute on function auth.uid(), auth.jwt() to anon, authenticated, service_role;
 grant usage on schema public to anon, authenticated, service_role;
 `;
 
@@ -64,6 +66,19 @@ export async function asUser(db, id, sql, params = []) {
     return await db.query(sql, params);
   } finally {
     await db.exec(`reset role; select set_config('request.jwt.claim.sub', '', false);`);
+  }
+}
+
+/** Like asUser, with the JWT's auth session (claim session_id): one per signed-in app. */
+export async function asSession(db, id, sessionId, sql, params = []) {
+  const claims = JSON.stringify({ sub: id, session_id: sessionId });
+  await db.exec(`set role authenticated; select set_config('request.jwt.claim.sub', '${id}', false);
+                 select set_config('request.jwt.claims', '${claims}', false);`);
+  try {
+    return await db.query(sql, params);
+  } finally {
+    await db.exec(`reset role; select set_config('request.jwt.claim.sub', '', false);
+                   select set_config('request.jwt.claims', '', false);`);
   }
 }
 
