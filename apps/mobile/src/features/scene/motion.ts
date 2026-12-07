@@ -56,6 +56,28 @@ export function swing(x: Animated.Value, lean: Animated.Value, distance: number)
   return windUp + strike;
 }
 
+/** Wind-up, dash and glide back of a pet's attack: ms until the blow lands. */
+export const DASH_HIT_MS = 120 + 180;
+
+/**
+ * A pet's attack run: a short wind-up back, a dash at the boss on a low arc,
+ * a beat at the target and a glide home. `tilt` goes -1 (wind-up) .. 1 (strike).
+ */
+export function dash(x: Animated.Value, y: Animated.Value, tilt: Animated.Value, distance: number): void {
+  const t = (v: Animated.Value, toValue: number, duration: number, easing = Easing.inOut(Easing.quad)) =>
+    Animated.timing(v, { toValue, duration, easing, useNativeDriver: NATIVE });
+  Animated.parallel([
+    Animated.sequence([
+      t(x, -12, 120, Easing.out(Easing.quad)),
+      t(x, distance, 180, Easing.in(Easing.quad)),
+      Animated.delay(90),
+      t(x, 0, 520),
+    ]),
+    Animated.sequence([t(y, 4, 120), t(y, -26, 180), Animated.delay(90), t(y, 0, 520)]),
+    Animated.sequence([t(tilt, -1, 120), t(tilt, 1, 180), Animated.delay(90), t(tilt, 0, 520)]),
+  ]).start();
+}
+
 /** Pushed back by a blow, then recovers with a little wobble. */
 export function knockback(x: Animated.Value, distance: number): void {
   Animated.sequence([

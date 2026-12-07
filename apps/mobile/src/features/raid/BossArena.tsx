@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Animated, Image, Platform, StyleSheet, Text, View, type ViewStyle } from 'react-native';
 import { useIsFocused } from 'expo-router';
 import { characterStage, type CharacterState, type LevelProgress } from '@rpg/core';
-import { FX, SCENE, characterImage } from '@/features/art/images';
+import { FX, RARITY_COLOR, SCENE, characterImage } from '@/features/art/images';
 import type { Companion as CompanionInfo } from '@/features/collection/companion';
 import { AmbientLight, AmbientMotes, type SceneMood } from '@/features/scene/AmbientLayer';
 import { Companion } from '@/features/scene/Companion';
@@ -30,7 +30,7 @@ function shade(gradient: string, flat: string): ViewStyle {
 const ART_RATIO = 1920 / 1080; // portrait scene art (docs/ART_SPEC_IDLE.md)
 const CROP_BOTTOM = 0.12;
 /** Box the hero stands in. */
-const HERO_BOX = { position: 'absolute', left: '17%', top: '55%', width: '34%', height: '30%' } as const;
+const HERO_BOX = { position: 'absolute', left: '13%', top: '55%', width: '34%', height: '30%' } as const;
 const HERO_BOB_REST = bobLoop(4, 2400);
 const HERO_BOB_FIGHT = bobLoop(3, 1200);
 // A column at the left edge, behind the hero: clear of the hero, the boss and the nameplate.
@@ -68,7 +68,7 @@ export function BossArena({
     power: view.power,
     level: character.level,
     hp: character.hp,
-    allies: companions.length,
+    allies: companions.map((c) => RARITY_COLOR[c.rarity]),
     running,
   });
   const idle = useHeroIdle(running && !fighting);
@@ -79,7 +79,7 @@ export function BossArena({
   const heroImage = characterImage(characterStage(character.level));
   const heroRotate = d.hero.lean.interpolate({ inputRange: [-1, 0, 1], outputRange: ['-8deg', '0deg', '10deg'] });
   const bossAlive = !!front && front.hp > 0;
-  const taunt = useBossTaunts({
+  const talk = useBossTaunts({
     running,
     fighting,
     alive: bossAlive,
@@ -163,6 +163,7 @@ export function BossArena({
             companion={c}
             fighting={fighting}
             kills={kills}
+            strikes={d.petStrikes[i] ?? 0}
             running={running}
             index={i}
             style={ALLY_SPOTS[i] ?? ALLY_SPOTS[0]}
@@ -193,15 +194,6 @@ export function BossArena({
           </Animated.View>
         </LoopView>
 
-        {taunt ? (
-          <View style={front?.kind === 'raid' ? styles.tauntLord : styles.taunt} pointerEvents="none">
-            <View style={styles.bubble}>
-              <Text style={styles.tauntText}>{taunt}</Text>
-              <View style={[styles.tail, front?.kind === 'raid' ? styles.tailLord : styles.tailBoss]} />
-            </View>
-          </View>
-        ) : null}
-
         <Particles bursts={d.particles.bursts} onDone={d.particles.remove} />
         <DamageNumbers items={d.numbers.items} onDone={d.numbers.remove} />
       </Animated.View>
@@ -228,7 +220,7 @@ export function BossArena({
       ) : null}
 
       <View style={styles.fieldShade} pointerEvents="none" />
-      <ArenaHud front={front} backdrop={backdrop} />
+      <ArenaHud front={front} backdrop={backdrop} talk={talk} />
 
       <View style={styles.bottom} pointerEvents="box-none">
         {hint ? (
@@ -268,32 +260,6 @@ const styles = StyleSheet.create({
   },
   burst: { position: 'absolute', left: '28%', top: '30%', width: '72%', height: '52%', tintColor: '#fde68a' },
   pillar: { position: 'absolute', left: '52%', top: 0, width: '26%', bottom: '16%', backgroundColor: '#fde68a' },
-  // Above the boss's head, centred on it, pointing down at it.
-  taunt: { position: 'absolute', left: '30%', right: '10%', top: '42%', alignItems: 'center' },
-  // The lord stands taller: the bubble moves to the hero's side and points right at him.
-  tauntLord: { position: 'absolute', left: '6%', right: '50%', top: '42%', alignItems: 'flex-end' },
-  bubble: {
-    paddingHorizontal: 10,
-    paddingVertical: 6,
-    borderRadius: 12,
-    backgroundColor: '#f3ead9f2',
-    borderWidth: 1.5,
-    borderColor: C.gold,
-  },
-  tail: {
-    position: 'absolute',
-    bottom: -6,
-    width: 10,
-    height: 10,
-    backgroundColor: '#f3ead9',
-    borderRightWidth: 1.5,
-    borderBottomWidth: 1.5,
-    borderColor: C.gold,
-    transform: [{ rotate: '45deg' }],
-  },
-  tailBoss: { left: '50%', marginLeft: -5 },
-  tailLord: { right: 12 },
-  tauntText: { color: C.stroke, fontFamily: F.body, fontWeight: '800', fontSize: 13, lineHeight: 18 },
   banner: { position: 'absolute', left: 0, right: 0, top: '42%', alignItems: 'center' },
   bannerText: { ...outlined(30, '900'), color: C.accent, fontFamily: F.title, textShadowRadius: 4 },
   bottom: { position: 'absolute', left: G.edge, right: G.edge, bottom: G.gap, gap: G.gap },

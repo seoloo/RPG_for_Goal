@@ -20,7 +20,7 @@ const LOOK: Record<NumberKind, { size: number; color: string; rise: number; ms: 
   hit: { size: 24, color: '#ffffff', rise: 46, ms: 750 },
   crit: { size: 34, color: '#fde047', rise: 60, ms: 950 },
   skill: { size: 26, color: '#c4b5fd', rise: 56, ms: 900 },
-  ally: { size: 16, color: '#93c5fd', rise: 40, ms: 700 },
+  ally: { size: 21, color: '#93c5fd', rise: 48, ms: 800 },
   heal: { size: 22, color: '#4ade80', rise: 50, ms: 1100 },
   hurt: { size: 24, color: '#f87171', rise: 50, ms: 1100 },
   banner: { size: 22, color: '#fcd34d', rise: 24, ms: 1200 },

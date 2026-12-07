@@ -13,8 +13,8 @@ const SLASH_ANGLES = ['-20deg', '35deg', '-70deg'] as const;
 /** The exam lord (raid boss) stands bigger, with regalia behind and in front of him. */
 const isLord = (foe: Foe) => foe.kind === 'raid';
 
-/** Box the boss stands in: centred at 62% of the width, feet at 85% of the height. */
-const BOX = { centerX: 62, bottom: 85, width: 44, height: 40 } as const;
+/** Box the boss stands in: centred at 63% of the width, feet at 86% of the height. */
+const BOX = { centerX: 63, bottom: 86, width: 52, height: 48 } as const;
 
 /** The standard boss box, scaled by the foe's size with its feet kept on the ground. */
 function bossBox(size: number) {
@@ -28,7 +28,7 @@ function bossBox(size: number) {
   } as const;
 }
 /** The exam lord stands taller and wider than the daily bosses. */
-const LORD_BOX = { position: 'absolute', left: '37%', top: '34%', width: '58%', height: '52%' } as const;
+const LORD_BOX = { position: 'absolute', left: '32%', top: '27%', width: '64%', height: '59%' } as const;
 
 /** The boss with its hit overlays: white flash, rage glow, slash arcs and a spark. */
 export function BossFigure({

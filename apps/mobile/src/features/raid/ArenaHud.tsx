@@ -1,6 +1,7 @@
 import { StyleSheet, Text, View } from 'react-native';
 import { C, G, outlined, titled } from '@/features/theme/theme';
 import { formatDamage, type Foe, type FoeKind } from './raidModel';
+import { BossChat } from './BossChat';
 import { TrailBar } from './TrailBar';
 
 const TAG: Readonly<Record<FoeKind, string>> = { daily: 'BOSS', raid: 'RAID', overtime: 'EXTRA' };
@@ -9,8 +10,17 @@ const BAR: Readonly<Record<FoeKind, string>> = { daily: C.hp, raid: C.purple, ov
 /** Space the side rails take on each edge; the nameplate sits between them. */
 export const RAIL_SPACE = G.edge + G.cell + G.edge;
 
-/** Top of the field: the boss nameplate with its big HP bar, right under the top bar. */
-export function ArenaHud({ front, backdrop }: { front: Foe | null; backdrop: Foe | null }) {
+/** Top of the field: the boss nameplate with its big HP bar, then the boss's chat. */
+export function ArenaHud({
+  front,
+  backdrop,
+  talk,
+}: {
+  front: Foe | null;
+  backdrop: Foe | null;
+  /** the boss's last lines, oldest first */
+  talk: readonly string[];
+}) {
   if (!front) return null;
   return (
     <View style={styles.root} pointerEvents="none">
@@ -43,6 +53,9 @@ export function ArenaHud({ front, backdrop }: { front: Foe | null; backdrop: Foe
             </View>
           </View>
         ) : null}
+        <View style={styles.chat}>
+          <BossChat lines={talk} />
+        </View>
       </View>
     </View>
   );
@@ -70,5 +83,7 @@ const styles = StyleSheet.create({
   barRim: { marginTop: 6, borderRadius: 9, borderWidth: 1.5, borderColor: C.gold },
   caption: { ...outlined(11, '700'), marginTop: 4, lineHeight: 14, textAlign: 'center' },
   raidLine: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 4 },
+  // wider than the nameplate: a line has room to stay on one row
+  chat: { marginHorizontal: G.edge - RAIL_SPACE + 4 },
   raidName: { ...outlined(10, '700'), color: '#d6cbe6', maxWidth: '62%' },
 });

@@ -3,7 +3,7 @@ import { Animated, Image, StyleSheet, type ViewStyle } from 'react-native';
 import { RARITY_COLOR } from '@/features/art/images';
 import type { Companion as CompanionInfo } from '@/features/collection/companion';
 import { LoopView, bobLoop, pulseLoop, type LoopSpec } from './LoopView';
-import { hop } from './motion';
+import { dash, hop } from './motion';
 
 /** Resting: a lazy, looping flight around its spot; each pet on its own rhythm. */
 function wander(index: number): LoopSpec {
@@ -21,36 +21,23 @@ function wander(index: number): LoopSpec {
   };
 }
 
-/** In battle: a short wind-up, a dash at the boss and a glide back, staggered per pet. */
-function charge(index: number): LoopSpec {
-  return {
-    frames: [
-      [0, { translateX: 0, translateY: 0, scale: 1, rotate: 0 }],
-      [0.5, { translateX: 0, translateY: 0, scale: 1, rotate: 0 }],
-      [0.58, { translateX: -10, translateY: 3, scale: 0.92, rotate: -10 }],
-      [0.68, { translateX: 120, translateY: -26, scale: 1.12, rotate: 14 }],
-      [0.76, { translateX: 104, translateY: -12, scale: 1, rotate: 4 }],
-      [0.94, { translateX: 0, translateY: 0, scale: 1, rotate: 0 }],
-      [1, { translateX: 0, translateY: 0, scale: 1, rotate: 0 }],
-    ],
-    ms: 3600 + index * 500,
-    delayMs: index * 1100,
-  };
-}
-
 const BOB_REST = bobLoop(7, 2100);
 const BOB_FIGHT = bobLoop(5, 1300);
 const GLOW = pulseLoop(0.12, 0.32, 2600);
 
+/** How far a pet dashes toward the boss, px. */
+const DASH_DISTANCE = 120;
+
 /**
- * The pet floating beside the character. It flies loops around its spot while
- * resting, dashes at the boss in battle and jumps for joy whenever a monster
- * falls.
+ * The pet floating beside the character. It flies loops around its spot,
+ * dashes at the boss on every strike (the raid director times them and adds
+ * the hit effects) and jumps for joy whenever a monster falls.
  */
 export function Companion({
   companion,
   fighting,
   kills,
+  strikes,
   running,
   index,
   style,
@@ -58,6 +45,8 @@ export function Companion({
   companion: CompanionInfo;
   fighting: boolean;
   kills: number;
+  /** attacks so far in this fight: each new one sends the pet dashing at the boss */
+  strikes: number;
   running: boolean;
   /** place in the party: sets each pet's own rhythm */
   index: number;
@@ -66,6 +55,15 @@ export function Companion({
 }) {
   const jumpY = useRef(new Animated.Value(0)).current;
   const squash = useRef(new Animated.Value(0)).current;
+  const dashX = useRef(new Animated.Value(0)).current;
+  const dashY = useRef(new Animated.Value(0)).current;
+  const tilt = useRef(new Animated.Value(0)).current;
+
+  const lastStrikes = useRef(strikes);
+  useEffect(() => {
+    if (strikes > lastStrikes.current) dash(dashX, dashY, tilt, DASH_DISTANCE);
+    lastStrikes.current = strikes;
+  }, [strikes, dashX, dashY, tilt]);
 
   // Celebrate each defeated monster.
   const lastKills = useRef(kills);
@@ -76,14 +74,16 @@ export function Companion({
 
   const color = RARITY_COLOR[companion.rarity];
   return (
-    <LoopView loop={fighting ? charge(index) : wander(index)} running={running} style={[styles.root, style]}>
+    <LoopView loop={wander(index)} running={running} style={[styles.root, style]}>
       <LoopView loop={fighting ? BOB_FIGHT : BOB_REST} running={running} style={styles.fill}>
         <Animated.View
           style={[
             styles.fill,
             {
               transform: [
-                { translateY: jumpY },
+                { translateX: dashX },
+                { translateY: Animated.add(jumpY, dashY) },
+                { rotate: tilt.interpolate({ inputRange: [-1, 0, 1], outputRange: ['-12deg', '0deg', '16deg'] }) },
                 { scaleX: Animated.add(1, Animated.multiply(squash, 0.12)) },
                 { scaleY: Animated.subtract(1, Animated.multiply(squash, 0.12)) },
               ],

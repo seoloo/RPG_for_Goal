@@ -2,19 +2,21 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { Animated, Easing } from 'react-native';
 import { FX } from '@/features/art/images';
 import { useParticles } from '@/features/scene/Particles';
-import { NATIVE, flash, knockback, screenShake, shake, swing } from '@/features/scene/motion';
+import { DASH_HIT_MS, NATIVE, flash, knockback, screenShake, shake, swing } from '@/features/scene/motion';
 import { useDamageNumbers } from './DamageNumbers';
 import { formatDamage, type Foe } from './raidModel';
 import { SKILLS, type Skill, type SkillId } from './skills';
 
 const ATTACK_EVERY_MS = 900;
-const ALLY_EVERY_MS = 2600;
+/** Each pet attacks on its own rhythm: every PET_EVERY_MS + index * PET_STAGGER_MS. */
+const PET_EVERY_MS = 3600;
+const PET_STAGGER_MS = 500;
 const CRIT_CHANCE = 0.15;
 
 /** Where things stand in the arena, in % of its box (see BossArena layout). */
 export const SPOT = {
-  boss: { x: 62, y: 54 },
-  hero: { x: 34, y: 63 },
+  boss: { x: 63, y: 58 },
+  hero: { x: 30, y: 63 },
 } as const;
 
 export interface FallenFoe {
@@ -53,7 +55,8 @@ export function useRaidDirector({
   power: number;
   level: number;
   hp: number;
-  allies: number;
+  /** the pets fighting along, by their colour (rarity) */
+  allies: readonly string[];
   running: boolean;
 }) {
   const hero = {
@@ -81,6 +84,8 @@ export function useRaidDirector({
   const [cooldowns, setCooldowns] = useState<Partial<Record<SkillId, number>>>({});
   const [fallen, setFallen] = useState<FallenFoe | null>(null);
   const [banner, setBanner] = useState<string | null>(null);
+  /** attacks per pet in this fight; each bump sends that pet dashing */
+  const [petStrikes, setPetStrikes] = useState<number[]>([]);
   const numbers = useDamageNumbers();
   const particles = useParticles();
   const { pop } = numbers;
@@ -197,15 +202,41 @@ export function useRaidDirector({
     return () => timers.forEach(clearTimeout);
   }, [active, level, cast]);
 
-  // Allies (companions) chip in.
+  // Pets dash in one after another; the hit lands when the dash reaches the boss.
+  const allyKey = allies.join(',');
   useEffect(() => {
-    if (!active || allies === 0) return;
-    const loop = setInterval(() => {
-      burst({ ...SPOT.boss, color: '#93c5fd', image: FX.sparkle, count: 3, spread: 30, size: 14, durationMs: 380 });
-      impact(power * 0.6 * (0.8 + Math.random() * 0.4), 'ally');
-    }, ALLY_EVERY_MS);
-    return () => clearInterval(loop);
-  }, [active, allies, power, impact, burst]);
+    if (!active || allyKey === '') return;
+    const colors = allyKey.split(',');
+    const timers: ReturnType<typeof setTimeout>[] = [];
+    const loops: ReturnType<typeof setInterval>[] = [];
+    const strike = (i: number, color: string) => {
+      setPetStrikes((s) => {
+        const next = [...s];
+        next[i] = (next[i] ?? 0) + 1;
+        return next;
+      });
+      timers.push(
+        setTimeout(() => {
+          const at = { x: SPOT.boss.x - 8, y: SPOT.boss.y + 2 };
+          burst({ ...at, color, image: FX.hitSpark, count: 6, spread: 48, size: 18, durationMs: 420 });
+          burst({ ...at, color, image: FX.sparkle, count: 4, spread: 30, size: 14, durationMs: 520, fall: 20 });
+          impact(power * (1.2 + Math.random() * 0.6), 'ally', color);
+        }, DASH_HIT_MS),
+      );
+    };
+    colors.forEach((color, i) => {
+      timers.push(
+        setTimeout(() => {
+          strike(i, color);
+          loops.push(setInterval(() => strike(i, color), PET_EVERY_MS + i * PET_STAGGER_MS));
+        }, 1500 + i * 1100),
+      );
+    });
+    return () => {
+      timers.forEach(clearTimeout);
+      loops.forEach(clearInterval);
+    };
+  }, [active, allyKey, power, impact, burst]);
 
   // A foe change mid-fight means the last one went down.
   const lastFront = useRef<Foe | null>(null);
@@ -255,5 +286,5 @@ export function useRaidDirector({
     }
   }, [hp]);
 
-  return { hero, boss, camera, redFlash, goldFlash, leave, fx, cooldowns, fallen, banner, numbers, particles };
+  return { hero, boss, camera, redFlash, goldFlash, leave, fx, cooldowns, fallen, banner, numbers, particles, petStrikes };
 }
