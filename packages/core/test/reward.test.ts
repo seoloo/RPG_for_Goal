@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { chargedMinutes, comboBonusXp, commitmentXp, distractionDamage, settleGoalDay } from '../src';
+import { chargedMinutes, comboBonusXp, commitmentXp, distractionDamage, settleDay, settleGoalDay } from '../src';
 
 describe('commitmentXp', () => {
   it('pays more per block for bigger commitments', () => {
@@ -35,6 +35,69 @@ describe('settleGoalDay', () => {
   it('hits hardest when nothing was done', () => {
     const r = settleGoalDay({ targetMinutes: 120, studiedMinutes: 0, streak: 0 });
     expect(r.hpDelta).toBe(-(10 + 15 * 4));
+  });
+});
+
+describe('settleDay', () => {
+  it('pays one reward for all goals, on the summed target', () => {
+    const r = settleDay({
+      goals: [
+        { targetMinutes: 60, studiedMinutes: 60 },
+        { targetMinutes: 60, studiedMinutes: 95 },
+        { targetMinutes: 60, studiedMinutes: 70 },
+      ],
+      streak: 0,
+      comboXp: 20,
+    });
+    expect(r.success).toBe(true);
+    // 3 hours together: 900, overtime 35 + 10 = 45 min = 1 block
+    expect(r.overtimeBlocks).toBe(1);
+    expect(r.xpDelta).toBe(900 + 50 + 20);
+    expect(r.hpDelta).toBe(10);
+  });
+
+  it('never pays more than the largest single commitment', () => {
+    const two = settleDay({
+      goals: [
+        { targetMinutes: 480, studiedMinutes: 480 },
+        { targetMinutes: 480, studiedMinutes: 480 },
+      ],
+      streak: 0,
+    });
+    expect(two.xpDelta).toBe(commitmentXp(720, 0));
+  });
+
+  it('needs every goal: time on one does not cover another', () => {
+    const r = settleDay({
+      goals: [
+        { targetMinutes: 60, studiedMinutes: 180 },
+        { targetMinutes: 60, studiedMinutes: 20 },
+      ],
+      streak: 0,
+      comboXp: 30,
+    });
+    expect(r.success).toBe(false);
+    expect(r.xpDelta).toBe(0);
+    expect(r.missedBlocks).toBe(2);
+    expect(r.hpDelta).toBe(-(10 + 15 * 2));
+  });
+
+  it('charges the base damage once, with the missed blocks of all goals', () => {
+    const r = settleDay({
+      goals: [
+        { targetMinutes: 60, studiedMinutes: 0 },
+        { targetMinutes: 60, studiedMinutes: 0 },
+        { targetMinutes: 60, studiedMinutes: 45 },
+      ],
+      streak: 0,
+    });
+    // 60 + 60 + 15 = 135 minutes missing: 5 blocks
+    expect(r.hpDelta).toBe(-(10 + 15 * 5));
+  });
+
+  it('is settleGoalDay for a single goal', () => {
+    const one = settleDay({ goals: [{ targetMinutes: 120, studiedMinutes: 100 }], streak: 3 });
+    expect(one).toEqual(settleGoalDay({ targetMinutes: 120, studiedMinutes: 100, streak: 3 }));
   });
 });
 

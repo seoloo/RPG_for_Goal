@@ -1,8 +1,19 @@
 import { BALANCE } from '@rpg/core';
-import type { StatEvent } from '@rpg/api';
+import type { StatEvent, StatEventDetail } from '@rpg/api';
 import { appKeyLabel, formatMinutes } from '@/lib/format';
 
 const timeFmt = new Intl.DateTimeFormat('ko-KR', { hour: '2-digit', minute: '2-digit' });
+
+/** Settlement of all goals at once (from 2026-12-07): "목표 3개 중 1개 미달 · 약속 3시간 중 2시간 공부 (1시간 부족)". */
+function wholeDayReason(success: boolean, d: StatEventDetail): string {
+  const n = d.goalCount ?? 0;
+  const head = success ? (n > 1 ? `목표 ${n}개 모두 달성` : '목표 달성') : n > 1 ? `목표 ${n}개 중 ${d.failedGoals ?? 0}개 미달` : '목표 미달';
+  if (d.targetMinutes == null || d.studiedMinutes == null) return head;
+  const missing = d.missingMinutes ?? 0;
+  return `${head} · 약속 ${formatMinutes(d.targetMinutes)} 중 ${formatMinutes(d.studiedMinutes)} 공부${
+    missing > 0 ? ` (${formatMinutes(missing)} 부족)` : ''
+  }`;
+}
 
 /** One Korean sentence on why this XP/HP change happened, or null when there is nothing to add. */
 export function eventReason(e: StatEvent): string | null {
@@ -32,6 +43,7 @@ export function eventReason(e: StatEvent): string | null {
       return `디지털 디톡스 중 PC 감시 앱${d?.deviceName ? `(${d.deviceName})` : ''}이 5분 넘게 응답하지 않음`;
     case 'day_fail':
     case 'day_success': {
+      if (d?.goalCount) return wholeDayReason(e.reason === 'day_success', d);
       if (!d?.goalTitle) return null;
       if (d.targetMinutes == null || d.studiedMinutes == null) return `'${d.goalTitle}'`;
       const missed = d.targetMinutes - d.studiedMinutes;

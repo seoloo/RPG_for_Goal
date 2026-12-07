@@ -1,6 +1,6 @@
 import { BALANCE as B } from './balance';
 import { blocksFor } from './commitment';
-import type { DistractionContext, GoalDayInput, GoalDayResult } from './types';
+import type { DayInput, DistractionContext, GoalDayInput, GoalDayResult } from './types';
 
 export function streakMultiplier(streak: number): number {
   return 1 + Math.min(streak * B.streakBonusPerDay, B.streakBonusCap);
@@ -39,17 +39,33 @@ export function comboBonusXp(sessions: readonly (readonly boolean[])[]): number 
   return bonus;
 }
 
-/** Mirrors app_private.settle_goal_day. There is no partial credit. */
-export function settleGoalDay(input: GoalDayInput): GoalDayResult {
-  const { targetMinutes, studiedMinutes, streak } = input;
-  const success = studiedMinutes >= targetMinutes;
+/**
+ * Settles one game day for all goals at once: one reward or one penalty, however
+ * many goals. Success needs every goal at its own target. The reward is the
+ * commitment XP of the summed targets (at most maxTargetMinutes, so more goals
+ * never pay more than one could), overtime over all goals and the day's combo.
+ * A failure costs the base damage once plus the missed blocks of all goals.
+ * There is no partial credit. Mirrors app_private.settle_user_day.
+ */
+export function settleDay(input: DayInput): GoalDayResult {
+  const { goals, streak } = input;
+  let target = 0;
+  let missing = 0;
+  let over = 0;
+  for (const g of goals) {
+    target += g.targetMinutes;
+    missing += Math.max(g.targetMinutes - g.studiedMinutes, 0);
+    over += Math.max(g.studiedMinutes - g.targetMinutes, 0);
+  }
+  const success = missing === 0;
 
   if (success) {
-    const overtimeBlocks = Math.min(blocksFor(studiedMinutes - targetMinutes), B.overtimeBlockCap);
+    const overtimeBlocks = Math.min(blocksFor(over), B.overtimeBlockCap);
     const comboXp = input.comboXp ?? 0;
     return {
       success,
-      xpDelta: commitmentXp(targetMinutes, streak) + overtimeBlocks * B.overtimeXpPerBlock + comboXp,
+      xpDelta:
+        commitmentXp(Math.min(target, B.maxTargetMinutes), streak) + overtimeBlocks * B.overtimeXpPerBlock + comboXp,
       hpDelta: B.successHpRegen,
       missedBlocks: 0,
       overtimeBlocks,
@@ -57,7 +73,7 @@ export function settleGoalDay(input: GoalDayInput): GoalDayResult {
     };
   }
 
-  const missedBlocks = Math.ceil((targetMinutes - studiedMinutes) / B.studyBlockMinutes);
+  const missedBlocks = Math.ceil(missing / B.studyBlockMinutes);
   return {
     success,
     xpDelta: 0,
@@ -66,6 +82,12 @@ export function settleGoalDay(input: GoalDayInput): GoalDayResult {
     overtimeBlocks: 0,
     comboXp: 0,
   };
+}
+
+/** A day with this one goal only (settleDay with one goal), for previews. */
+export function settleGoalDay(input: GoalDayInput): GoalDayResult {
+  const { targetMinutes, studiedMinutes, streak, comboXp } = input;
+  return settleDay({ goals: [{ targetMinutes, studiedMinutes }], streak, comboXp });
 }
 
 /**

@@ -21,6 +21,15 @@ export interface GoalDayInput {
   comboXp?: number;
 }
 
+/** One game day of all goals with a commitment, settled once. Mirrors app_private.settle_user_day. */
+export interface DayInput {
+  goals: readonly { targetMinutes: number; studiedMinutes: number }[];
+  /** streak BEFORE this day is settled */
+  streak: number;
+  /** focus combo XP earned that day over all goals; paid only on success */
+  comboXp?: number;
+}
+
 export interface GoalDayResult {
   success: boolean;
   xpDelta: number;

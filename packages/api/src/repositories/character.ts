@@ -26,6 +26,11 @@ export interface StatEventDetail {
   deviceName?: string;
   targetMinutes?: number;
   studiedMinutes?: number;
+  /** day_success / day_fail for the whole day: goals settled, and how many fell short */
+  goalCount?: number;
+  failedGoals?: number;
+  /** whole day: minutes missing on the goals that fell short */
+  missingMinutes?: number;
 }
 
 export interface StatEvent {
@@ -50,6 +55,9 @@ interface StatEventRow {
     device_name?: string | null;
     target_minutes?: number | null;
     studied_minutes?: number | null;
+    goal_count?: number;
+    failed_goals?: number;
+    missing_minutes?: number | null;
   } | null;
 }
 
@@ -64,6 +72,9 @@ const toDetail = (d: StatEventRow['detail']): StatEventDetail | null =>
         deviceName: d.device_name ?? undefined,
         targetMinutes: d.target_minutes ?? undefined,
         studiedMinutes: d.studied_minutes ?? undefined,
+        goalCount: d.goal_count,
+        failedGoals: d.failed_goals,
+        missingMinutes: d.missing_minutes ?? undefined,
       }
     : null;
 

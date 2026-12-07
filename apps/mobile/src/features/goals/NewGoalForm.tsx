@@ -45,7 +45,7 @@ export function NewGoalForm({
       <Text style={styles.label}>하루 목표</Text>
       <TargetPicker value={target} onChange={setTarget} />
       <Text>
-        성공 시 +{commitmentXp(target, 0)} XP · 실패 시 {failHp} HP
+        이 목표만 있을 때 성공 +{commitmentXp(target, 0)} XP · 실패 {failHp} HP
       </Text>
       <Text style={[styles.note, tight && styles.warn]}>
         새 목표는 오늘부터 바로 정산됩니다. 오늘 남은 시간 {formatMinutes(minutesLeftInDay)}

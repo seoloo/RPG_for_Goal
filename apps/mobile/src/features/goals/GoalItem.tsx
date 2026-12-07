@@ -91,7 +91,7 @@ export function GoalItem({
         <View style={styles.panel}>
           <TargetPicker value={target} onChange={setTarget} />
           <Text>
-            성공 시 +{commitmentXp(target, 0)} XP · 실패 시 {failHp} HP
+            이 목표만 있을 때 성공 +{commitmentXp(target, 0)} XP · 실패 {failHp} HP
           </Text>
           <Text style={styles.muted}>바꾼 시간은 내일부터 적용됩니다. 오늘 약속은 그대로예요.</Text>
           <View style={styles.actions}>

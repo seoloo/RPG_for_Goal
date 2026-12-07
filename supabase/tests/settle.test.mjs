@@ -1,0 +1,63 @@
+// One settlement a day, however many goals (20261207150000_one_settlement_per_day.sql).
+import { setup, newUser, asUser, check, done } from './harness.mjs';
+
+const db = await setup();
+
+/** User with three 60-minute goals since the day before yesterday, and yesterday's minutes per goal. */
+async function setupUser(id, minutes) {
+  // fixed local clock times (noon), so keep the real day-end hour
+  await newUser(db, id, { createdDaysAgo: 3, realResetHour: true });
+  const dev = (await db.query(`insert into public.devices (user_id, platform, name) values ($1, 'web', 'p') returning id`, [id])).rows[0].id;
+  const noon = (await db.query(`select ((app_private.local_day($1, now()) - 1)::timestamp + interval '12 hours') at time zone 'Asia/Seoul' as t`, [id])).rows[0].t;
+  for (const [i, m] of minutes.entries()) {
+    const g = (await asUser(db, id, `insert into public.goals (title) values ($1) returning id`, [`목표${i + 1}`])).rows[0].id;
+    await db.query(`insert into public.daily_commitments (user_id, goal_id, effective_from, target_minutes)
+      values ($1, $2, app_private.local_day($1, now()) - 1, 60)`, [id, g]);
+    if (m > 0) {
+      // sessions three hours apart, no distractions
+      await db.query(`insert into public.study_sessions (user_id, goal_id, device_id, started_at, last_heartbeat_at, ended_at, credited_seconds, status)
+        values ($1, $2, $3, $4::timestamptz + make_interval(hours => $5 * 3), $4::timestamptz + make_interval(hours => $5 * 3, mins => $6),
+                $4::timestamptz + make_interval(hours => $5 * 3, mins => $6), $6 * 60, 'completed')`, [id, g, dev, noon, i, m]);
+    }
+  }
+}
+const events = async (u) =>
+  (await db.query(`select reason, xp_delta, hp_delta, ref_id from public.stat_events where user_id = $1 and reason like 'day_%'`, [u])).rows;
+const dayDetail = async (u) =>
+  (await asUser(db, u, 'select public.get_stat_history(50) h')).rows[0].h.find((e) => e.reason.startsWith('day_'))?.detail;
+
+// --- all three goals met: one reward on the 3-hour total
+const W = '51515151-0000-0000-0000-000000000001';
+await setupUser(W, [60, 95, 70]);
+await db.query('select app_private.settle_due_days()');
+const w = await events(W);
+// 3h commitment 900, overtime 45 min = 1 block 50, combo 10 + 30 + 10
+check('one day_success event for three goals', w.length === 1 && w[0].reason === 'day_success' && w[0].ref_id === null, w);
+check('XP on the summed target: 900 + 50 + 50', w[0]?.xp_delta === 1000, w[0]);
+check('HP regen once', w[0]?.hp_delta === 10, w[0]);
+const rolls = (await db.query('select coalesce(sum(count), 0)::int n from public.user_collectibles where user_id = $1', [W])).rows[0].n;
+check('one collectible roll', rolls === 1, rolls);
+const rows = (await db.query('select success, xp_delta, hp_delta from public.day_settlements where user_id = $1', [W])).rows;
+check('per-goal rows kept, no XP/HP of their own', rows.length === 3 && rows.every((r) => r.success && r.xp_delta === 0 && r.hp_delta === 0), rows);
+const streak = (await db.query('select streak from public.character_state where user_id = $1', [W])).rows[0].streak;
+check('streak +1 once', streak === 1, streak);
+const wd = await dayDetail(W);
+check('history shows the whole day', wd?.goal_count === 3 && wd.target_minutes === 180 && wd.studied_minutes === 225 && wd.failed_goals === 0, wd);
+
+await db.query('select app_private.settle_due_days()');
+check('settled only once', (await events(W)).length === 1);
+
+// --- one goal over, the others short: a failure, charged once
+const L = '51515151-0000-0000-0000-000000000002';
+await setupUser(L, [180, 0, 45]);
+await db.query('select app_private.settle_due_days()');
+const l = await events(L);
+// missing 0 + 60 + 15 = 75 minutes: 3 blocks
+check('one day_fail event', l.length === 1 && l[0].reason === 'day_fail', l);
+check('base damage once plus all missed blocks: -55', l[0]?.hp_delta === -(10 + 15 * 3) && l[0].xp_delta === 0, l[0]);
+check('no collectible on failure', (await db.query('select count(*)::int n from public.user_collectibles where user_id = $1', [L])).rows[0].n === 0);
+const ld = await dayDetail(L);
+check('history: two goals short, 75 minutes missing', ld?.failed_goals === 2 && ld.missing_minutes === 75, ld);
+const lc = (await db.query('select combo_xp from public.day_settlements where user_id = $1', [L])).rows;
+check('no combo stored on a failed day, not even for the goal that was met', lc.length === 3 && lc.every((r) => r.combo_xp === 0), lc);
+done();

@@ -23,10 +23,11 @@ await db.query('select app_private.settle_due_days()');
 const s = (await db.query(`select * from public.day_settlements where goal_id = $1 order by local_day`, [g])).rows;
 console.log(s.map((r) => ({ day: r.local_day, ok: r.success, xp: r.xp_delta, combo: r.combo_xp })));
 const y = s.find((r) => r.success);
-check('yesterday success with 220 + 2*50 overtime + 10 combo', y?.xp_delta === 330, y);
+const dayXp = (await db.query(`select xp_delta from public.stat_events where user_id = $1 and reason = 'day_success'`, [U])).rows;
+check('yesterday success with 220 + 2*50 overtime + 10 combo', dayXp.length === 1 && dayXp[0].xp_delta === 330, dayXp);
 check('combo stored', y?.combo_xp === 10);
 const f = s.find((r) => !r.success);
-check('day before: failed, no combo', f && f.combo_xp === 0 && f.xp_delta === 0, f);
+check('day before: failed, no combo', f && f.combo_xp === 0, f);
 
 const c = (await db.query('select * from public.character_state where user_id = $1', [U])).rows[0];
 check('xp total 330', Number(c.xp_total) === 330, c);
