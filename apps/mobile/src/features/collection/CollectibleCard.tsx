@@ -3,22 +3,25 @@ import type { CollectionEntry } from '@rpg/api';
 import { RARITY_COLOR, RARITY_LABEL, collectibleImage } from '@/features/art/images';
 
 /** One collection slot. Items not obtained yet show as a dark silhouette with no name. */
-export function CollectibleCard({ entry }: { entry: CollectionEntry }) {
+export function CollectibleCard({ entry, width }: { entry: CollectionEntry; width: number }) {
   const obtained = entry.count > 0;
   const image = collectibleImage(entry.id);
   const color = RARITY_COLOR[entry.rarity];
+  // pixel size: a percentage width with aspectRatio stretches into a tall strip on web
+  const side = Math.max(0, width - INSET);
+  const box = { width: side, height: side };
 
   return (
-    <View style={[styles.card, { borderColor: obtained ? color : '#8884' }]}>
+    <View style={[styles.card, { width, borderColor: obtained ? color : '#8884' }]}>
       {image ? (
         <Image
           source={image}
-          style={[styles.image, obtained ? null : styles.silhouette]}
+          style={[box, obtained ? null : styles.silhouette]}
           resizeMode="contain"
           accessibilityLabel={obtained ? entry.name : '아직 얻지 못한 수집품'}
         />
       ) : (
-        <View style={[styles.image, styles.missing]}>
+        <View style={[box, styles.missing]}>
           <Text style={styles.missingText}>?</Text>
         </View>
       )}
@@ -31,9 +34,11 @@ export function CollectibleCard({ entry }: { entry: CollectionEntry }) {
   );
 }
 
+/** card padding + border on both sides */
+const INSET = 2 * (6 + 2);
+
 const styles = StyleSheet.create({
-  card: { width: '31%', borderWidth: 2, borderRadius: 12, padding: 6, alignItems: 'center', gap: 2 },
-  image: { width: '100%', aspectRatio: 1 },
+  card: { borderWidth: 2, borderRadius: 12, padding: 6, alignItems: 'center', gap: 2 },
   silhouette: { tintColor: '#000', opacity: 0.35 },
   missing: { alignItems: 'center', justifyContent: 'center', backgroundColor: '#8882', borderRadius: 8 },
   missingText: { fontSize: 32, opacity: 0.5 },
