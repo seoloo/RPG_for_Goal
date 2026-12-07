@@ -1,10 +1,12 @@
 import { useState, type ReactNode } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { BALANCE, commitmentXp, settleGoalDay } from '@rpg/core';
+import { StyleSheet, Text, View } from 'react-native';
+import { BALANCE, addDays, commitmentXp, settleGoalDay } from '@rpg/core';
 import { errorText, goalPauseOpen, goalPausedOn, type Goal } from '@rpg/api';
 import { api } from '@/lib/api';
 import { formatDay, formatMinutes } from '@/lib/format';
+import { PausePanel } from './PausePanel';
 import type { GoalPlan } from './plan';
+import { SmallButton } from './SmallButton';
 import { TargetPicker } from './TargetPicker';
 
 type Panel = 'none' | 'time' | 'close' | 'pause';
@@ -41,7 +43,7 @@ export function GoalItem({
 
   const closing = goal.closedFrom !== null;
   const restingToday = goalPausedOn(goal, localDay);
-  const pauseOpen = goalPauseOpen(goal);
+  const pauseOpen = goalPauseOpen(goal, localDay);
   const fromLabel = (day: string) => (day === localDay ? '오늘' : formatDay(day));
 
   const run = async (work: () => Promise<string>, done: (from: string) => string, failText: string) => {
@@ -71,10 +73,13 @@ export function GoalItem({
       '목표를 끝내지 못했습니다.',
     );
 
-  const pause = () =>
+  const pause = (lastDay: string | undefined) =>
     run(
-      () => api.goals.pause(goal.id),
-      (from) => `${formatDay(from)}부터 쉬어요. 오늘 할 일과 정산에서 빠집니다. 오늘 약속은 그대로예요.`,
+      () => api.goals.pause(goal.id, lastDay),
+      (from) =>
+        lastDay
+          ? `${from > localDay ? `${formatDay(from)}부터 ` : ''}${formatDay(lastDay)}까지 쉬고 ${formatDay(addDays(lastDay, 1))}부터 자동으로 다시 시작해요. 오늘 약속은 그대로예요.`
+          : `${formatDay(from)}부터 쉬어요. 오늘 할 일과 정산에서 빠집니다. 오늘 약속은 그대로예요.`,
       '일시 중단하지 못했습니다.',
     );
   const resume = () =>
@@ -109,12 +114,15 @@ export function GoalItem({
         <View style={styles.actions}>
           <SmallButton label="하루 시간 바꾸기" onPress={() => setPanel('time')} />
           {pauseOpen ? (
-            <SmallButton
-              label={restingToday ? '다시 시작' : '일시 중단 취소'}
-              primary
-              disabled={busy}
-              onPress={() => void resume()}
-            />
+            <>
+              <SmallButton
+                label={restingToday ? '다시 시작' : '일시 중단 취소'}
+                primary
+                disabled={busy}
+                onPress={() => void resume()}
+              />
+              <SmallButton label="쉬는 기간" onPress={() => setPanel('pause')} />
+            </>
           ) : (
             <SmallButton label="일시 중단" onPress={() => setPanel('pause')} />
           )}
@@ -137,17 +145,13 @@ export function GoalItem({
       ) : null}
 
       {panel === 'pause' ? (
-        <View style={styles.panel}>
-          <Text>
-            내일부터 이 목표를 쉬게 합니다. 쉬는 동안 오늘 할 일과 정산에서 빠져 실패 벌칙도 없어요. 오늘 약속은
-            그대로 정산됩니다. 언제든 다시 시작할 수 있고, 다시 시작도 다음 날부터예요. 시험일은 그대로라 시험의
-            군주는 멈추지 않아요.
-          </Text>
-          <View style={styles.actions}>
-            <SmallButton label="내일부터 쉬기" primary disabled={busy} onPress={() => void pause()} />
-            <SmallButton label="취소" onPress={() => setPanel('none')} />
-          </View>
-        </View>
+        <PausePanel
+          pause={pauseOpen ? goal.pause : null}
+          localDay={localDay}
+          busy={busy}
+          onPause={(lastDay) => void pause(lastDay)}
+          onCancel={() => setPanel('none')}
+        />
       ) : null}
 
       {panel === 'close' ? (
@@ -174,36 +178,13 @@ function PauseLine({ pause, localDay }: { pause: NonNullable<Goal['pause']>; loc
   if (until !== null && until <= localDay) return null; // an old pause, over
   const text =
     from > localDay
-      ? `${formatDay(from)}부터 쉬어요`
+      ? until === null
+        ? `${formatDay(from)}부터 쉬어요`
+        : `${formatDay(from)}부터 ${formatDay(addDays(until, -1))}까지 쉬어요`
       : until === null
         ? '쉬는 중'
         : `쉬는 중 · ${formatDay(until)}부터 다시`;
   return <Text style={styles.paused}>⏸ {text}</Text>;
-}
-
-function SmallButton({
-  label,
-  onPress,
-  primary,
-  danger,
-  disabled,
-}: {
-  label: string;
-  onPress: () => void;
-  primary?: boolean;
-  danger?: boolean;
-  disabled?: boolean;
-}) {
-  return (
-    <Pressable
-      onPress={onPress}
-      disabled={disabled}
-      accessibilityRole="button"
-      style={[styles.button, primary && styles.buttonPrimary, danger && styles.buttonDanger, disabled && styles.disabled]}
-    >
-      <Text style={[styles.buttonText, (primary || danger) && styles.buttonTextOn]}>{label}</Text>
-    </Pressable>
-  );
 }
 
 const styles = StyleSheet.create({
@@ -213,12 +194,6 @@ const styles = StyleSheet.create({
   muted: { opacity: 0.65, fontSize: 13 },
   panel: { gap: 8, paddingTop: 4 },
   actions: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  button: { paddingVertical: 8, paddingHorizontal: 12, borderRadius: 8, borderWidth: 1, borderColor: '#8886' },
-  buttonPrimary: { backgroundColor: '#2a7', borderColor: '#2a7' },
-  buttonDanger: { backgroundColor: '#c44', borderColor: '#c44' },
-  buttonText: { fontWeight: '600' },
-  buttonTextOn: { color: '#fff' },
-  disabled: { opacity: 0.5 },
   message: { fontWeight: '600' },
   paused: { fontWeight: '600', color: '#8a6420' },
 });

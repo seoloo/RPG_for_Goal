@@ -1,5 +1,5 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
-import { isValidTargetMinutes } from '@rpg/core';
+import { addDays, isValidTargetMinutes } from '@rpg/core';
 import { unwrap } from '../errors';
 
 export type GoalKind = 'certification' | 'skill' | 'custom';
@@ -43,9 +43,13 @@ export function goalPausedOn(goal: Goal, day: string): boolean {
   return p !== null && p.from <= day && (p.until === null || day < p.until);
 }
 
-/** A pause that is running or scheduled (still open): what the goal screen offers to undo. */
-export function goalPauseOpen(goal: Goal): boolean {
-  return goal.pause !== null && goal.pause.until === null;
+/**
+ * A pause still resting after tomorrow (running or scheduled, with or without a
+ * last day): what the goal screen offers to undo. One ending tomorrow is already resumed.
+ */
+export function goalPauseOpen(goal: Goal, today: string): boolean {
+  const p = goal.pause;
+  return p !== null && (p.until === null || p.until > addDays(today, 1));
 }
 
 interface GoalRow {
@@ -153,9 +157,14 @@ export function createGoalRepository(sb: SupabaseClient) {
       return toGoal(row);
     },
 
-    /** Rests the goal from tomorrow (today's promise stays). Returns that day. */
-    async pause(goalId: string): Promise<string> {
-      return unwrap<string>(await sb.rpc('pause_goal', { p_goal: goalId }));
+    /**
+     * Rests the goal from tomorrow (today's promise stays), up to `lastDay` if
+     * given; on a resting goal it moves the pause's end. Returns the first paused day.
+     */
+    async pause(goalId: string, lastDay?: string): Promise<string> {
+      return unwrap<string>(
+        await sb.rpc('pause_goal', lastDay ? { p_goal: goalId, p_last_day: lastDay } : { p_goal: goalId }),
+      );
     },
 
     /**

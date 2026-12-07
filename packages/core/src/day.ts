@@ -16,3 +16,10 @@ export function localDay(at: Date, timeZone: string, resetHour: number): LocalDa
   const get = (type: string) => parts.find((p) => p.type === type)?.value ?? '';
   return `${get('year')}-${get('month')}-${get('day')}`;
 }
+
+/** A game day ("YYYY-MM-DD") plus n calendar days; a malformed day comes back unchanged. */
+export function addDays(day: LocalDay, n: number): LocalDay {
+  const [y, m, d] = day.split('-').map(Number);
+  if (!y || !m || !d) return day;
+  return new Date(Date.UTC(y, m - 1, d + n)).toISOString().slice(0, 10);
+}

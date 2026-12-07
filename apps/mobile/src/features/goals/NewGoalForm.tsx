@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
-import { BALANCE, bossRewardXp, commitmentXp, settleGoalDay } from '@rpg/core';
+import { BALANCE, addDays, bossRewardXp, commitmentXp, settleGoalDay } from '@rpg/core';
 import { errorText } from '@rpg/api';
 import { api } from '@/lib/api';
 import { formatDay, formatMinutes } from '@/lib/format';
@@ -8,13 +8,6 @@ import { TargetPicker } from './TargetPicker';
 
 const ISO_DAY = /^\d{4}-\d{2}-\d{2}$/;
 const TITLE_MAX = 80;
-
-/** "YYYY-MM-DD" plus n calendar days. */
-function addDays(isoDay: string, n: number): string {
-  const [y, m, d] = isoDay.split('-').map(Number);
-  if (!y || !m || !d) return isoDay;
-  return new Date(Date.UTC(y, m - 1, d + n)).toISOString().slice(0, 10);
-}
 
 /**
  * The one place to add a goal: a name and a daily promise (it counts from
