@@ -14,6 +14,7 @@ import { C, F, G, outlined } from '@/features/theme/theme';
 import { ArenaHud } from './ArenaHud';
 import { BossFigure, FallingFoe } from './BossFigure';
 import { DamageNumbers } from './DamageNumbers';
+import { SkillBar } from './SkillBar';
 import type { RaidView } from './raidModel';
 import { useBossTaunts } from './useBossTaunts';
 import { useRaidDirector } from './useRaidDirector';
@@ -71,6 +72,7 @@ export function BossArena({
     hp: character.hp,
     allies: companions.map((c) => RARITY_COLOR[c.rarity]),
     running,
+    heroId: character.heroId,
   });
   const idle = useHeroIdle(running && !fighting);
 
@@ -120,6 +122,7 @@ export function BossArena({
           pointerEvents="none"
           style={[
             styles.burst,
+            { tintColor: d.tint },
             {
               opacity: d.fx.burst.v.interpolate({ inputRange: [0, 0.2, 1], outputRange: [0, 0.9, 0] }),
               transform: [
@@ -139,6 +142,8 @@ export function BossArena({
               x={d.boss.x}
               white={d.boss.white}
               slashes={d.fx.slash.map((b) => b.v)}
+              skillSlashes={d.fx.skillSlash.map((b) => b.v)}
+              skillTint={d.tint}
               spark={d.fx.spark.v}
               fighting={fighting}
               running={running}
@@ -152,6 +157,7 @@ export function BossArena({
           pointerEvents="none"
           style={[
             styles.pillar,
+            { backgroundColor: d.tint },
             {
               opacity: d.fx.pillar.v.interpolate({ inputRange: [0, 0.2, 0.7, 1], outputRange: [0, 0.85, 0.6, 0] }),
               transform: [{ scaleX: d.fx.pillar.v.interpolate({ inputRange: [0, 0.2, 1], outputRange: [0.1, 1, 0.3] }) }],
@@ -203,7 +209,7 @@ export function BossArena({
       {/* Screen-space layers: they do not shake with the camera. */}
       <AmbientLight mood={mood} running={running} />
       <Animated.View pointerEvents="none" style={[styles.cover, styles.red, { opacity: Animated.multiply(d.redFlash, 0.35) }]} />
-      <Animated.View pointerEvents="none" style={[styles.cover, styles.gold, { opacity: Animated.multiply(d.goldFlash, 0.45) }]} />
+      <Animated.View pointerEvents="none" style={[styles.cover, { backgroundColor: d.tint, opacity: Animated.multiply(d.goldFlash, 0.45) }]} />
       <View pointerEvents="none" style={styles.topShade} />
 
       {d.banner ? (
@@ -223,6 +229,9 @@ export function BossArena({
 
       <View style={styles.fieldShade} pointerEvents="none" />
       <ArenaHud front={front} backdrop={backdrop} talk={talk} />
+      <View style={styles.skills} pointerEvents="none">
+        <SkillBar skills={d.skills} level={character.level} cooldowns={d.cooldowns} running={running} />
+      </View>
 
       <View style={styles.bottom} pointerEvents="box-none">
         {hint ? (
@@ -250,7 +259,6 @@ const styles = StyleSheet.create({
   overlay: { position: 'absolute', left: 0, top: 0, width: '100%', height: '100%' },
   cover: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 },
   red: { backgroundColor: '#ef4444' },
-  gold: { backgroundColor: '#fde68a' },
   topShade: { position: 'absolute', top: 0, left: 0, right: 0, height: '34%', ...shade('linear-gradient(#000a, #0000)', '#0a070466') },
   fieldShade: {
     position: 'absolute',
@@ -260,10 +268,11 @@ const styles = StyleSheet.create({
     height: '14%',
     ...shade(`linear-gradient(#0000, #000a 60%, ${C.bg})`, '#0a070466'),
   },
-  burst: { position: 'absolute', left: '28%', top: '30%', width: '72%', height: '52%', tintColor: '#fde68a' },
-  pillar: { position: 'absolute', left: '52%', top: 0, width: '26%', bottom: '16%', backgroundColor: '#fde68a' },
+  burst: { position: 'absolute', left: '28%', top: '30%', width: '72%', height: '52%' },
+  pillar: { position: 'absolute', left: '52%', top: 0, width: '26%', bottom: '16%' },
   banner: { position: 'absolute', left: 0, right: 0, top: '42%', alignItems: 'center' },
   bannerText: { ...outlined(30, '900'), color: C.accent, fontFamily: F.title, textShadowRadius: 4 },
   bottom: { position: 'absolute', left: G.edge, right: G.edge, bottom: G.gap, gap: G.gap },
   hint: { ...outlined(12), textAlign: 'center' },
+  skills: { position: 'absolute', left: G.edge, bottom: G.gap },
 });

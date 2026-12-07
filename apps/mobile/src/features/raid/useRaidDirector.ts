@@ -5,7 +5,8 @@ import { useParticles } from '@/features/scene/Particles';
 import { DASH_HIT_MS, NATIVE, flash, knockback, screenShake, shake, swing } from '@/features/scene/motion';
 import { useDamageNumbers } from './DamageNumbers';
 import { formatDamage, type Foe } from './raidModel';
-import { SKILLS, type Skill, type SkillId } from './skills';
+import { playSkill } from './skillFx';
+import { skillsOf, type Skill } from './skills';
 
 const ATTACK_EVERY_MS = 900;
 /** Each pet attacks on its own rhythm: every PET_EVERY_MS + index * PET_STAGGER_MS. */
@@ -49,6 +50,7 @@ export function useRaidDirector({
   hp,
   allies,
   running,
+  heroId,
 }: {
   front: Foe | null;
   fighting: boolean;
@@ -58,7 +60,10 @@ export function useRaidDirector({
   /** the pets fighting along, by their colour (rarity) */
   allies: readonly string[];
   running: boolean;
+  /** the hero in play picks the skill set (looks only) */
+  heroId: string | null;
 }) {
+  const skills = skillsOf(heroId);
   const hero = {
     x: useRef(new Animated.Value(0)).current,
     lean: useRef(new Animated.Value(0)).current,
@@ -75,13 +80,17 @@ export function useRaidDirector({
   const leave = useRef(new Animated.Value(0)).current;
   const fx = {
     slash: [useBurstValue(), useBurstValue(), useBurstValue()] as const,
+    /** skill arcs, drawn in the skill colour */
+    skillSlash: [useBurstValue(), useBurstValue(), useBurstValue()] as const,
     spark: useBurstValue(),
     burst: useBurstValue(),
     pillar: useBurstValue(),
     banner: useBurstValue(),
   };
-  /** how many times each skill's cooldown has restarted in this fight (0 = idle) */
-  const [cooldowns, setCooldowns] = useState<Partial<Record<SkillId, number>>>({});
+  /** how many times each skill slot's cooldown has restarted in this fight (0 = idle) */
+  const [cooldowns, setCooldowns] = useState<Partial<Record<number, number>>>({});
+  /** colour of the last big effect (skill glow, pillar, flash, skill arcs) */
+  const [tint, setTint] = useState('#fde68a');
   const [fallen, setFallen] = useState<FallenFoe | null>(null);
   const [banner, setBanner] = useState<string | null>(null);
   /** attacks per pet in this fight; each bump sends that pet dashing */
@@ -134,46 +143,40 @@ export function useRaidDirector({
     // fx/hero/boss only hold stable Animated values.
   }, [active, power, impact, burst, camera]);
 
+  // Skill choreography runs on short timers; drop them when the screen goes away.
+  const skillTimers = useRef(new Set<ReturnType<typeof setTimeout>>());
+  useEffect(() => {
+    const timers = skillTimers.current;
+    return () => timers.forEach(clearTimeout);
+  }, []);
+  const later = useCallback((fn: () => void, ms: number) => {
+    const t = setTimeout(() => {
+      skillTimers.current.delete(t);
+      fn();
+    }, ms);
+    skillTimers.current.add(t);
+  }, []);
+
   const cast = useCallback(
     (skill: Skill) => {
       pop(`${skill.name}!`, 'banner', SPOT.hero.x + 6, SPOT.hero.y - 26, skill.color);
-      const amount = () => power * skill.perHit * (0.9 + Math.random() * 0.2);
-      if (skill.id === 'triple') {
-        swing(hero.x, hero.lean, 44);
-        [0, 1, 2].forEach((i) =>
-          setTimeout(() => {
-            fx.slash[i]?.fire(260);
-            burst({ ...SPOT.boss, color: skill.color, image: FX.hitSpark, count: 5, spread: 55, size: 16, durationMs: 400 });
-            impact(amount(), 'skill', skill.color);
-          }, 180 + i * 150),
-        );
-      } else if (skill.id === 'storm') {
-        for (let i = 0; i < skill.hits; i += 1) {
-          setTimeout(() => {
-            burst({ x: SPOT.boss.x + (Math.random() - 0.5) * 30, y: SPOT.boss.y - 30, color: skill.color, image: FX.sparkle, count: 6, spread: 40, size: 22, fall: 90, durationMs: 700 });
-            impact(amount(), 'skill', skill.color);
-          }, i * 220);
-        }
-      } else if (skill.id === 'focus') {
-        swing(hero.x, hero.lean, 70);
-        setTimeout(() => {
-          fx.burst.fire(700);
-          fx.spark.fire(420);
-          screenShake(camera, 10);
-          burst({ ...SPOT.boss, color: skill.color, image: FX.hitSpark, count: 12, spread: 120, size: 22, durationMs: 700 });
-          impact(amount(), 'crit', skill.color);
-        }, 260);
-      } else {
-        fx.pillar.fire(1100);
-        flash(goldFlash, 500);
-        setTimeout(() => {
-          screenShake(camera, 12);
-          burst({ ...SPOT.boss, color: skill.color, image: FX.sparkle, count: 14, spread: 140, size: 26, durationMs: 1000 });
-          impact(amount(), 'crit', skill.color);
-        }, 380);
-      }
+      setTint(skill.color);
+      playSkill(skill, power, {
+        boss: SPOT.boss,
+        hero: SPOT.hero,
+        heroMotion: hero,
+        camera,
+        burst,
+        impact,
+        slashes: fx.skillSlash,
+        glow: fx.burst,
+        pillar: fx.pillar,
+        flash: (ms) => flash(goldFlash, ms),
+        later,
+      });
     },
-    [power, impact, burst, camera, goldFlash, pop],
+    // fx/hero only hold stable Animated values.
+    [power, impact, burst, camera, goldFlash, pop, later],
   );
 
   // Skills fire on their own as soon as their cooldown runs out (idle-game AUTO).
@@ -184,10 +187,10 @@ export function useRaidDirector({
       return;
     }
     const timers: Array<ReturnType<typeof setTimeout>> = [];
-    SKILLS.forEach((skill, i) => {
+    skills.forEach((skill, i) => {
       if (level < skill.level) return;
       const run = () => {
-        setCooldowns((c) => ({ ...c, [skill.id]: (c[skill.id] ?? 0) + 1 }));
+        setCooldowns((c) => ({ ...c, [skill.slot]: (c[skill.slot] ?? 0) + 1 }));
         timers.push(
           setTimeout(() => {
             cast(skill);
@@ -200,7 +203,7 @@ export function useRaidDirector({
       timers.push(setTimeout(run, i * 1300));
     });
     return () => timers.forEach(clearTimeout);
-  }, [active, level, cast]);
+  }, [active, level, cast, skills]);
 
   // Pets dash in one after another; the hit lands when the dash reaches the boss.
   const allyKey = allies.join(',');
@@ -252,6 +255,7 @@ export function useRaidDirector({
       );
       setBanner(prev.kind === 'daily' ? '오늘의 보스 처치!' : prev.kind === 'raid' ? '시험의 군주 격파!' : '추가 전투 승리!');
       fx.banner.fire(2200);
+      setTint('#fde68a');
       fx.burst.fire(1200);
       flash(goldFlash, 400);
       screenShake(camera, 12);
@@ -286,5 +290,5 @@ export function useRaidDirector({
     }
   }, [hp]);
 
-  return { hero, boss, camera, redFlash, goldFlash, leave, fx, cooldowns, fallen, banner, numbers, particles, petStrikes };
+  return { hero, boss, camera, redFlash, goldFlash, leave, fx, skills, cooldowns, tint, fallen, banner, numbers, particles, petStrikes };
 }

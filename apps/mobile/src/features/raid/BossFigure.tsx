@@ -37,6 +37,8 @@ export function BossFigure({
   x,
   white,
   slashes,
+  skillSlashes,
+  skillTint,
   spark,
   fighting,
   running,
@@ -47,6 +49,9 @@ export function BossFigure({
   x: Animated.Value;
   white: Animated.Value;
   slashes: readonly Animated.Value[];
+  /** skill arcs, tinted with the skill colour */
+  skillSlashes: readonly Animated.Value[];
+  skillTint: string;
   spark: Animated.Value;
   fighting: boolean;
   /** ambient motion (bob, rage glow) plays */
@@ -82,18 +87,19 @@ export function BossFigure({
           resizeMode="contain"
         />
         {lord ? <LordAuraFront enraged={foe.enraged} running={running} /> : null}
-        {slashes.map((s, i) => (
+        {[...slashes, ...skillSlashes].map((s, i) => (
           <Animated.Image
             key={i}
             source={FX.slash}
             pointerEvents="none"
             style={[
               styles.slash,
+              i >= slashes.length ? { tintColor: skillTint } : null,
               {
                 opacity: fade(s),
                 transform: [
                   { scale: s.interpolate({ inputRange: [0, 1], outputRange: [0.6, 1.25] }) },
-                  { rotate: SLASH_ANGLES[i] ?? '0deg' },
+                  { rotate: SLASH_ANGLES[i % SLASH_ANGLES.length] ?? '0deg' },
                 ],
               },
             ]}

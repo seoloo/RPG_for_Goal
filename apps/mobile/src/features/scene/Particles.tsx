@@ -60,7 +60,7 @@ export function useParticles() {
       flights,
     };
     // Cap simultaneous bursts so a long session never piles up nodes.
-    setBursts((list) => [...list.slice(-3), burst]);
+    setBursts((list) => [...list.slice(-9), burst]);
   }, []);
 
   const remove = useCallback((id: number) => setBursts((list) => list.filter((b) => b.id !== id)), []);

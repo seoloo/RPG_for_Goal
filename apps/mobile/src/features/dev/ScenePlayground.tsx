@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { levelForXp, levelProgress, maxHpForLevel, xpAtLevelStart, type CharacterState } from '@rpg/core';
+import { HERO_IDS, levelForXp, levelProgress, maxHpForLevel, xpAtLevelStart, type CharacterState } from '@rpg/core';
 import type { BossStatus, CollectionEntry, Goal, TodayStatus } from '@rpg/api';
 import { MilestoneOverlay } from '@/features/character/MilestoneOverlay';
 import type { ShownMilestone } from '@/features/character/useMilestones';
@@ -74,9 +74,9 @@ function Btn({ label, onPress }: { label: string; onPress: () => void }) {
   );
 }
 
-function characterAt(level: number, hp: number): CharacterState {
+function characterAt(level: number, hp: number, heroId: string | null): CharacterState {
   const maxHp = maxHpForLevel(level);
-  return { level, xpTotal: xpAtLevelStart(level) + 40, hp: Math.min(hp, maxHp), maxHp, streak: 3, deaths: 0, heroId: null };
+  return { level, xpTotal: xpAtLevelStart(level) + 40, hp: Math.min(hp, maxHp), maxHp, streak: 3, deaths: 0, heroId };
 }
 
 /**
@@ -86,6 +86,8 @@ function characterAt(level: number, hp: number): CharacterState {
  */
 export function ScenePlayground() {
   const [level, setLevel] = useState(6);
+  const [heroIndex, setHeroIndex] = useState(-1);
+  const heroId = HERO_IDS[heroIndex] ?? null;
   const [hp, setHp] = useState(80);
   const [fighting, setFighting] = useState(false);
   const [studied, setStudied] = useState(37);
@@ -133,7 +135,7 @@ export function ScenePlayground() {
     focusGoalId: 'dev-goal',
     level,
   });
-  const character = characterAt(level, hp);
+  const character = characterAt(level, hp, heroId);
   const progress = levelProgress(character.xpTotal);
   const companions = useMemo(() => pickCompanions(FAKE_COLLECTION, companionSlots(level)), [level]);
   const power = usePowerSave(fighting);
@@ -192,9 +194,10 @@ export function ScenePlayground() {
           <Btn label="Lv 1" onPress={() => setLevel(1)} />
           <Btn label="Lv 10" onPress={() => setLevel(10)} />
           <Btn label="Lv 20" onPress={() => setLevel(20)} />
-          <Btn label="레벨업 연출" onPress={() => setMilestone({ milestone: { kind: 'level_up', from: level, to: level + 1 }, xpLost: null, reset: false, heroId: null })} />
-          <Btn label="사망 연출" onPress={() => setMilestone({ milestone: { kind: 'death', times: 1, level }, xpLost: 420, reset: false, heroId: null })} />
-          <Btn label="리셋 연출" onPress={() => setMilestone({ milestone: { kind: 'death', times: 1, level: 1 }, xpLost: 5200, reset: true, heroId: null })} />
+          <Btn label={`캐릭터: ${heroId ?? '기본'}`} onPress={() => setHeroIndex((i) => (i + 1 >= HERO_IDS.length ? -1 : i + 1))} />
+          <Btn label="레벨업 연출" onPress={() => setMilestone({ milestone: { kind: 'level_up', from: level, to: level + 1 }, xpLost: null, reset: false, heroId })} />
+          <Btn label="사망 연출" onPress={() => setMilestone({ milestone: { kind: 'death', times: 1, level }, xpLost: 420, reset: false, heroId })} />
+          <Btn label="리셋 연출" onPress={() => setMilestone({ milestone: { kind: 'death', times: 1, level: 1 }, xpLost: 5200, reset: true, heroId })} />
           <Btn label="정산 연출" onPress={() => setReveal(FAKE_REVEAL)} />
           <Btn label="절전 모드" onPress={power.sleep} />
         </View>
