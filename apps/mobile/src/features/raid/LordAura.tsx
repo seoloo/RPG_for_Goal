@@ -37,12 +37,10 @@ const MOTES: readonly { left: `${number}%`; bottom: `${number}%`; loop: LoopSpec
  */
 export function LordAuraBack({
   image,
-  mirror,
   enraged,
   running,
 }: {
   image: ImageSourcePropType;
-  mirror: boolean;
   enraged: boolean;
   running: boolean;
 }) {
@@ -60,7 +58,7 @@ export function LordAuraBack({
       <LoopView loop={SILHOUETTE} running={running} style={styles.silhouette}>
         <Image
           source={image}
-          style={[styles.fill, { tintColor: tint }, mirror ? styles.mirror : null]}
+          style={[styles.fill, { tintColor: tint }]}
           resizeMode="contain"
         />
       </LoopView>
@@ -85,7 +83,6 @@ export function LordAuraFront({ enraged, running }: { enraged: boolean; running:
 const styles = StyleSheet.create({
   layer: { position: 'absolute', left: 0, top: 0, width: '100%', height: '100%' },
   fill: { width: '100%', height: '100%' },
-  mirror: { transform: [{ scaleX: -1 }] },
   haloBox: { position: 'absolute', left: '-30%', top: '-32%', width: '160%', height: '160%' },
   // a circle squashed flat: an ellipse on the floor under the feet
   ringBox: { position: 'absolute', left: '8%', width: '84%', bottom: '-22%', aspectRatio: 1 },

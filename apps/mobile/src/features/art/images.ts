@@ -27,12 +27,16 @@ const CHARACTER: Readonly<Record<CharacterStage, ImageSourcePropType>> = {
 export const DEAD_CHARACTER = require<ImageSourcePropType>('../../../assets/art/character/dead.png');
 export const BOSS = require<ImageSourcePropType>('../../../assets/art/boss/boss.png');
 export const BOSS_ENRAGED = require<ImageSourcePropType>('../../../assets/art/boss/boss-enraged.png');
+/** The exam lord's face, for raid rows and badges (docs/ART_PROMPTS_GPT.md 4-4). */
+export const RAID_ICON = require<ImageSourcePropType>('../../../assets/art/boss/raid_icon.png');
 
 // Idle-scene art (docs/ART_SPEC_IDLE.md)
 export const SCENE = {
   library: require<ImageSourcePropType>('../../../assets/art/scene/library.jpg'),
   dungeon: require<ImageSourcePropType>('../../../assets/art/scene/dungeon.jpg'),
+  /** the exam lord's throne hall; the same hall in a red storm while he rages */
   bossArena: require<ImageSourcePropType>('../../../assets/art/scene/boss-arena.jpg'),
+  bossArenaEnraged: require<ImageSourcePropType>('../../../assets/art/scene/boss-arena-enraged.jpg'),
   dawn: require<ImageSourcePropType>('../../../assets/art/scene/dawn.jpg'),
 } as const;
 
@@ -86,7 +90,7 @@ export const DAILY_STAGES: readonly ImageSourcePropType[] = [
   require<ImageSourcePropType>('../../../assets/art/scene/stage_sat.jpg'),
 ];
 
-/** Shared stages: the clock tower when the exam boss rages, the ink marsh for overtime fights. */
+/** Shared stages: the clock tower (spare), the ink marsh for overtime fights. */
 export const STAGE = {
   clock: require<ImageSourcePropType>('../../../assets/art/scene/stage_clock.jpg'),
   ink: require<ImageSourcePropType>('../../../assets/art/scene/stage_ink.jpg'),

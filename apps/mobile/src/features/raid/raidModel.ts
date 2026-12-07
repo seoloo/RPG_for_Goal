@@ -78,8 +78,8 @@ function raidFoe(boss: BossStatus, clock: RaidClock, power: number): Foe {
     name: `시험의 군주 · ${boss.title}`,
     caption: left > 0 ? `레이드 ${daysLeft} · ${Math.ceil(left / 3600)}시간 남음` : '쓰러지기 직전 · 정산 때 처치',
     image: boss.enraged ? BOSS_ENRAGED : BOSS,
-    // the exam hall; the clock tower once the exam is close and progress lags
-    scene: boss.enraged ? STAGE.clock : SCENE.bossArena,
+    // the lord's throne hall; the same hall in a red storm once the exam is close and progress lags
+    scene: boss.enraged ? SCENE.bossArenaEnraged : SCENE.bossArena,
     enraged: boss.enraged,
     hp: left * power,
     hpMax: Math.max(1, total) * power,

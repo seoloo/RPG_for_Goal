@@ -1,7 +1,7 @@
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import type { BossStatus, Goal, TodayStatus } from '@rpg/api';
-import { collectibleImage } from '@/features/art/images';
+import { RAID_ICON, collectibleImage } from '@/features/art/images';
 import { DetoxCard } from '@/features/detox/DetoxCard';
 import type { DetoxState } from '@/features/detox/useDetox';
 import { C, F, G, outlined } from '@/features/theme/theme';
@@ -163,7 +163,7 @@ function RaidRows({ bosses }: { bosses: BossStatus[] | null }) {
     return (
       <PanelRow
         key={b.goalId}
-        icon={collectibleImage('dragon_deadline')}
+        icon={RAID_ICON}
         tone="orange"
         title={`시험의 군주 · ${b.title}`}
         side={b.daysLeft > 0 ? `시험 D-${b.daysLeft}` : '시험 D-Day'}

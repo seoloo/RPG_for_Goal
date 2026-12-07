@@ -10,10 +10,7 @@ const RAGE = pulseLoop(0, 0.45, 1400);
 
 const SLASH_ANGLES = ['-20deg', '35deg', '-70deg'] as const;
 
-/**
- * The exam lord's art faces right; every other foe faces left, toward the hero.
- * Mirrored so the lord faces the hero too.
- */
+/** The exam lord (raid boss) stands bigger, with regalia behind and in front of him. */
 const isLord = (foe: Foe) => foe.kind === 'raid';
 
 /** Box the boss stands in (shared with BossArena's layout). */
@@ -45,7 +42,6 @@ export function BossFigure({
 }) {
   const fade = (v: Animated.Value) => v.interpolate({ inputRange: [0, 0.15, 1], outputRange: [0, 1, 0] });
   const lord = isLord(foe);
-  const flip = lord ? styles.mirror : null;
   return (
     <LoopView loop={fighting ? BOB_FIGHT : BOB_REST} running={running} style={lord ? LORD_BOX : BOSS_BOX}>
       <Animated.View
@@ -60,16 +56,17 @@ export function BossFigure({
           },
         ]}
       >
-        {lord ? <LordAuraBack image={foe.image} mirror enraged={foe.enraged} running={running} /> : null}
-        <Image source={foe.image} style={[styles.fill, flip]} resizeMode="contain" accessibilityLabel={foe.name} />
-        {foe.enraged ? (
+        {lord ? <LordAuraBack image={foe.image} enraged={foe.enraged} running={running} /> : null}
+        <Image source={foe.image} style={styles.fill} resizeMode="contain" accessibilityLabel={foe.name} />
+        {/* the lord's enraged art is already red; a red wash would hide its detail */}
+        {foe.enraged && !lord ? (
           <LoopView loop={RAGE} running={running} style={styles.overlay}>
-            <Image source={foe.image} style={[styles.fill, flip, { tintColor: '#dc2626' }]} resizeMode="contain" />
+            <Image source={foe.image} style={[styles.fill, { tintColor: '#dc2626' }]} resizeMode="contain" />
           </LoopView>
         ) : null}
         <Animated.Image
           source={foe.image}
-          style={[styles.overlay, flip, { tintColor: '#fff', opacity: Animated.multiply(white, 0.8) }]}
+          style={[styles.overlay, { tintColor: '#fff', opacity: Animated.multiply(white, 0.8) }]}
           resizeMode="contain"
         />
         {lord ? <LordAuraFront enraged={foe.enraged} running={running} /> : null}
@@ -108,7 +105,6 @@ export function BossFigure({
 /** The beaten foe is flung up and away, flashing white. */
 export function FallingFoe({ foe, t }: { foe: Foe; t: Animated.Value }) {
   const lord = isLord(foe);
-  const flip = lord ? styles.mirror : null;
   return (
     <Animated.View
       pointerEvents="none"
@@ -125,12 +121,11 @@ export function FallingFoe({ foe, t }: { foe: Foe; t: Animated.Value }) {
         },
       ]}
     >
-      <Image source={foe.image} style={[styles.fill, flip]} resizeMode="contain" />
+      <Image source={foe.image} style={styles.fill} resizeMode="contain" />
       <Animated.Image
         source={foe.image}
         style={[
           styles.overlay,
-          flip,
           { tintColor: '#fff', opacity: t.interpolate({ inputRange: [0, 0.35], outputRange: [0.9, 0], extrapolate: 'clamp' }) },
         ]}
         resizeMode="contain"
@@ -141,7 +136,6 @@ export function FallingFoe({ foe, t }: { foe: Foe; t: Animated.Value }) {
 
 const styles = StyleSheet.create({
   fill: { width: '100%', height: '100%' },
-  mirror: { transform: [{ scaleX: -1 }] },
   overlay: { position: 'absolute', left: 0, top: 0, width: '100%', height: '100%' },
   slash: { position: 'absolute', left: '5%', top: '5%', width: '90%', height: '90%' },
   spark: { position: 'absolute', left: '22%', top: '18%', width: '56%', height: '56%', tintColor: '#fde047' },
