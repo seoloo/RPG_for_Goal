@@ -48,6 +48,11 @@ export const BALANCE = {
   detoxMaxMinutes: 1440,
   detoxDamagePerMinute: 2,
 
+  // reading mode: goal-free, no risk; each full block read pays XP right away
+  readingBlockMinutes: 10,
+  readingXpPerBlock: 15,
+  readingDailyBlockCap: 18,
+
   // study videos: YouTube titles matching the player's keywords (PC only)
   studyVideoDailyCapMinutes: 120,
   studyKeywordMax: 30,

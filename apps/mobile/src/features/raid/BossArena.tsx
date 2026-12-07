@@ -14,7 +14,7 @@ import { C, F, G, outlined } from '@/features/theme/theme';
 import { ArenaHud } from './ArenaHud';
 import { BossFigure, FallingFoe } from './BossFigure';
 import { DamageNumbers } from './DamageNumbers';
-import { ModeButtons } from './ModeButtons';
+import { ModeButtons, type Modes } from './ModeButtons';
 import { SkillBar } from './SkillBar';
 import type { RaidView } from './raidModel';
 import { useBossTaunts } from './useBossTaunts';
@@ -54,18 +54,15 @@ export function BossArena({
   view,
   fighting,
   companions,
-  onPowerSave,
-  onRead,
+  modes,
 }: {
   character: CharacterState;
   progress: LevelProgress;
   view: RaidView;
   fighting: boolean;
   companions: CompanionInfo[];
-  /** shown while studying: dims the screen at once */
-  onPowerSave?: () => void;
-  /** shown while studying: opens reading mode */
-  onRead?: () => void;
+  /** power save and reading buttons (bottom-right) */
+  modes?: Modes;
 }) {
   const running = useIsFocused();
   const [width, setWidth] = useState(0);
@@ -83,7 +80,7 @@ export function BossArena({
   });
   const idle = useHeroIdle(running && !fighting);
 
-  const mood: SceneMood = !fighting ? 'calm' : front?.kind === 'raid' ? 'arena' : 'dungeon';
+  const mood: SceneMood = !fighting ? 'calm' : front?.kind === 'raid' || front?.kind === 'reading' ? 'arena' : 'dungeon';
   // The foe's own stage, also while resting (it waits there); the study room once nothing is left today.
   const background = front?.scene ?? SCENE.library;
   const heroImage = useLook(character.heroId, character.level).image;
@@ -239,7 +236,7 @@ export function BossArena({
       <View style={styles.skills} pointerEvents="none">
         <SkillBar skills={d.skills} level={character.level} cooldowns={d.cooldowns} running={running} />
       </View>
-      {fighting ? <ModeButtons onRead={onRead} onPowerSave={onPowerSave} /> : null}
+      {modes ? <ModeButtons {...modes} /> : null}
 
       <View style={styles.bottom} pointerEvents="box-none">
         {hint ? (

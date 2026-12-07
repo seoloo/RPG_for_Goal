@@ -30,9 +30,13 @@ export function PowerSaveScreen({ visible, view, onWake }: { visible: boolean; v
     <Modal visible transparent={false} animationType="none" onRequestClose={onWake}>
       <Pressable style={styles.root} onPress={onWake} accessibilityRole="button" accessibilityLabel="절전 모드 해제">
         <View style={[styles.body, { transform: [{ translateX: drift.x }, { translateY: drift.y }] }]}>
-          <Text style={styles.mode}>🌙 절전 모드 · 공부 시간은 계속 기록됩니다</Text>
+          <Text style={styles.mode}>🌙 절전 모드 · {view.readingMinutes !== null ? '독서' : '공부'} 시간은 계속 기록됩니다</Text>
           <Text style={styles.clock}>{clock(now)}</Text>
-          <Text style={styles.studied}>오늘 공부 {formatMinutes(view.today.studiedMinutes)}</Text>
+          <Text style={styles.studied}>
+            {view.readingMinutes !== null
+              ? `오늘 독서 ${formatMinutes(view.readingMinutes)}`
+              : `오늘 공부 ${formatMinutes(view.today.studiedMinutes)}`}
+          </Text>
           {foe ? (
             <View style={styles.foe}>
               <Text style={styles.foeName} numberOfLines={1}>

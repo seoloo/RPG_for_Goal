@@ -11,6 +11,7 @@ import { createBossRepository } from './repositories/bosses';
 import { createPushRepository } from './repositories/push';
 import { createDetoxRepository } from './repositories/detox';
 import { createHeroRepository } from './repositories/heroes';
+import { createReadingRepository } from './repositories/reading';
 import { createChunkedStorage, type SecureStorage } from './storage';
 
 export interface ApiConfig {
@@ -54,6 +55,7 @@ export function createApi(config: ApiConfig) {
     push: createPushRepository(sb),
     detox: createDetoxRepository(sb),
     heroes: createHeroRepository(sb),
+    reading: createReadingRepository(sb),
   };
 }
 

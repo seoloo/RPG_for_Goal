@@ -10,6 +10,7 @@ const LABELS: Readonly<Record<string, string>> = {
   agent_missing_detox: '디톡스 중 PC 감시 중단',
   death: '사망',
   boss_defeated: '보스 처치',
+  reading: '독서',
   correction: '오류 보정',
   reset: '리셋',
 };

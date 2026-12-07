@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { usePowerSaveDelay } from './powerSetting';
 
 /**
- * Idle-game "power save": the screen has to stay on for the study heartbeat
+ * Idle-game "power save": the screen has to stay on for the study (or reading) heartbeat
  * (iOS stops JS in the background), so during a long session the animated
  * raid is swapped for a still, mostly black screen. Any touch wakes it up.
  * It comes up on its own after the delay set in the character tab (or never),

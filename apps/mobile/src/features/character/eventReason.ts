@@ -51,6 +51,8 @@ export function eventReason(e: StatEvent): string | null {
         missed > 0 ? ` (${formatMinutes(missed)} 부족)` : ''
       }`;
     }
+    case 'reading':
+      return `독서 모드 ${BALANCE.readingBlockMinutes}분 · 하루 최대 ${BALANCE.readingDailyBlockCap}번`;
     case 'boss_defeated':
       return d?.goalTitle ? `'${d.goalTitle}' 보스 처치` : null;
     case 'death':

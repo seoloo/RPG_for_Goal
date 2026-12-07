@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
-import type { BossStatus, TodayStatus } from '@rpg/api';
+import type { BossStatus, ReadingStatus, TodayStatus } from '@rpg/api';
 import { raidView, type RaidView } from './raidModel';
+import { readingView } from './readingFoe';
 
 /** Never predict further than this past the last server value. */
 const MAX_PREDICT_S = 90;
@@ -28,6 +29,7 @@ export function useRaidClock({
   activeGoalId,
   focusGoalId,
   level,
+  reading = null,
 }: {
   today: TodayStatus | null;
   todayFetchedAt: number;
@@ -37,13 +39,17 @@ export function useRaidClock({
   /** goal whose bosses are shown (the session's while fighting) */
   focusGoalId: string | null;
   level: number;
+  /** a running reading (reading mode), with when it was last fetched */
+  reading?: { status: ReadingStatus; fetchedAt: number } | null;
 }): RaidView {
   const [now, setNow] = useState(() => Date.now());
-  const fighting = activeGoalId !== null;
+  const readingId = reading?.status.session?.id ?? null;
+  const fighting = activeGoalId !== null || readingId !== null;
 
-  // When the current fight began on this device: time before it was not study time.
-  const fight = useRef<{ goal: string | null; at: number }>({ goal: null, at: 0 });
-  if (fight.current.goal !== activeGoalId) fight.current = { goal: activeGoalId, at: Date.now() };
+  // When the current fight began on this device: time before it was not study (or reading) time.
+  const fightId = readingId !== null ? `reading:${readingId}` : activeGoalId;
+  const fight = useRef<{ id: string | null; at: number }>({ id: null, at: 0 });
+  if (fight.current.id !== fightId) fight.current = { id: fightId, at: Date.now() };
   const fightStart = fight.current.at;
 
   useEffect(() => {
@@ -52,7 +58,7 @@ export function useRaidClock({
     return () => clearInterval(timer);
   }, [fighting]);
 
-  const view = raidView(
+  const raid = raidView(
     today,
     bosses,
     {
@@ -63,6 +69,10 @@ export function useRaidClock({
     },
     level,
   );
+  const view =
+    reading && readingId !== null
+      ? readingView(raid, reading.status, since(reading.fetchedAt, fightStart, now))
+      : raid;
 
   // Lowest HP shown so far per foe, for the foe's current max HP. A new max (a
   // bigger exam plan, a goal added for today, a level-up's power) starts over:

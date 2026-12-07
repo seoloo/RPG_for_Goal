@@ -4,8 +4,8 @@ import { formatDamage, type Foe, type FoeKind } from './raidModel';
 import { BossChat } from './BossChat';
 import { TrailBar } from './TrailBar';
 
-const TAG: Readonly<Record<FoeKind, string>> = { daily: 'BOSS', raid: 'RAID', overtime: 'EXTRA' };
-const BAR: Readonly<Record<FoeKind, string>> = { daily: C.hp, raid: C.purple, overtime: C.orange };
+const TAG: Readonly<Record<FoeKind, string>> = { daily: 'BOSS', raid: 'RAID', overtime: 'EXTRA', reading: 'READ' };
+const BAR: Readonly<Record<FoeKind, string>> = { daily: C.hp, raid: C.purple, overtime: C.orange, reading: C.blue };
 
 /** Space the side rails take on each edge; the nameplate sits between them. */
 export const RAIL_SPACE = G.edge + G.cell + G.edge;
@@ -26,7 +26,7 @@ export function ArenaHud({
     <View style={styles.root} pointerEvents="none">
       <View style={styles.plate}>
         <View style={styles.nameLine}>
-          <Text style={[styles.tag, front.kind === 'raid' ? styles.tagRaid : null]}>{TAG[front.kind]}</Text>
+          <Text style={[styles.tag, front.kind === 'raid' || front.kind === 'reading' ? styles.tagRaid : null]}>{TAG[front.kind]}</Text>
           <Text style={[styles.name, front.enraged ? styles.rage : null]} numberOfLines={1}>
             {front.enraged ? '⚠ ' : ''}
             {front.name}

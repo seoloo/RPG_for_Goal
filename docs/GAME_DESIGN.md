@@ -292,10 +292,8 @@ PC 감시 앱의 토큰을 Windows 자격 증명 관리자에서 꺼내 쓰거�
   화면으로 바뀐다. 자동 절전 시간은 캐릭터 탭에서 끄기(기본)·30초·1분·3분·5분 중에 고르며 기기에만 저장된다. 전투 화면을
   아예 내려서 애니메이션이 하나도 돌지 않고, 시계·오늘 공부 시간·보스 HP만 1초마다 갱신한다. 화면은 켜져 있으므로
   heartbeat는 계속 나간다(10장 제약: iOS는 백그라운드에서 JS가 멈춘다). 터치하면 전투 화면으로 돌아온다.
-- **독서 모드**(2026-12-07): 공부 중 전투 화면 오른쪽 아래 📖 버튼으로 연다. 종이책을 읽는 동안 쓰는 검은 타이머
-  화면으로, 연 뒤로 흐른 시간과 그 목표의 오늘 공부·오늘 합계를 보여 준다. 공부 세션은 그대로 돌아가므로 규칙도
-  같다(화면을 켜 둔 동안만 인정, 딴짓 감점 그대로). 책장을 넘기다 닿아도 닫히지 않게 "전투 화면"·"독서 끝" 버튼으로만
-  나간다. "독서 끝"은 공부 세션을 끝낸다.
+- **모드 버튼**: 전투 화면 오른쪽 아래에 늘 [🌙 절전] [📖 독서]가 있다. 절전은 공부·독서 중에만 눌린다.
+  독서는 공부 중이 아닐 때 시작하고, 독서 중에는 같은 자리가 "📖 독서 끝"이 된다(12장).
 - **발열 기준**: 계속 도는 배경 움직임(숨쉬기, 불빛, 먼지, 동료, 스킬 쿨다운, HP 막대)은 웹에서 CSS 애니메이션으로만
   만든다(`scene/LoopView.tsx`). JS가 매 프레임 깨어나는 Animated 루프는 타격처럼 짧은 연출에만 쓴다.
 
@@ -338,3 +336,24 @@ cron이 오래 멈췄을 때뿐이다. 실패 확정 상태는 홈 화면의 오
 서버: `public.detox_sessions`, `public.start_detox`, `public.extend_detox`, `public.get_detox`,
 `public.get_detox_week`, `app_private.detox_overlapping`. 화면: `apps/mobile/src/features/detox/`,
 `apps/desktop/src/detox/DetoxPanel.tsx`.
+
+## 12. 독서 모드 (2026-12-07)
+
+목표와 상관없이 읽은 만큼 쌓이는 모드. 공부 약속(정해 둔 시간을 깎아 내리는 보스)과 반대로 **0분부터 시작해
+읽은 시간만큼 시험의 군주를 공격**하고, 10분을 채울 때마다 군주가 한 번 쓰러지며 그 자리에서 XP를 받는다.
+위험이 없으므로(실패 감점 없음) 공부보다 적게 준다.
+
+| 항목 | 값 |
+| --- | --- |
+| 블록 | 독서 10분(`reading_block_minutes`)마다 +15 XP(`reading_xp_per_block`), 정산을 기다리지 않고 바로 지급 |
+| 하루 상한 | 18블록(`reading_daily_block_cap`) = 3시간 = 270 XP. 넘겨 읽은 시간도 기록은 되지만 XP는 없음 |
+| 비교 | 1시간 독서 90 XP · 1시간 공부 약속 성공 220 XP(실패하면 HP 감점) · 3시간 약속 900 XP |
+| 시간 인정 | 공부 세션과 같다: 1분마다 heartbeat, 3분 넘게 끊긴 틈은 인정 안 함, 10분 넘게 소식 없으면 서버가 닫음 |
+| 공부와 관계 | 동시에 못 한다. 독서 중 공부 시작 거절(55000), 공부 중 독서 시작 거절. 공부 시간·할당량에는 들어가지 않음 |
+| 딴짓 | 독서 중 딴짓 앱은 공부 중과 같이 분당 -2 HP(`distraction_in_session`) |
+| 화면 | 시험의 군주가 독서 10분을 HP로 들고 서서, 남은 시간이 줄어든다. 캡션에 오늘 독서 합계와 다음 XP까지 남은 분 |
+| 기록 | HP·XP 기록에 `reading`(+15 XP) |
+
+서버: `public.reading_sessions`, `public.start_reading`, `public.reading_heartbeat`, `public.end_reading`,
+`public.get_reading`, `app_private.credit_reading`. 화면: `apps/mobile/src/features/reading/useReading.ts`,
+`apps/mobile/src/features/raid/readingFoe.ts`.

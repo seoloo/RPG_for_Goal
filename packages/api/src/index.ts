@@ -17,3 +17,4 @@ export type { PushSubscriptionInput } from './repositories/push';
 export type { BlockingState, HardMode, StudyKeywords } from './repositories/activity';
 export type { Detox, DetoxWeek } from './repositories/detox';
 export type { Hero, HeroRoster } from './repositories/heroes';
+export type { Reading, ReadingStatus } from './repositories/reading';

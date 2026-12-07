@@ -16,7 +16,7 @@ const OVERTIME_FOES = 8;
  */
 export const LORD_RAGE_MINUTES = 20;
 
-export type FoeKind = 'daily' | 'raid' | 'overtime';
+export type FoeKind = 'daily' | 'raid' | 'overtime' | 'reading';
 
 export interface Foe {
   /** stable id: when the front foe's key changes mid-fight, the last one fell */
@@ -34,6 +34,8 @@ export interface Foe {
   /** display HP (study seconds x power) */
   hp: number;
   hpMax: number;
+  /** banner when it falls mid-fight, if not the kind's default */
+  fallLine?: string;
 }
 
 export interface RaidView {
@@ -50,6 +52,8 @@ export interface RaidView {
   today: { studiedMinutes: number; remainingMinutes: number; slackMinutes: number | null; goalTitle: string | null };
   raidDaysLeft: number | null;
   raidEnraged: boolean;
+  /** today's reading so far while reading (see readingView), else null */
+  readingMinutes: number | null;
 }
 
 export interface RaidClock {
@@ -156,6 +160,7 @@ export function raidView(
     },
     raidDaysLeft: boss ? boss.daysLeft : null,
     raidEnraged: boss?.enraged ?? false,
+    readingMinutes: null,
   };
 
   if (goals.length > 0 && !cleared && today) {

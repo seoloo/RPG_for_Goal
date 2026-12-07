@@ -1,20 +1,43 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { C, G, outlined } from '@/features/theme/theme';
 
-/** Bottom-right of the arena while studying: reading mode and power save. */
-export function ModeButtons({ onRead, onPowerSave }: { onRead?: () => void; onPowerSave?: () => void }) {
+export interface Modes {
+  /** reading mode is running */
+  reading: boolean;
+  /** reading can start (not studying, not busy) */
+  canRead: boolean;
+  /** starts reading, or ends it while reading */
+  onRead: () => void;
+  /** power save has something to keep running (a study session or a reading) */
+  canSleep: boolean;
+  onPowerSave: () => void;
+}
+
+/** Bottom-right of the arena, always there: power save, then reading mode. */
+export function ModeButtons({ reading, canRead, onRead, canSleep, onPowerSave }: Modes) {
+  const readOn = reading || canRead;
   return (
     <View style={styles.row}>
-      {onRead ? (
-        <Pressable accessibilityRole="button" accessibilityLabel="독서 모드" onPress={onRead} style={styles.mode}>
-          <Text style={styles.text}>📖 독서</Text>
-        </Pressable>
-      ) : null}
-      {onPowerSave ? (
-        <Pressable accessibilityRole="button" accessibilityLabel="절전 모드" onPress={onPowerSave} style={styles.mode}>
-          <Text style={styles.text}>🌙 절전</Text>
-        </Pressable>
-      ) : null}
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel="절전 모드"
+        accessibilityState={{ disabled: !canSleep }}
+        disabled={!canSleep}
+        onPress={onPowerSave}
+        style={[styles.mode, canSleep ? null : styles.off]}
+      >
+        <Text style={styles.text}>🌙 절전</Text>
+      </Pressable>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={reading ? '독서 끝' : '독서 모드'}
+        accessibilityState={{ disabled: !readOn }}
+        disabled={!readOn}
+        onPress={onRead}
+        style={[styles.mode, reading ? styles.on : null, readOn ? null : styles.off]}
+      >
+        <Text style={styles.text}>{reading ? '📖 독서 끝' : '📖 독서'}</Text>
+      </Pressable>
     </View>
   );
 }
@@ -30,5 +53,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#1d1628cc',
     justifyContent: 'center',
   },
+  on: { borderColor: C.blue, backgroundColor: '#1f3346dd' },
+  off: { opacity: 0.4 },
   text: { ...outlined(12, '800'), color: C.text },
 });

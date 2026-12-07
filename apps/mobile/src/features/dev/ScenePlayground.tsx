@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { HERO_IDS, levelForXp, levelProgress, maxHpForLevel, xpAtLevelStart, type CharacterState } from '@rpg/core';
-import type { BossStatus, CollectionEntry, Goal, TodayStatus } from '@rpg/api';
+import { BALANCE, HERO_IDS, levelForXp, levelProgress, maxHpForLevel, xpAtLevelStart, type CharacterState } from '@rpg/core';
+import type { BossStatus, CollectionEntry, Goal, ReadingStatus, TodayStatus } from '@rpg/api';
 import { MilestoneOverlay } from '@/features/character/MilestoneOverlay';
 import type { ShownMilestone } from '@/features/character/useMilestones';
 import { companionSlots, pickCompanions } from '@/features/collection/companion';
@@ -9,7 +9,6 @@ import type { DetoxState } from '@/features/detox/useDetox';
 import { HomeHud } from '@/features/home/HomeHud';
 import { HomePanel, type PanelTab } from '@/features/home/HomePanel';
 import { PowerSaveScreen } from '@/features/power/PowerSaveScreen';
-import { ReadingScreen } from '@/features/reading/ReadingScreen';
 import { usePowerSave } from '@/features/power/usePowerSave';
 import { BossArena } from '@/features/raid/BossArena';
 import { useRaidClock } from '@/features/raid/useRaidClock';
@@ -98,6 +97,10 @@ export function ScenePlayground() {
   const [milestone, setMilestone] = useState<ShownMilestone | null>(null);
   const [reveal, setReveal] = useState<Reveal | null>(null);
   const [tab, setTab] = useState<PanelTab>('today');
+  // fake reading: seconds of this reading, earlier reading today, when last "fetched"
+  const [reading, setReading] = useState<{ read: number; before: number; at: number } | null>(null);
+  const readBy = (seconds: number) =>
+    setReading((r) => (r ? { ...r, read: r.read + seconds, at: Date.now() } : r));
 
   const credit = (minutes: number) => {
     setStudied((m) => m + minutes);
@@ -109,6 +112,21 @@ export function ScenePlayground() {
     const timer = setInterval(() => credit(1), HEARTBEAT_MS);
     return () => clearInterval(timer);
   }, [fighting]);
+
+  const readingOn = reading !== null;
+  useEffect(() => {
+    if (!readingOn) return;
+    const timer = setInterval(() => readBy(60), HEARTBEAT_MS);
+    return () => clearInterval(timer);
+  }, [readingOn]);
+  const blockS = BALANCE.readingBlockMinutes * 60;
+  const readingStatus: ReadingStatus | null = reading
+    ? {
+        session: { id: 'dev-reading', startedAt: '2026-12-01T00:00:00Z', creditedSeconds: reading.read },
+        todayBlocks: Math.min(BALANCE.readingDailyBlockCap, Math.floor((reading.before + reading.read) / blockS)),
+        todaySeconds: reading.before + reading.read,
+      }
+    : null;
 
   const today: TodayStatus = {
     localDay: '2026-12-01',
@@ -138,13 +156,12 @@ export function ScenePlayground() {
     activeGoalId: fighting ? 'dev-goal' : null,
     focusGoalId: 'dev-goal',
     level,
+    reading: readingStatus && reading ? { status: readingStatus, fetchedAt: reading.at } : null,
   });
   const character = characterAt(level, hp, heroId);
   const progress = levelProgress(character.xpTotal);
   const companions = useMemo(() => pickCompanions(FAKE_COLLECTION, companionSlots(level)), [level]);
-  const power = usePowerSave(fighting);
-  const [readingAt, setReadingAt] = useState<number | null>(null);
-  if (!fighting && readingAt !== null) setReadingAt(null);
+  const power = usePowerSave(fighting || readingOn);
 
   return (
     <View
@@ -156,15 +173,20 @@ export function ScenePlayground() {
     >
       <HomeHud character={character} progress={progress} studiedToday={studied} safeTop={0} />
       <View style={styles.arena}>
-        {power.asleep || readingAt !== null ? null : (
+        {power.asleep ? null : (
           <BossArena
             character={character}
             progress={progress}
             view={raid}
-            fighting={fighting}
+            fighting={fighting || readingOn}
             companions={companions}
-            onPowerSave={power.sleep}
-            onRead={() => setReadingAt(Date.now())}
+            modes={{
+              reading: readingOn,
+              canRead: !fighting,
+              onRead: () => setReading((r) => (r ? null : { read: 0, before: 0, at: Date.now() })),
+              canSleep: fighting || readingOn,
+              onPowerSave: power.sleep,
+            }}
           />
         )}
       </View>
@@ -182,18 +204,10 @@ export function ScenePlayground() {
           onSelect={() => {}}
           onStart={() => setFighting(true)}
           onEnd={() => setFighting(false)}
+          reading={readingOn}
           errors={[]}
         />
       </View>
-      {readingAt !== null ? (
-        <ReadingScreen
-          startedAt={readingAt}
-          goal={{ title: '정보처리기사', studiedMinutes: studied, targetMinutes: TARGET_MIN }}
-          todayMinutes={studied}
-          onExit={() => setReadingAt(null)}
-          onEnd={() => setFighting(false)}
-        />
-      ) : null}
       <ScrollView style={styles.devBox} contentContainerStyle={styles.panel}>
         <Text style={styles.info}>
           {fighting ? '공부 중' : '쉬는 중'} · 오늘 {studied}/{TARGET_MIN}분 · Lv.{level} (xp {levelForXp(character.xpTotal)})
@@ -218,6 +232,8 @@ export function ScenePlayground() {
           <Btn label="리셋 연출" onPress={() => setMilestone({ milestone: { kind: 'death', times: 1, level: 1 }, xpLost: 5200, reset: true, heroId })} />
           <Btn label="정산 연출" onPress={() => setReveal(FAKE_REVEAL)} />
           <Btn label="절전 모드" onPress={power.sleep} />
+          <Btn label="독서 +5분" onPress={() => readBy(300)} />
+          <Btn label="독서 상한 직전" onPress={() => setReading((r) => (r ? { ...r, before: 17 * blockS - r.read + 540, at: Date.now() } : r))} />
         </View>
       </ScrollView>
       <PowerSaveScreen visible={power.asleep} view={raid} onWake={power.wake} />

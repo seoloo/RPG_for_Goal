@@ -10,8 +10,8 @@ const RAGE = pulseLoop(0, 0.45, 1400);
 
 const SLASH_ANGLES = ['-20deg', '35deg', '-70deg'] as const;
 
-/** The exam lord (raid boss) stands bigger, with regalia behind and in front of him. */
-const isLord = (foe: Foe) => foe.kind === 'raid';
+/** The exam lord (raid boss, also the reading foe) stands bigger, with regalia behind and in front of him. */
+const isLord = (foe: Foe) => foe.kind === 'raid' || foe.kind === 'reading';
 
 /** Box the boss stands in: centred at 63% of the width, feet at 86% of the height. */
 const BOX = { centerX: 63, bottom: 86, width: 52, height: 48 } as const;

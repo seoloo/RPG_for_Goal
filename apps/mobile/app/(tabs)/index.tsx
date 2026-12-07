@@ -15,7 +15,7 @@ import { PowerSaveScreen } from '@/features/power/PowerSaveScreen';
 import { usePowerSave } from '@/features/power/usePowerSave';
 import { BossArena } from '@/features/raid/BossArena';
 import { useRaidClock } from '@/features/raid/useRaidClock';
-import { ReadingScreen } from '@/features/reading/ReadingScreen';
+import { useReading } from '@/features/reading/useReading';
 import { SettlementReveal } from '@/features/reveal/SettlementReveal';
 import { useSettlementReveal } from '@/features/reveal/useSettlementReveal';
 import { pickGoal } from '@/features/session/pickGoal';
@@ -41,6 +41,9 @@ export default function HomeScreen() {
   const today = useTodayStatus();
   const detox = useDetox();
   const fighting = session.sessionId !== null;
+  // Reading mode: goal-free, pays XP per 10 minutes read; the character reloads when a block is paid.
+  const reading = useReading(() => void refresh());
+  const busy = fighting || reading.reading;
   const bosses = useBosses(fighting ? LIVE_REFRESH_MS : undefined);
   const { goals, resting, error: goalsError } = useActiveGoals(today.status?.localDay);
   // Back from the boss tab, the goal screen or the collection: a goal, boss or hero may have just changed.
@@ -67,13 +70,9 @@ export default function HomeScreen() {
     activeGoalId: fighting ? session.goalId : null,
     focusGoalId,
     level,
+    reading: reading.status ? { status: reading.status, fetchedAt: reading.fetchedAt } : null,
   });
-  const power = usePowerSave(fighting);
-  // Reading mode: a dark timer over a running session (the session itself is unchanged).
-  const [readingAt, setReadingAt] = useState<number | null>(null);
-  const reading = fighting && readingAt !== null;
-  if (!fighting && readingAt !== null) setReadingAt(null);
-  const readingGoal = today.status?.goals.find((g) => g.goalId === session.goalId) ?? null;
+  const power = usePowerSave(busy);
   const insets = useSafeAreaInsets();
   const [rootHeight, setRootHeight] = useState(0);
   // measured, since on the web the top gap comes from CSS env()
@@ -103,15 +102,21 @@ export default function HomeScreen() {
 
       <View style={styles.field}>
         {/* Power save unmounts the raid: nothing animates or repaints under the black screen. */}
-        {power.asleep || reading || !character || !progress ? null : (
+        {power.asleep || !character || !progress ? null : (
           <BossArena
             character={character}
             progress={progress}
             view={raid}
-            fighting={fighting}
+            fighting={busy}
             companions={companions}
-            onPowerSave={power.sleep}
-            onRead={() => setReadingAt(Date.now())}
+            modes={{
+              reading: reading.reading,
+              canRead: !fighting && !reading.busy,
+              onRead: () =>
+                void (reading.reading ? reading.end().then(() => Promise.all([refresh(), today.refresh()])) : reading.start()),
+              canSleep: busy,
+              onPowerSave: power.sleep,
+            }}
           />
         )}
       </View>
@@ -130,23 +135,12 @@ export default function HomeScreen() {
           onSelect={setPicked}
           onStart={(id) => void session.start(id).then(() => Promise.all([today.refresh(), bosses.refresh()]))}
           onEnd={() => void session.end().then(() => Promise.all([refresh(), today.refresh(), bosses.refresh()]))}
-          errors={[session.error, goalsError, today.error]}
+          reading={reading.reading}
+          errors={[session.error, reading.error, goalsError, today.error]}
         />
       </View>
 
-      <PowerSaveScreen visible={power.asleep && !reading} view={raid} onWake={power.wake} />
-      {reading && readingAt !== null ? (
-        <ReadingScreen
-          startedAt={readingAt}
-          goal={readingGoal}
-          todayMinutes={raid.today.studiedMinutes}
-          onExit={() => setReadingAt(null)}
-          onEnd={() => {
-            setReadingAt(null);
-            void session.end().then(() => Promise.all([refresh(), today.refresh(), bosses.refresh()]));
-          }}
-        />
-      ) : null}
+      <PowerSaveScreen visible={power.asleep} view={raid} onWake={power.wake} />
 
       {/* One full-screen scene at a time: the night's results first, then level-up / death. */}
       <SettlementReveal reveal={reveal.reveal} onClose={reveal.dismiss} />

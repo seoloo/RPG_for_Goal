@@ -33,6 +33,8 @@ interface Props {
   onSelect: (goalId: string) => void;
   onStart: (goalId: string) => void;
   onEnd: () => void;
+  /** reading mode is running: studying cannot start */
+  reading?: boolean;
   errors: (string | null)[];
 }
 
@@ -70,7 +72,7 @@ export function HomePanel(props: Props) {
   );
 }
 
-function TodayRows({ goals, resting, today, bosses, activeGoalId, selectedGoalId, onSelect, onStart, onEnd }: Props) {
+function TodayRows({ goals, resting, today, bosses, activeGoalId, selectedGoalId, onSelect, onStart, onEnd, reading }: Props) {
   const router = useRouter();
   if (goals.length === 0) {
     return (
@@ -113,7 +115,7 @@ function TodayRows({ goals, resting, today, bosses, activeGoalId, selectedGoalId
               active ? (
                 <GameButton label="공부" sub="종료" tone="red" onPress={onEnd} />
               ) : (
-                <GameButton label="공부" sub="시작" tone="green" disabled={fighting} onPress={() => onStart(g.id)} />
+                <GameButton label="공부" sub="시작" tone="green" disabled={fighting || reading} onPress={() => onStart(g.id)} />
               )
             }
           />
@@ -126,6 +128,7 @@ function TodayRows({ goals, resting, today, bosses, activeGoalId, selectedGoalId
           </Text>
         </View>
       ) : null}
+      {reading ? <Text style={styles.line}>📖 독서 중에는 공부를 시작할 수 없어요. 독서를 끝내면 시작할 수 있어요.</Text> : null}
       {today ? <DayLine today={today} /> : null}
       <GoalsLink resting={resting} />
     </>

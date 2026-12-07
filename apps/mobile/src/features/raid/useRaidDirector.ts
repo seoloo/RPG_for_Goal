@@ -253,7 +253,10 @@ export function useRaidDirector({
       Animated.timing(leave, { toValue: 1, duration: 1100, easing: Easing.out(Easing.quad), useNativeDriver: NATIVE }).start(
         () => setFallen(null),
       );
-      setBanner(prev.kind === 'daily' ? '오늘의 보스 처치!' : prev.kind === 'raid' ? '시험의 군주 격파!' : '추가 전투 승리!');
+      setBanner(
+        prev.fallLine ??
+          (prev.kind === 'daily' ? '오늘의 보스 처치!' : prev.kind === 'raid' ? '시험의 군주 격파!' : '추가 전투 승리!'),
+      );
       fx.banner.fire(2200);
       setTint('#fde68a');
       fx.burst.fire(1200);
