@@ -34,7 +34,7 @@ const FAKE_BOSS: BossStatus = {
 };
 
 const FAKE_GOALS: Goal[] = [
-  { id: 'dev-goal', title: '정보처리기사', kind: 'certification', targetDate: '2026-12-20', status: 'active', closedFrom: null },
+  { id: 'dev-goal', title: '정보처리기사', kind: 'certification', targetDate: '2026-12-20', status: 'active', closedFrom: null, pause: null },
 ];
 
 const FAKE_DETOX: DetoxState = {

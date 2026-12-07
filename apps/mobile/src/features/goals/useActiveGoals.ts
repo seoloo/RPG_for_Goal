@@ -1,12 +1,13 @@
 import { useCallback, useState } from 'react';
 import { useFocusEffect } from 'expo-router';
-import { errorText, goalOpenOn, type Goal } from '@rpg/api';
+import { errorText, goalOpenOn, goalPausedOn, type Goal } from '@rpg/api';
 import { api } from '@/lib/api';
 
 /**
  * Goals that can be worked on. With `day` (the server's game day) a goal closed
- * today is still included: it is settled today, so it can still be studied.
- * Without it, only goals that are not closed.
+ * today is still included: it is settled today, so it can still be studied; a
+ * goal resting (paused) that day is left out. Without it, only goals that are
+ * not closed.
  */
 export function useActiveGoals(day?: string) {
   const [all, setAll] = useState<Goal[]>([]);
@@ -28,6 +29,6 @@ export function useActiveGoals(day?: string) {
     }, [refresh]),
   );
 
-  const goals = all.filter((g) => (day ? goalOpenOn(g, day) : g.status === 'active'));
+  const goals = all.filter((g) => (day ? goalOpenOn(g, day) && !goalPausedOn(g, day) : g.status === 'active'));
   return { goals, error, refresh };
 }

@@ -12,6 +12,14 @@ export interface Goal {
   status: 'active' | 'achieved' | 'archived';
   /** Game day from which a closed goal no longer counts; null while open. */
   closedFrom: string | null;
+  /** The goal's latest pause, or null if it was never paused. */
+  pause: GoalPause | null;
+}
+
+/** Paused game days: from `from` up to (not including) `until`; `until` null while still paused. */
+export interface GoalPause {
+  from: string;
+  until: string | null;
 }
 
 /** One daily-time promise; the latest one with effectiveFrom <= day applies that day. */
@@ -29,6 +37,17 @@ export function goalOpenOn(goal: Goal, day: string): boolean {
   return goal.closedFrom === null || day < goal.closedFrom;
 }
 
+/** Whether the goal rests on that game day (no promise, not in today's list, not settled). */
+export function goalPausedOn(goal: Goal, day: string): boolean {
+  const p = goal.pause;
+  return p !== null && p.from <= day && (p.until === null || day < p.until);
+}
+
+/** A pause that is running or scheduled (still open): what the goal screen offers to undo. */
+export function goalPauseOpen(goal: Goal): boolean {
+  return goal.pause !== null && goal.pause.until === null;
+}
+
 interface GoalRow {
   id: string;
   title: string;
@@ -36,6 +55,12 @@ interface GoalRow {
   target_date: string | null;
   status: Goal['status'];
   closed_from: string | null;
+}
+
+interface PauseRow {
+  goal_id: string;
+  from_day: string;
+  until_day: string | null;
 }
 
 interface CommitmentRow {
@@ -49,22 +74,35 @@ const GOAL_COLUMNS = 'id, title, kind, target_date, status, closed_from';
 const GOAL_TITLE_MIN = 1;
 const GOAL_TITLE_MAX = 80;
 
-const toGoal = (r: GoalRow): Goal => ({
+const toGoal = (r: GoalRow, pause: GoalPause | null = null): Goal => ({
   id: r.id,
   title: r.title,
   kind: r.kind,
   targetDate: r.target_date,
   status: r.status,
   closedFrom: r.closed_from,
+  pause,
 });
+
+/** Latest pause per goal (by start day). */
+function latestPauses(rows: PauseRow[]): Map<string, GoalPause> {
+  const out = new Map<string, GoalPause>();
+  for (const r of rows) {
+    const prev = out.get(r.goal_id);
+    if (!prev || r.from_day >= prev.from) out.set(r.goal_id, { from: r.from_day, until: r.until_day });
+  }
+  return out;
+}
 
 export function createGoalRepository(sb: SupabaseClient) {
   return {
     async list(): Promise<Goal[]> {
-      const rows = unwrap<GoalRow[]>(
-        await sb.from('goals').select(GOAL_COLUMNS).order('created_at'),
-      );
-      return rows.map(toGoal);
+      const [rows, pauses] = await Promise.all([
+        sb.from('goals').select(GOAL_COLUMNS).order('created_at').then(unwrap<GoalRow[]>),
+        sb.from('goal_pauses').select('goal_id, from_day, until_day').then(unwrap<PauseRow[]>),
+      ]);
+      const latest = latestPauses(pauses);
+      return rows.map((r) => toGoal(r, latest.get(r.id) ?? null));
     },
 
     /** user_id is filled in by the database from the JWT. */
@@ -113,6 +151,19 @@ export function createGoalRepository(sb: SupabaseClient) {
         await sb.from('goals').update({ title: name }).eq('id', goalId).select(GOAL_COLUMNS).single(),
       );
       return toGoal(row);
+    },
+
+    /** Rests the goal from tomorrow (today's promise stays). Returns that day. */
+    async pause(goalId: string): Promise<string> {
+      return unwrap<string>(await sb.rpc('pause_goal', { p_goal: goalId }));
+    },
+
+    /**
+     * Counts the goal again from tomorrow, or cancels a pause that has not
+     * started yet (then returns today). Returns the first day it counts again.
+     */
+    async resume(goalId: string): Promise<string> {
+      return unwrap<string>(await sb.rpc('resume_goal', { p_goal: goalId }));
     },
 
     /** Passed or given up: still settled today, gone from tomorrow. Returns that day. */
