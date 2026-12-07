@@ -47,9 +47,13 @@
 
 ### 데스크톱 앱 (Tauri)
 
-- Rust는 OS 접근(포그라운드 창, 자격 증명 저장소)만 담당. 명령은 5개다. `secret_get/set/delete`는 `sb-` 접두사 키만 허용.
-  `minimize_foreground(exe, title)`는 지금 맨 앞 창의 exe와 제목이 받은 값과 정확히 같을 때만 그 창을 최소화한다
-  (길이·경로 문자·NUL 검사, 감시 앱 자신의 창은 건드리지 않음). 창을 닫거나 프로세스를 끝내는 명령은 없다.
+- Rust는 OS 접근(포그라운드 창, 자격 증명 저장소, DNS 조회)만 담당. 명령은 7개다.
+  - `secret_get/set/delete`: `sb-` 접두사 키만 허용.
+  - `minimize_foreground(exe, title)`: 지금 맨 앞 창의 exe와 제목이 받은 값과 정확히 같을 때만 그 창을 최소화한다
+    (길이·경로 문자·NUL 검사, 감시 앱 자신의 창은 건드리지 않음).
+  - `close_foreground(exe, title)`: 같은 조건에서 그 창에 닫기 요청(`WM_CLOSE`, 창의 X 버튼과 같음)을 보내고 최소화한다.
+    리셋 사이트(GAME_DESIGN 3장 "리셋")에만 쓴다. 프로세스를 강제로 끝내는 명령은 없다.
+  - `adult_filter_active()`: 인자 없음. 고정된 성인 도메인 하나를 DNS로 조회해 가족용 필터가 켜져 있는지만 돌려준다.
   `ack_offline()`은 인자가 없고, Windows 종료·로그오프·절전 직전에 "정상 오프라인" 신호를 보냈다는 확인만 받는다
   (숨은 최상위 창이 `WM_QUERYENDSESSION`/`WM_POWERBROADCAST`를 받아 최대 3.5초 기다림). 강제 종료는 신호를 못 보내므로 여전히 감점된다.
 - Capabilities에 필요한 권한만 명시 (`core:default`, `autostart:allow-enable`, `notification:allow-notify`).
@@ -82,9 +86,9 @@
 | --- | --- |
 | 기기 밖으로 나가는 데이터 | 앱 키와 시각 말고 새로 나가는 값이 있는가? 있으면 왜 꼭 필요한가? 딴짓이 아닌 앱 이름은 안 나가는가? |
 | 새 public RPC | `security definer` + `set search_path = ''` + `auth.uid()` + 받은 ID 소유권 확인 + anon revoke. 다른 사용자로 호출해 빈 결과인지 PGlite로 확인 |
+| PC 기기를 살아 있게 만드는 RPC | `last_seen_at`·`went_offline_at`을 바꾸면 먼저 `app_private.claim_agent`를 부른다 |
+| 되돌릴 수 없는 동작(리셋 등)의 판별 | 웹페이지가 정하는 값(창 제목)만으로 발동하지 않는가? 검색 결과·기사 제목으로 터지지 않는지 테스트 |
 | 새 테이블 | RLS + 본인 행 select + anon revoke + authenticated의 insert/update/delete revoke |
 | Tauri 명령 / capability | 입력 검증, 할 수 있는 일이 최소인가(닫기·종료·파일 접근 없음), 권한 하나씩만 추가 |
 | 비밀값 | 코드·로그·채팅·커밋에 안 나오는가. 비밀값은 사용자가 직접 넣는다 |
 | 화면의 오류 문구 | `errorText()`로 오류 코드만. DB 원문 없음 |
-| PC 기기를 살아 있게 만드는 RPC | `last_seen_at`·`went_offline_at`을 바꾸면 먼저 `app_private.claim_agent`를 부른다 |
-| 되돌릴 수 없는 동작(리셋 등)의 판별 | 웹페이지가 정하는 값(창 제목)만으로 발동하지 않는가? 검색 결과·기사 제목으로 터지지 않는지 테스트 |
