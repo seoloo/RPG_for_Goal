@@ -92,6 +92,7 @@ export function BossArena({
       maxHp: character.maxHp,
       raidDaysLeft: view.raidDaysLeft,
       raidEnraged: view.raidEnraged,
+      lordRaging: front?.kind === 'raid' && front.enraged && !view.raidEnraged,
       hour: new Date().getHours(),
     },
   });

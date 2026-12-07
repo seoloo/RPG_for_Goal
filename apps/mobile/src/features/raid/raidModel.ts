@@ -9,6 +9,12 @@ import { BOSS, BOSS_ENRAGED, DAILY_BOSSES, DAILY_STAGES, OVERTIME_BOSSES, SCENE,
  */
 export const OVERTIME_BOSS_MINUTES = 20;
 const OVERTIME_FOES = 8;
+/**
+ * Once the overtime foes are down the exam lord steps up; after this many more
+ * minutes of overtime it turns enraged. Display only, like the foes: no HP, no
+ * XP (the server's own rage, 7 days before a lagging exam, is separate).
+ */
+export const LORD_RAGE_MINUTES = 20;
 
 export type FoeKind = 'daily' | 'raid' | 'overtime';
 
@@ -71,6 +77,18 @@ function weekdayOf(localDay: string): number {
   const [y, m, d] = localDay.split('-').map(Number);
   if (!y || !m || !d) return 0;
   return new Date(Date.UTC(y, m - 1, d)).getUTCDay();
+}
+
+/** The lord in its enraged look, with the caption saying why. */
+function enraged(foe: Foe): Foe {
+  if (foe.enraged) return foe;
+  return {
+    ...foe,
+    caption: `분노 · ${foe.caption}`,
+    image: BOSS_ENRAGED,
+    scene: SCENE.bossArenaEnraged,
+    enraged: true,
+  };
 }
 
 function raidFoe(boss: BossStatus, clock: RaidClock, power: number): Foe {
@@ -192,7 +210,11 @@ export function raidView(
       };
     }
   }
-  return { front: raid, backdrop: null, cleared, hasGoals, power, ...facts };
+  // after the overtime foes: the lord fights in front, and rages once it has stood there long enough
+  const lordFrom = Math.min(OVERTIME_FOES, OVERTIME_BOSSES.length) * OVERTIME_BOSS_MINUTES * 60;
+  const raging = cleared && over >= lordFrom + LORD_RAGE_MINUTES * 60;
+  const front = raid && raging ? enraged(raid) : raid;
+  return { front, backdrop: null, cleared, hasGoals, power, ...facts };
 }
 
 /** 1234567 -> "1.23M", 45600 -> "45.6K" (idle-game style). */

@@ -1,6 +1,6 @@
 import { Image, StyleSheet, Text, View, type ImageSourcePropType } from 'react-native';
-import { BOSS, DAILY_BOSSES, OVERTIME_BOSSES } from '@/features/art/images';
-import { OVERTIME_BOSS_MINUTES } from '@/features/raid/raidModel';
+import { BOSS, BOSS_ENRAGED, DAILY_BOSSES, OVERTIME_BOSSES } from '@/features/art/images';
+import { LORD_RAGE_MINUTES, OVERTIME_BOSS_MINUTES } from '@/features/raid/raidModel';
 import { TileGrid } from './TileGrid';
 
 interface BossEntry {
@@ -13,7 +13,15 @@ interface BossEntry {
 
 const WEEKDAYS = ['일', '월', '화', '수', '목', '금', '토'] as const;
 
-const LORD: BossEntry[] = [{ key: 'lord', image: BOSS, name: '시험의 군주', when: '시험일 보스 · 할당량을 채우면 등장' }];
+const LORD: BossEntry[] = [
+  { key: 'lord', image: BOSS, name: '시험의 군주', when: '시험일 보스 · 추가 전투를 다 잡으면 등장' },
+  {
+    key: 'lord-enraged',
+    image: BOSS_ENRAGED,
+    name: '분노한 시험의 군주',
+    when: `등장 후 ${LORD_RAGE_MINUTES}분 더 공부하거나 시험 7일 전 진도가 늦으면`,
+  },
+];
 const DAILY: BossEntry[] = DAILY_BOSSES.map((b, i) => ({
   key: `daily-${i}`,
   image: b.image,

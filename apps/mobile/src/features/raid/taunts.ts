@@ -15,6 +15,8 @@ export interface TauntContext {
   /** days to the exam boss's deadline, null without one */
   raidDaysLeft: number | null;
   raidEnraged: boolean;
+  /** the exam lord raged after standing through the overtime (display only) */
+  lordRaging: boolean;
   /** local hour of the device, 0-23 */
   hour: number;
 }
@@ -66,6 +68,14 @@ function contextLines(c: TauntContext): string[] {
     if (d <= 7) lines.push(`D-${d}. 일주일도 안 남았어. 기적은 없어.`);
     else if (d <= 30) lines.push(`D-${d}. 남은 날보다 남은 범위가 더 많지?`, `시험까지 ${d}일. 하루에 한 번씩 기회를 버리는 중이야.`);
     else lines.push(`시험까지 ${d}일? 그 "아직 멀었다"가 널 떨어뜨려.`);
+  }
+  if (c.lordRaging) {
+    lines.push(
+      '추가 전투까지 다 버텼다고? 이제부터가 진짜다.',
+      '감히 나를 화나게 해? 오늘 밤은 못 잔다.',
+      '여기까지 온 놈은 오랜만이야. 그래서 더 짓밟고 싶어.',
+      '세 시간 넘게 버틴 건 인정. 근데 시험장은 더 길어.',
+    );
   }
   if (c.raidEnraged) lines.push('진도 늦은 거 다 보여. 시험장에서 보자.', '이 진도로는 시험 범위 절반도 못 봐.');
   if (c.hour >= 22 || c.hour < 4) lines.push(`벌써 ${c.hour}시. 오늘도 이렇게 끝나네.`, '새벽 감성으로 다짐만 하고 자겠지.');
