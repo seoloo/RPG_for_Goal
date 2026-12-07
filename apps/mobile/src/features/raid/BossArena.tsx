@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Animated, Image, Platform, Pressable, StyleSheet, Text, View, type ViewStyle } from 'react-native';
+import { Animated, Image, Platform, StyleSheet, Text, View, type ViewStyle } from 'react-native';
 import { useIsFocused } from 'expo-router';
 import { type CharacterState, type LevelProgress } from '@rpg/core';
 import { FX, RARITY_COLOR, SCENE } from '@/features/art/images';
@@ -14,6 +14,7 @@ import { C, F, G, outlined } from '@/features/theme/theme';
 import { ArenaHud } from './ArenaHud';
 import { BossFigure, FallingFoe } from './BossFigure';
 import { DamageNumbers } from './DamageNumbers';
+import { ModeButtons } from './ModeButtons';
 import { SkillBar } from './SkillBar';
 import type { RaidView } from './raidModel';
 import { useBossTaunts } from './useBossTaunts';
@@ -54,6 +55,7 @@ export function BossArena({
   fighting,
   companions,
   onPowerSave,
+  onRead,
 }: {
   character: CharacterState;
   progress: LevelProgress;
@@ -62,6 +64,8 @@ export function BossArena({
   companions: CompanionInfo[];
   /** shown while studying: dims the screen at once */
   onPowerSave?: () => void;
+  /** shown while studying: opens reading mode */
+  onRead?: () => void;
 }) {
   const running = useIsFocused();
   const [width, setWidth] = useState(0);
@@ -235,11 +239,7 @@ export function BossArena({
       <View style={styles.skills} pointerEvents="none">
         <SkillBar skills={d.skills} level={character.level} cooldowns={d.cooldowns} running={running} />
       </View>
-      {fighting && onPowerSave ? (
-        <Pressable accessibilityRole="button" accessibilityLabel="절전 모드" onPress={onPowerSave} style={styles.sleep}>
-          <Text style={styles.sleepText}>🌙 절전</Text>
-        </Pressable>
-      ) : null}
+      {fighting ? <ModeButtons onRead={onRead} onPowerSave={onPowerSave} /> : null}
 
       <View style={styles.bottom} pointerEvents="box-none">
         {hint ? (
@@ -283,17 +283,4 @@ const styles = StyleSheet.create({
   bottom: { position: 'absolute', left: G.edge, right: G.edge, bottom: G.gap, gap: G.gap },
   hint: { ...outlined(12), textAlign: 'center' },
   skills: { position: 'absolute', left: G.edge, bottom: G.gap },
-  sleep: {
-    position: 'absolute',
-    right: G.edge,
-    bottom: G.gap,
-    height: 28,
-    paddingHorizontal: 10,
-    borderRadius: 14,
-    borderWidth: 1.5,
-    borderColor: C.gold2,
-    backgroundColor: '#1d1628cc',
-    justifyContent: 'center',
-  },
-  sleepText: { ...outlined(12, '800'), color: C.text },
 });

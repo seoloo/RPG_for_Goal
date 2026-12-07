@@ -15,6 +15,7 @@ import { PowerSaveScreen } from '@/features/power/PowerSaveScreen';
 import { usePowerSave } from '@/features/power/usePowerSave';
 import { BossArena } from '@/features/raid/BossArena';
 import { useRaidClock } from '@/features/raid/useRaidClock';
+import { ReadingScreen } from '@/features/reading/ReadingScreen';
 import { SettlementReveal } from '@/features/reveal/SettlementReveal';
 import { useSettlementReveal } from '@/features/reveal/useSettlementReveal';
 import { pickGoal } from '@/features/session/pickGoal';
@@ -68,6 +69,11 @@ export default function HomeScreen() {
     level,
   });
   const power = usePowerSave(fighting);
+  // Reading mode: a dark timer over a running session (the session itself is unchanged).
+  const [readingAt, setReadingAt] = useState<number | null>(null);
+  const reading = fighting && readingAt !== null;
+  if (!fighting && readingAt !== null) setReadingAt(null);
+  const readingGoal = today.status?.goals.find((g) => g.goalId === session.goalId) ?? null;
   const insets = useSafeAreaInsets();
   const [rootHeight, setRootHeight] = useState(0);
   // measured, since on the web the top gap comes from CSS env()
@@ -97,7 +103,7 @@ export default function HomeScreen() {
 
       <View style={styles.field}>
         {/* Power save unmounts the raid: nothing animates or repaints under the black screen. */}
-        {power.asleep || !character || !progress ? null : (
+        {power.asleep || reading || !character || !progress ? null : (
           <BossArena
             character={character}
             progress={progress}
@@ -105,6 +111,7 @@ export default function HomeScreen() {
             fighting={fighting}
             companions={companions}
             onPowerSave={power.sleep}
+            onRead={() => setReadingAt(Date.now())}
           />
         )}
       </View>
@@ -127,7 +134,19 @@ export default function HomeScreen() {
         />
       </View>
 
-      <PowerSaveScreen visible={power.asleep} view={raid} onWake={power.wake} />
+      <PowerSaveScreen visible={power.asleep && !reading} view={raid} onWake={power.wake} />
+      {reading && readingAt !== null ? (
+        <ReadingScreen
+          startedAt={readingAt}
+          goal={readingGoal}
+          todayMinutes={raid.today.studiedMinutes}
+          onExit={() => setReadingAt(null)}
+          onEnd={() => {
+            setReadingAt(null);
+            void session.end().then(() => Promise.all([refresh(), today.refresh(), bosses.refresh()]));
+          }}
+        />
+      ) : null}
 
       {/* One full-screen scene at a time: the night's results first, then level-up / death. */}
       <SettlementReveal reveal={reveal.reveal} onClose={reveal.dismiss} />

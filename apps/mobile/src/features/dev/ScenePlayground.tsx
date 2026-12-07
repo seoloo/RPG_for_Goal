@@ -9,6 +9,7 @@ import type { DetoxState } from '@/features/detox/useDetox';
 import { HomeHud } from '@/features/home/HomeHud';
 import { HomePanel, type PanelTab } from '@/features/home/HomePanel';
 import { PowerSaveScreen } from '@/features/power/PowerSaveScreen';
+import { ReadingScreen } from '@/features/reading/ReadingScreen';
 import { usePowerSave } from '@/features/power/usePowerSave';
 import { BossArena } from '@/features/raid/BossArena';
 import { useRaidClock } from '@/features/raid/useRaidClock';
@@ -142,6 +143,8 @@ export function ScenePlayground() {
   const progress = levelProgress(character.xpTotal);
   const companions = useMemo(() => pickCompanions(FAKE_COLLECTION, companionSlots(level)), [level]);
   const power = usePowerSave(fighting);
+  const [readingAt, setReadingAt] = useState<number | null>(null);
+  if (!fighting && readingAt !== null) setReadingAt(null);
 
   return (
     <View
@@ -153,7 +156,7 @@ export function ScenePlayground() {
     >
       <HomeHud character={character} progress={progress} studiedToday={studied} safeTop={0} />
       <View style={styles.arena}>
-        {power.asleep ? null : (
+        {power.asleep || readingAt !== null ? null : (
           <BossArena
             character={character}
             progress={progress}
@@ -161,6 +164,7 @@ export function ScenePlayground() {
             fighting={fighting}
             companions={companions}
             onPowerSave={power.sleep}
+            onRead={() => setReadingAt(Date.now())}
           />
         )}
       </View>
@@ -181,6 +185,15 @@ export function ScenePlayground() {
           errors={[]}
         />
       </View>
+      {readingAt !== null ? (
+        <ReadingScreen
+          startedAt={readingAt}
+          goal={{ title: '정보처리기사', studiedMinutes: studied, targetMinutes: TARGET_MIN }}
+          todayMinutes={studied}
+          onExit={() => setReadingAt(null)}
+          onEnd={() => setFighting(false)}
+        />
+      ) : null}
       <ScrollView style={styles.devBox} contentContainerStyle={styles.panel}>
         <Text style={styles.info}>
           {fighting ? '공부 중' : '쉬는 중'} · 오늘 {studied}/{TARGET_MIN}분 · Lv.{level} (xp {levelForXp(character.xpTotal)})
