@@ -6,6 +6,7 @@ import { useStatEvents } from '@/features/character/useStatEvents';
 import { HardModeToggle } from '@/features/hardmode/HardModeToggle';
 import { ScreenLinks } from '@/features/menu/ScreenLinks';
 import { QuotaReminderToggle } from '@/features/notifications/QuotaReminderToggle';
+import { PowerSaveCard } from '@/features/power/PowerSaveCard';
 import { StudyKeywordsCard } from '@/features/studyVideo/StudyKeywordsCard';
 
 export default function CharacterScreen() {
@@ -23,6 +24,7 @@ export default function CharacterScreen() {
       <HardModeToggle />
       <StudyKeywordsCard />
       <QuotaReminderToggle />
+      <PowerSaveCard />
       <Text style={styles.heading}>최근 기록 (XP·HP가 바뀐 이유)</Text>
       {eventsError ? <Text style={styles.error}>{eventsError}</Text> : null}
       {events?.length === 0 ? <Text style={styles.empty}>아직 기록이 없습니다.</Text> : null}

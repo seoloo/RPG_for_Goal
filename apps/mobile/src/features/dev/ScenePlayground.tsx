@@ -157,6 +157,7 @@ export function ScenePlayground() {
             view={raid}
             fighting={fighting}
             companions={companions}
+            onPowerSave={power.sleep}
           />
         )}
       </View>
@@ -174,7 +175,6 @@ export function ScenePlayground() {
           onSelect={() => {}}
           onStart={() => setFighting(true)}
           onEnd={() => setFighting(false)}
-          onPowerSave={power.sleep}
           errors={[]}
         />
       </View>

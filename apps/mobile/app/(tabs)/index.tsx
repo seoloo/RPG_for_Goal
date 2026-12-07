@@ -104,6 +104,7 @@ export default function HomeScreen() {
             view={raid}
             fighting={fighting}
             companions={companions}
+            onPowerSave={power.sleep}
           />
         )}
       </View>
@@ -122,7 +123,6 @@ export default function HomeScreen() {
           onSelect={setPicked}
           onStart={(id) => void session.start(id).then(() => Promise.all([today.refresh(), bosses.refresh()]))}
           onEnd={() => void session.end().then(() => Promise.all([refresh(), today.refresh(), bosses.refresh()]))}
-          onPowerSave={power.sleep}
           errors={[session.error, goalsError, today.error]}
         />
       </View>

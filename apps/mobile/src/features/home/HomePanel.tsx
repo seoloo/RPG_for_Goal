@@ -33,7 +33,6 @@ interface Props {
   onSelect: (goalId: string) => void;
   onStart: (goalId: string) => void;
   onEnd: () => void;
-  onPowerSave: () => void;
   errors: (string | null)[];
 }
 
@@ -71,7 +70,7 @@ export function HomePanel(props: Props) {
   );
 }
 
-function TodayRows({ goals, resting, today, bosses, activeGoalId, selectedGoalId, onSelect, onStart, onEnd, onPowerSave }: Props) {
+function TodayRows({ goals, resting, today, bosses, activeGoalId, selectedGoalId, onSelect, onStart, onEnd }: Props) {
   const router = useRouter();
   if (goals.length === 0) {
     return (
@@ -125,7 +124,6 @@ function TodayRows({ goals, resting, today, bosses, activeGoalId, selectedGoalId
           <Text style={[styles.line, styles.flex]}>
             화면을 잠그거나 앱을 벗어난 시간은 인정되지 않아요. 딴짓 앱을 열면 HP가 깎입니다.
           </Text>
-          <GameButton label="🌙 절전" tone="plain" onPress={onPowerSave} style={styles.sleep} />
         </View>
       ) : null}
       {today ? <DayLine today={today} /> : null}
@@ -225,7 +223,6 @@ const styles = StyleSheet.create({
   warn: { color: C.accent },
   danger: { color: '#e48a86' },
   fightLine: { flexDirection: 'row', alignItems: 'center', gap: G.gap },
-  sleep: { width: 84, minHeight: 34 },
   goalsLink: { flexDirection: 'row', alignItems: 'center', gap: G.gap, paddingVertical: 4 },
   linkText: { color: C.accent, fontFamily: F.body, fontSize: 12, fontWeight: '800' },
   error: { ...outlined(11, '700'), color: '#e48a86' },
