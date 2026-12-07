@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { commitmentXp, settleGoalDay } from '@rpg/core';
 import { errorText, goalPauseOpen, goalPausedOn, type Goal } from '@rpg/api';
@@ -16,19 +16,22 @@ const CLOSED_LABEL: Readonly<Record<Goal['status'], string>> = {
 };
 
 /**
- * One goal: its promise for today and what is scheduled, plus the changes a
- * player may make (daily time, pause, close). All take effect from tomorrow;
- * today stays as promised.
+ * One goal: its promise for today and what is scheduled, its exam boss (the
+ * `boss` slot), plus the changes a player may make (daily time, pause, close).
+ * All take effect from tomorrow; today stays as promised.
  */
 export function GoalItem({
   goal,
   plan,
   localDay,
+  boss,
   onChanged,
 }: {
   goal: Goal;
   plan: GoalPlan;
   localDay: string;
+  /** the goal's exam boss: its card and plan editor, or the summon form */
+  boss?: ReactNode;
   onChanged: () => void;
 }) {
   const [panel, setPanel] = useState<Panel>('none');
@@ -99,6 +102,8 @@ export function GoalItem({
           {CLOSED_LABEL[goal.status]} · 오늘까지 정산하고 {formatDay(goal.closedFrom ?? localDay)}부터 빠집니다
         </Text>
       ) : null}
+
+      {boss}
 
       {!closing && panel === 'none' ? (
         <View style={styles.actions}>

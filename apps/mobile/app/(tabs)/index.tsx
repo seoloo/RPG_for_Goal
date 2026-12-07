@@ -41,7 +41,7 @@ export default function HomeScreen() {
   const detox = useDetox();
   const fighting = session.sessionId !== null;
   const bosses = useBosses(fighting ? LIVE_REFRESH_MS : undefined);
-  const { goals, error: goalsError } = useActiveGoals(today.status?.localDay);
+  const { goals, resting, error: goalsError } = useActiveGoals(today.status?.localDay);
   // Back from the boss tab or the goal screen: a goal or boss may have just been added.
   const refreshToday = today.refresh;
   const refreshBosses = bosses.refresh;
@@ -112,6 +112,7 @@ export default function HomeScreen() {
           tab={tab}
           onTab={setTab}
           goals={goals}
+          resting={resting}
           today={today.status}
           bosses={bosses.bosses}
           detox={detox}

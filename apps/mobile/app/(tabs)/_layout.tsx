@@ -15,7 +15,7 @@ export default function TabsLayout() {
       />
       <Tabs.Screen
         name="boss"
-        options={{ title: '보스전', tabBarLabel: '보스', tabBarIcon: (p) => <TabIcon name="boss" {...p} /> }}
+        options={{ title: '목표 · 보스', tabBarLabel: '목표', tabBarIcon: (p) => <TabIcon name="boss" {...p} /> }}
       />
       <Tabs.Screen
         name="character"

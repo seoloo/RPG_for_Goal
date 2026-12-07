@@ -2,7 +2,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useRouter, type Href } from 'expo-router';
 
 const LINKS: readonly { label: string; hint: string; href: Href }[] = [
-  { label: '목표 관리', hint: '목표 추가 · 하루 시간 바꾸기 · 목표 끝내기', href: '/goals' },
+  { label: '목표 관리', hint: '목표 추가 · 하루 시간 · 일시 중단 · 보스 계획', href: '/boss' },
   { label: '단축어 설정', hint: 'iPhone 단축어 자동화 연결', href: '/shortcuts' },
 ];
 

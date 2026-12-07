@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Button, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Button, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { BALANCE, bossRewardXp } from '@rpg/core';
 import { errorText, type BossStatus } from '@rpg/api';
 import { api } from '@/lib/api';
@@ -71,7 +71,9 @@ export function BossPlanEditor({ boss, onSaved }: { boss: BossStatus; onSaved: (
   if (!open) {
     return (
       <View style={styles.root}>
-        <Button title="계획 변경" onPress={start} />
+        <Pressable accessibilityRole="button" onPress={start} style={styles.open}>
+          <Text style={styles.openText}>계획·이름 변경</Text>
+        </Pressable>
         {message ? <Text style={styles.message}>{message}</Text> : null}
       </View>
     );
@@ -113,4 +115,13 @@ const styles = StyleSheet.create({
   actions: { flexDirection: 'row', gap: 8 },
   flex: { flex: 1 },
   message: { fontSize: 13 },
+  open: {
+    alignSelf: 'flex-start',
+    paddingVertical: 8,
+    paddingHorizontal: 12,
+    borderRadius: 8,
+    borderWidth: 1,
+    borderColor: '#7c3aed88',
+  },
+  openText: { fontWeight: '600', color: '#6d28d9' },
 });

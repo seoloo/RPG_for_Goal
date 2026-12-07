@@ -21,6 +21,8 @@ interface Props {
   tab: PanelTab;
   onTab: (tab: PanelTab) => void;
   goals: Goal[];
+  /** goals paused today: not in the list, named under it */
+  resting: Goal[];
   today: TodayStatus | null;
   bosses: BossStatus[] | null;
   detox: DetoxState;
@@ -69,13 +71,14 @@ export function HomePanel(props: Props) {
   );
 }
 
-function TodayRows({ goals, today, bosses, activeGoalId, selectedGoalId, onSelect, onStart, onEnd, onPowerSave }: Props) {
+function TodayRows({ goals, resting, today, bosses, activeGoalId, selectedGoalId, onSelect, onStart, onEnd, onPowerSave }: Props) {
   const router = useRouter();
   if (goals.length === 0) {
     return (
       <View style={styles.empty}>
         <Text style={styles.line}>목표를 만들면 오늘의 보스와 할당량이 생깁니다.</Text>
-        <GameButton label="목표 만들기" tone="green" onPress={() => router.push('/goals')} />
+        <GameButton label="목표 만들기" tone="green" onPress={() => router.push('/boss')} />
+        <GoalsLink resting={resting} />
       </View>
     );
   }
@@ -126,7 +129,21 @@ function TodayRows({ goals, today, bosses, activeGoalId, selectedGoalId, onSelec
         </View>
       ) : null}
       {today ? <DayLine today={today} /> : null}
+      <GoalsLink resting={resting} />
     </>
+  );
+}
+
+/** Way to the goal hub (add, pause, plans), naming the goals that rest today. */
+function GoalsLink({ resting }: { resting: Goal[] }) {
+  const router = useRouter();
+  return (
+    <Pressable accessibilityRole="link" onPress={() => router.push('/boss')} style={styles.goalsLink}>
+      <Text style={[styles.line, styles.flex]} numberOfLines={1}>
+        {resting.length > 0 ? `⏸ 쉬는 중: ${resting.map((g) => g.title).join(', ')}` : '목표 추가 · 일시 중단 · 보스 계획'}
+      </Text>
+      <Text style={styles.linkText}>목표 관리 ›</Text>
+    </Pressable>
   );
 }
 
@@ -209,5 +226,7 @@ const styles = StyleSheet.create({
   danger: { color: '#e48a86' },
   fightLine: { flexDirection: 'row', alignItems: 'center', gap: G.gap },
   sleep: { width: 84, minHeight: 34 },
+  goalsLink: { flexDirection: 'row', alignItems: 'center', gap: G.gap, paddingVertical: 4 },
+  linkText: { color: C.accent, fontFamily: F.body, fontSize: 12, fontWeight: '800' },
   error: { ...outlined(11, '700'), color: '#e48a86' },
 });

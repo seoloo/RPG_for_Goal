@@ -163,6 +163,7 @@ export function ScenePlayground() {
           tab={tab}
           onTab={setTab}
           goals={FAKE_GOALS}
+          resting={[]}
           today={today}
           bosses={bosses}
           detox={FAKE_DETOX}

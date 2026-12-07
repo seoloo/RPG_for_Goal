@@ -1,69 +1,120 @@
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
-import { BossCard } from '@/features/boss/BossCard';
-import { BossPlanEditor } from '@/features/boss/BossPlanEditor';
-import { BossPlanForm } from '@/features/boss/BossPlanForm';
-import { NewGoalBossForm } from '@/features/boss/NewGoalBossForm';
+import { useCallback, useState } from 'react';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { useFocusEffect } from 'expo-router';
+import { goalOpenOn, goalPausedOn } from '@rpg/api';
+import { GoalBossSlot } from '@/features/goals/GoalBossSlot';
+import { GoalItem } from '@/features/goals/GoalItem';
+import { NewGoalForm } from '@/features/goals/NewGoalForm';
+import { goalPlan } from '@/features/goals/plan';
+import { useGoalBook } from '@/features/goals/useGoalBook';
 import { useBosses } from '@/features/boss/useBosses';
-import { useActiveGoals } from '@/features/goals/useActiveGoals';
-import { useTodayStatus } from '@/features/today/useTodayStatus';
 
-export default function BossScreen() {
-  const { bosses, error, refresh } = useBosses();
-  const { goals, error: goalsError, refresh: refreshGoals } = useActiveGoals();
-  const today = useTodayStatus();
+/**
+ * The goal hub: every goal with its exam boss and everything that can be
+ * changed about it (daily time, plan and name, pause, close), plus adding a
+ * new goal. One place, so nothing hides behind another screen.
+ */
+export default function GoalHubScreen() {
+  const { book, error, refresh } = useGoalBook();
+  const bosses = useBosses();
+  const [adding, setAdding] = useState(false);
 
-  const withoutBoss = goals.filter((g) => !bosses?.some((b) => b.goalId === g.id));
+  const refreshBosses = bosses.refresh;
+  const refreshAll = useCallback(() => {
+    void refresh();
+    void refreshBosses();
+  }, [refresh, refreshBosses]);
+  // Back from the home screen: a session or a settlement may have changed things.
+  useFocusEffect(refreshAll);
+
+  if (!book) {
+    return <Text style={styles.loading}>{error ?? '불러오는 중...'}</Text>;
+  }
+  const open = book.goals.filter((g) => goalOpenOn(g, book.localDay));
+  const working = open.filter((g) => !goalPausedOn(g, book.localDay));
+  const resting = open.filter((g) => goalPausedOn(g, book.localDay));
+  const past = book.goals.filter((g) => !goalOpenOn(g, book.localDay));
+
+  const card = (g: (typeof open)[number]) => (
+    <GoalItem
+      key={g.id}
+      goal={g}
+      plan={goalPlan(book.commitments, g.id, book.localDay)}
+      localDay={book.localDay}
+      boss={<GoalBossSlot goal={g} boss={bosses.bosses?.find((b) => b.goalId === g.id) ?? null} onChanged={refreshAll} />}
+      onChanged={refreshAll}
+    />
+  );
 
   return (
     <ScrollView contentContainerStyle={styles.root}>
-      <Text style={styles.intro}>
-        목표마다 보스가 하나씩 있습니다. 시험일까지 필요한 공부 시간이 보스의 HP이고, 그 목표로 공부한 시간만큼 HP가
-        깎입니다. 홈에서 목표를 고르면 그 목표의 보스와 싸웁니다.
-      </Text>
+      {adding ? (
+        <View style={styles.addCard}>
+          <NewGoalForm
+            localDay={book.localDay}
+            minutesLeftInDay={book.minutesLeftInDay}
+            onCreated={refreshAll}
+            onCancel={() => setAdding(false)}
+          />
+        </View>
+      ) : (
+        <Pressable accessibilityRole="button" onPress={() => setAdding(true)} style={styles.addButton}>
+          <Text style={styles.addText}>＋ 새 목표 추가</Text>
+          <Text style={styles.addHint}>시험일이 있으면 시험의 군주도 함께 소환돼요</Text>
+        </Pressable>
+      )}
       {error ? <Text style={styles.error}>{error}</Text> : null}
-      {goalsError ? <Text style={styles.error}>{goalsError}</Text> : null}
+      {bosses.error ? <Text style={styles.error}>{bosses.error}</Text> : null}
 
-      {bosses?.map((b) => (
-        <View key={b.goalId} style={styles.section}>
-          <BossCard boss={b} />
-          {b.status === 'active' ? (
-            <BossPlanEditor boss={b} onSaved={() => void Promise.all([refresh(), refreshGoals()])} />
-          ) : null}
+      <Text style={styles.heading}>진행 중 {working.length > 0 ? `· ${working.length}` : ''}</Text>
+      {working.length === 0 ? <Text style={styles.muted}>지금 공부 중인 목표가 없어요.</Text> : null}
+      {working.map(card)}
+
+      {resting.length > 0 ? (
+        <>
+          <Text style={styles.heading}>⏸ 쉬는 중 · {resting.length}</Text>
+          <Text style={styles.muted}>오늘 할 일과 정산에서 빠져 있어요. "다시 시작"은 다음 날부터 적용돼요.</Text>
+          {resting.map(card)}
+        </>
+      ) : null}
+
+      <Text style={styles.help}>
+        하루 시간·일시 중단·목표 끝내기는 모두 다음 날부터 적용되고, 오늘 약속은 그대로 정산돼요. 모든 목표를 채운
+        날에만 연속일이 이어집니다.
+      </Text>
+
+      {past.length > 0 ? (
+        <View style={styles.past}>
+          <Text style={styles.heading}>끝난 목표</Text>
+          {past.map((g) => (
+            <Text key={g.id} style={styles.muted}>
+              {g.title} · {g.status === 'achieved' ? '합격·달성' : '그만둠'}
+            </Text>
+          ))}
         </View>
-      ))}
-
-      {withoutBoss.map((g) => (
-        <View key={g.id} style={styles.section}>
-          <Text style={styles.heading}>{g.title}: 보스 소환</Text>
-          <BossPlanForm
-            goalId={g.id}
-            initialDeadline={g.targetDate}
-            onSaved={() => void refresh()}
-          />
-        </View>
-      ))}
-
-      <View style={styles.section}>
-        <Text style={styles.heading}>새 목표 추가 · 보스 소환</Text>
-        {today.status ? (
-          <NewGoalBossForm
-            localDay={today.status.localDay}
-            minutesLeftInDay={today.status.minutesLeftInDay}
-            onCreated={() => void Promise.all([refresh(), refreshGoals(), today.refresh()])}
-          />
-        ) : (
-          <Text style={styles.muted}>{today.error ?? '불러오는 중...'}</Text>
-        )}
-      </View>
+      ) : null}
     </ScrollView>
   );
 }
 
 const styles = StyleSheet.create({
-  root: { padding: 16, gap: 20 },
-  intro: { opacity: 0.8 },
-  section: { gap: 12 },
-  heading: { fontSize: 16, fontWeight: '700' },
+  root: { padding: 16, gap: 12 },
+  loading: { padding: 20 },
+  addButton: {
+    padding: 14,
+    borderRadius: 12,
+    borderWidth: 1.5,
+    borderStyle: 'dashed',
+    borderColor: '#2a7',
+    backgroundColor: '#2a71',
+    gap: 2,
+  },
+  addText: { fontSize: 16, fontWeight: '800', color: '#1d7a50' },
+  addHint: { fontSize: 12, opacity: 0.7 },
+  addCard: { padding: 14, borderRadius: 12, borderWidth: 1, borderColor: '#8884', backgroundColor: '#fff' },
+  heading: { fontSize: 16, fontWeight: '800', marginTop: 8 },
+  help: { opacity: 0.6, fontSize: 12, marginTop: 4 },
   muted: { opacity: 0.6 },
   error: { color: '#d33' },
+  past: { gap: 4 },
 });

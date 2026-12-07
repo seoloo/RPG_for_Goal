@@ -30,5 +30,7 @@ export function useActiveGoals(day?: string) {
   );
 
   const goals = all.filter((g) => (day ? goalOpenOn(g, day) && !goalPausedOn(g, day) : g.status === 'active'));
-  return { goals, error, refresh };
+  /** open goals resting (paused) that day; only with `day` */
+  const resting = day ? all.filter((g) => goalOpenOn(g, day) && goalPausedOn(g, day)) : [];
+  return { goals, resting, error, refresh };
 }
