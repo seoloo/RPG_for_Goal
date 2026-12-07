@@ -27,9 +27,27 @@ describe('app keys', () => {
     expect(RESET_APP_KEY).toBe('web:reset');
     expect(appKeyFromDesktop('chrome.exe', 'Free Videos - Pornhub.com - Chrome')).toBe(RESET_APP_KEY);
     expect(appKeyFromDesktop('msedge.exe', 'XVIDEOS.COM')).toBe(RESET_APP_KEY);
-    expect(appKeyFromDesktop('whale.exe', '야동 모음 - Whale')).toBe(RESET_APP_KEY);
+    expect(appKeyFromDesktop('chrome.exe', 'Free Porn Videos & Sex Movies | Pornhub - Google Chrome')).toBe(
+      RESET_APP_KEY,
+    );
+    expect(appKeyFromDesktop('msedge.exe', 'Hot clip - xHamster - 개인 - Microsoft Edge')).toBe(RESET_APP_KEY);
+    expect(appKeyFromDesktop('firefox.exe', 'hanime.tv — Mozilla Firefox')).toBe(RESET_APP_KEY);
+    expect(appKeyFromDesktop('whale.exe', '야동 - Whale')).toBe(RESET_APP_KEY);
     // only browsers: a native app with the same word is keyed by its exe
     expect(appKeyFromDesktop('notepad.exe', 'pornhub.txt')).toBe('win:notepad.exe');
+  });
+
+  it('does not reset on pages that only mention a reset site', () => {
+    // search results: the query is the site name, but the page is the search engine
+    expect(appKeyFromDesktop('chrome.exe', 'pornhub - Google 검색 - Chrome')).toBe('web:other');
+    expect(appKeyFromDesktop('whale.exe', 'xvideos.com : 네이버 검색 - Whale')).toBe('web:other');
+    expect(appKeyFromDesktop('msedge.exe', 'xnxx - 검색 - 개인 - Microsoft Edge')).toBe('web:other');
+    expect(appKeyFromDesktop('chrome.exe', '야동 – Daum 검색 - Chrome')).toBe('web:other');
+    // articles, videos and posts that name a site inside their own title
+    expect(appKeyFromDesktop('chrome.exe', 'Pornhub 개인정보 유출 사건 정리 - 연합뉴스 - Chrome')).toBe('web:other');
+    expect(appKeyFromDesktop('whale.exe', '야동 끊는 법 : 네이버 블로그 - Whale')).toBe('web:other');
+    expect(appKeyFromDesktop('chrome.exe', 'Why xvideos got fined - YouTube - Chrome')).toBe('web:youtube');
+    expect(appKeyFromDesktop('chrome.exe', '야동 모음 - Whale')).toBe('web:other');
   });
 
   it('keys native apps by executable', () => {

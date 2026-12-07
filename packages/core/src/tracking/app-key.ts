@@ -49,15 +49,37 @@ const WEB_TITLE_HINTS: ReadonlyArray<readonly [RegExp, string]> = [
  */
 export const RESET_APP_KEY = 'web:reset';
 
-// Site names as they appear in tab titles. Kept to names that are unambiguous,
-// because a match wipes all progress: a generic word could hit a study page.
-const RESET_TITLE_HINT =
-  /pornhub|xvideos|xnxx|xhamster|redtube|youporn|spankbang|eporner|chaturbate|stripchat|bongacams|nhentai|hanime\.tv|hitomi\.la|missav|jable\.tv|avsee|야동/i;
+// A match wipes all progress, and a tab title is written by whatever page is
+// open: a search for the name, a news article or a video about it would carry
+// the word too. So a reset needs the site's own name as a whole title part
+// (the "<page> - Pornhub.com" / "XVIDEOS.COM" shape sites give themselves),
+// never a word somewhere inside a longer part, and never on a search results page.
+const RESET_SITE_PART = new RegExp(
+  '^(?:www\\.)?(?:' +
+    '(?:pornhub|xvideos|xnxx|xhamster|redtube|youporn|spankbang|eporner|chaturbate|stripchat|bongacams|nhentai|missav|avsee|야동)' +
+    '(?:\\.(?:com|net|org|tv|xxx|to|me|co|la|kr))*' +
+    '|hanime\\.tv|hitomi\\.la|jable\\.tv' +
+    ')$',
+  'i',
+);
+
+/** Title separators browsers and sites put between the page, the site and the browser. */
+const TITLE_PART_SEPARATOR = /\s+[-–—|:·]\s+/;
+
+/** "<query> - Google 검색", "<query> : 네이버 검색", "<query> - Bing" and the like. */
+const SEARCH_RESULTS_PART =
+  /^(?:(?:google|naver|네이버|daum|다음|bing|yahoo|ecosia|startpage|brave|duckduckgo)\s*)?(?:검색|search)$|^bing$/i;
+
+export function isResetSiteTitle(windowTitle: string): boolean {
+  const parts = windowTitle.split(TITLE_PART_SEPARATOR).map((p) => p.trim());
+  if (parts.some((p) => SEARCH_RESULTS_PART.test(p))) return false;
+  return parts.some((p) => RESET_SITE_PART.test(p));
+}
 
 export function appKeyFromDesktop(exeName: string, windowTitle: string): string {
   const exe = exeName.trim().toLowerCase();
   if (BROWSER_EXES.has(exe)) {
-    if (RESET_TITLE_HINT.test(windowTitle)) return RESET_APP_KEY;
+    if (isResetSiteTitle(windowTitle)) return RESET_APP_KEY;
     for (const [pattern, key] of WEB_TITLE_HINTS) {
       if (pattern.test(windowTitle)) return key;
     }
