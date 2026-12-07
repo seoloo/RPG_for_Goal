@@ -61,7 +61,7 @@ export function BossBook() {
     <View style={styles.root}>
       <Section title="시험의 군주" note="목표에 시험일을 정하면 나타나는 최종 보스." bosses={LORD} />
       <Section title="오늘의 보스" note="요일마다 바뀌는 보스. HP는 그날 약속한 공부 시간." bosses={DAILY} />
-      <Section title="추가 전투" note="할당량을 다 채운 뒤 30분마다 차례로 나오는 보스." bosses={OVERTIME} />
+      <Section title="추가 전투" note="할당량을 다 채운 뒤 20분마다 차례로 나오는 보스." bosses={OVERTIME} />
     </View>
   );
 }

@@ -1,10 +1,14 @@
-import { BALANCE } from '@rpg/core';
 import type { BossStatus, TodayStatus } from '@rpg/api';
 import type { ImageSourcePropType } from 'react-native';
 import { BOSS, BOSS_ENRAGED, DAILY_BOSSES, DAILY_STAGES, OVERTIME_BOSSES, SCENE, STAGE } from '@/features/art/images';
 
-/** Overtime blocks that still pay XP (docs/GAME_DESIGN.md 2장: 초과 30분마다 +50 XP, 최대 8블록). */
-const OVERTIME_BLOCKS = 8;
+/**
+ * Overtime foes after today's quota: one every OVERTIME_BOSS_MINUTES, at most
+ * OVERTIME_FOES. Display only; the overtime XP still comes in 30-minute blocks
+ * (docs/GAME_DESIGN.md 2장: 초과 30분마다 +50 XP, 최대 8블록).
+ */
+const OVERTIME_BOSS_MINUTES = 20;
+const OVERTIME_FOES = 8;
 
 export type FoeKind = 'daily' | 'raid' | 'overtime';
 
@@ -162,16 +166,16 @@ export function raidView(
   }
 
   if (cleared) {
-    const blockSec = BALANCE.studyBlockMinutes * 60;
+    const blockSec = OVERTIME_BOSS_MINUTES * 60;
     const block = Math.floor(over / blockSec);
     const monster = OVERTIME_BOSSES[block];
-    if (block < OVERTIME_BLOCKS && monster) {
+    if (block < OVERTIME_FOES && monster) {
       return {
         front: {
           key: `over-${today?.localDay ?? ''}-${focus ?? 'all'}-${block}`,
           kind: 'overtime',
           name: monster.name,
-          caption: `추가 전투 ${block + 1}/${OVERTIME_BLOCKS} · 30분마다 XP +50`,
+          caption: `추가 전투 ${block + 1}/${OVERTIME_FOES} · ${OVERTIME_BOSS_MINUTES}분마다 한 마리`,
           image: monster.image,
           size: monster.size ?? 1,
           scene: STAGE.ink,
