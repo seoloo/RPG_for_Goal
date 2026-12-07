@@ -1,13 +1,10 @@
 import { Image, Platform, Pressable, StyleSheet, Text, View, type ViewStyle } from 'react-native';
 import { Link } from 'expo-router';
-import { characterStage, type CharacterState, type LevelProgress } from '@rpg/core';
-import { characterImage } from '@/features/art/images';
-import { STAGE_NAME, useAppearance } from '@/features/character/appearance';
+import type { CharacterState, LevelProgress } from '@rpg/core';
+import { looksOf, newestLook, nextLookLevel, useLook } from '@/features/character/looks';
+import { heroName } from '@/features/heroes/heroInfo';
 import { TrailBar } from '@/features/raid/TrailBar';
 import { C, F, G, outlined } from '@/features/theme/theme';
-
-// Names and level ranges from docs/ART_SPEC.md (character stages).
-const NEXT_STAGE_LEVEL = [0, 5, 10, 20, null] as const;
 
 /** Height of the bar itself, below the top gap. */
 export const HUD_HEIGHT = 64;
@@ -46,10 +43,11 @@ export function HomeHud({
   /** safe-area inset at the top (native; the web reads CSS env()) */
   safeTop: number;
 }) {
-  const stage = characterStage(character.level);
-  const look = useAppearance(character.level);
+  const look = useLook(character.heroId, character.level);
+  // the hero's name; before the first pick, the title of the level's look
+  const title = heroName(character.heroId) ?? newestLook(looksOf(null), character.level).name;
   const xpRatio = progress.xpIntoLevel / Math.max(1, progress.xpForLevel);
-  const next = NEXT_STAGE_LEVEL[stage];
+  const next = nextLookLevel(character.heroId, character.level);
   const hours = studiedToday === null ? '-' : `${Math.floor((studiedToday / 60) * 10) / 10}h`;
   return (
     <Link href="/character" asChild>
@@ -59,16 +57,16 @@ export function HomeHud({
         accessibilityLabel="캐릭터 보기"
       >
         <View style={styles.avatar}>
-          <Image source={characterImage(look)} style={styles.portrait} resizeMode="contain" />
+          <Image source={look.image} style={styles.portrait} resizeMode="contain" />
           <Text style={styles.level}>Lv.{character.level}</Text>
         </View>
         <View style={styles.who}>
           <View style={styles.nameLine}>
             <Text style={styles.name} numberOfLines={1}>
-              {STAGE_NAME[stage]}
+              {title}
             </Text>
             <Text style={styles.chip} numberOfLines={1}>
-              {next ? `Lv.${next}에 다음 단계` : '최종 단계'}
+              {next ? `Lv.${next}에 새 모습` : '최종 모습'}
             </Text>
           </View>
           <TrailBar

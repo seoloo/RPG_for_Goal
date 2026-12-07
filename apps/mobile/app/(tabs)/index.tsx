@@ -42,14 +42,15 @@ export default function HomeScreen() {
   const fighting = session.sessionId !== null;
   const bosses = useBosses(fighting ? LIVE_REFRESH_MS : undefined);
   const { goals, resting, error: goalsError } = useActiveGoals(today.status?.localDay);
-  // Back from the boss tab or the goal screen: a goal or boss may have just been added.
+  // Back from the boss tab, the goal screen or the collection: a goal, boss or hero may have just changed.
   const refreshToday = today.refresh;
   const refreshBosses = bosses.refresh;
   useFocusEffect(
     useCallback(() => {
+      void refresh();
       void refreshToday();
       void refreshBosses();
-    }, [refreshToday, refreshBosses]),
+    }, [refresh, refreshToday, refreshBosses]),
   );
   // The goal picked on this screen; its daily boss and exam boss are the ones in the arena.
   const [picked, setPicked] = useState<string | null>(null);

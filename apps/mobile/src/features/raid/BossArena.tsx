@@ -2,8 +2,8 @@ import { useState } from 'react';
 import { Animated, Image, Platform, StyleSheet, Text, View, type ViewStyle } from 'react-native';
 import { useIsFocused } from 'expo-router';
 import { type CharacterState, type LevelProgress } from '@rpg/core';
-import { FX, RARITY_COLOR, SCENE, characterImage } from '@/features/art/images';
-import { useAppearance } from '@/features/character/appearance';
+import { FX, RARITY_COLOR, SCENE } from '@/features/art/images';
+import { useLook } from '@/features/character/looks';
 import type { Companion as CompanionInfo } from '@/features/collection/companion';
 import { AmbientLight, AmbientMotes, type SceneMood } from '@/features/scene/AmbientLayer';
 import { Companion } from '@/features/scene/Companion';
@@ -77,7 +77,7 @@ export function BossArena({
   const mood: SceneMood = !fighting ? 'calm' : front?.kind === 'raid' ? 'arena' : 'dungeon';
   // The foe's own stage, also while resting (it waits there); the study room once nothing is left today.
   const background = front?.scene ?? SCENE.library;
-  const heroImage = characterImage(useAppearance(character.level));
+  const heroImage = useLook(character.heroId, character.level).image;
   const heroRotate = d.hero.lean.interpolate({ inputRange: [-1, 0, 1], outputRange: ['-8deg', '0deg', '10deg'] });
   const bossAlive = !!front && front.hp > 0;
   const talk = useBossTaunts({

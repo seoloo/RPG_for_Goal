@@ -4,6 +4,8 @@ import type { CharacterState } from './types';
 export interface CharacterSnapshot {
   level: number;
   deaths: number;
+  /** absent in snapshots saved before heroes existed */
+  heroId?: string | null;
 }
 
 export type Milestone =
@@ -11,7 +13,7 @@ export type Milestone =
   | { kind: 'level_up'; from: number; to: number };
 
 export function snapshotOf(c: CharacterState): CharacterSnapshot {
-  return { level: c.level, deaths: c.deaths };
+  return { level: c.level, deaths: c.deaths, heroId: c.heroId };
 }
 
 /**
@@ -21,6 +23,8 @@ export function snapshotOf(c: CharacterState): CharacterSnapshot {
  */
 export function milestonesSince(prev: CharacterSnapshot | null, now: CharacterState): Milestone[] {
   if (!prev) return [];
+  // another hero took over: its numbers are its own, nothing happened
+  if (prev.heroId !== undefined && prev.heroId !== null && prev.heroId !== now.heroId) return [];
   if (now.deaths > prev.deaths) {
     return [{ kind: 'death', times: now.deaths - prev.deaths, level: now.level }];
   }

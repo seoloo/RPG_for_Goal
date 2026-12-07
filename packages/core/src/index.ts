@@ -10,3 +10,4 @@ export * from './tracking/study-video';
 export * from './cosmetics';
 export * from './milestones';
 export * from './boss';
+export * from './heroes';

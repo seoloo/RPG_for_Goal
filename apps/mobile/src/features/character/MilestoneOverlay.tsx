@@ -1,7 +1,8 @@
 import { useEffect, useRef } from 'react';
 import { Animated, Button, Easing, Modal, StyleSheet, Text, View } from 'react-native';
-import { BALANCE, characterStage } from '@rpg/core';
-import { DEAD_CHARACTER, FX, characterImage } from '@/features/art/images';
+import { BALANCE } from '@rpg/core';
+import { DEAD_CHARACTER, FX } from '@/features/art/images';
+import { looksOf, newestLook } from './looks';
 import { Particles, useParticles } from '@/features/scene/Particles';
 import { NATIVE, shake, useSpin } from '@/features/scene/motion';
 import type { ShownMilestone } from './useMilestones';
@@ -53,7 +54,8 @@ export function MilestoneOverlay({ shown, onClose }: { shown: ShownMilestone | n
   if (!shown) return null;
   const m = shown.milestone;
 
-  const image = m.kind === 'death' ? DEAD_CHARACTER : characterImage(characterStage(m.to));
+  const looks = looksOf(shown.heroId);
+  const image = m.kind === 'death' ? DEAD_CHARACTER : newestLook(looks, m.to).image;
   const title = shown.reset ? '리셋' : death ? '쓰러졌습니다' : '레벨 업!';
   const lines: string[] =
     m.kind === 'death' && shown.reset
@@ -72,7 +74,7 @@ export function MilestoneOverlay({ shown, onClose }: { shown: ShownMilestone | n
       : [
           `Lv.${m.from} → Lv.${m.to}`,
           `최대 HP +${BALANCE.maxHpPerLevel * (m.to - m.from)}`,
-          ...(characterStage(m.to) > characterStage(m.from) ? ['모습이 바뀌었습니다!'] : []),
+          ...(newestLook(looks, m.to).level > newestLook(looks, m.from).level ? ['새 모습이 열렸습니다!'] : []),
         ];
 
   return (

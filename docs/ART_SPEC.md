@@ -28,9 +28,15 @@ Codex는 같은 파일 이름으로 덮어쓰면 된다.
 
 ## 3. 파일 목록
 
-### 캐릭터 (`apps/mobile/assets/art/character/`)
+### 플레이어 캐릭터 10명 (`apps/mobile/assets/art/heroes/<id>/`)
 
-레벨 구간마다 같은 인물이 성장한 모습. 성별이 드러나지 않는 공부하는 모험가.
+캐릭터 도감의 10명(`docs/GAME_DESIGN.md` "캐릭터 도감"). id와 그리는 방법은 `ART_PROMPTS_GPT.md` 5장.
+지금은 Codex 시안을 잘라 쓴 두 장만 있다: `base.png`(Lv.1 모습), `legend.png`(Lv.30 모습).
+성장 세트가 오면 `stage-1.png`~`stage-7.png`(Lv.1, 5, 10 … 30)와 `dead.png`로 바뀐다.
+
+### 첫 선택 전 캐릭터 (`apps/mobile/assets/art/character/`)
+
+캐릭터를 아직 고르지 않은 계정이 쓰는 원래 모습. 레벨 구간마다 같은 인물이 성장한 모습. 성별이 드러나지 않는 공부하는 모험가.
 
 | 파일 | 레벨 | 콘셉트 |
 | --- | --- | --- |

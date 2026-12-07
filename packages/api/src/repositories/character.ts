@@ -9,6 +9,7 @@ interface CharacterRow {
   max_hp: number;
   streak: number;
   deaths: number;
+  hero_id: string | null;
 }
 
 /** Why an XP/HP change happened. Which fields are set depends on `reason`. */
@@ -83,7 +84,7 @@ export function createCharacterRepository(sb: SupabaseClient) {
   return {
     async get(): Promise<CharacterState> {
       const row = unwrap<CharacterRow>(
-        await sb.from('character_state').select('level, xp_total, hp, max_hp, streak, deaths').single(),
+        await sb.from('character_state').select('level, xp_total, hp, max_hp, streak, deaths, hero_id').single(),
       );
       return {
         level: row.level,
@@ -92,6 +93,7 @@ export function createCharacterRepository(sb: SupabaseClient) {
         maxHp: row.max_hp,
         streak: row.streak,
         deaths: row.deaths,
+        heroId: row.hero_id,
       };
     },
 

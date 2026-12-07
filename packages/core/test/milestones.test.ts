@@ -2,8 +2,9 @@ import { describe, expect, it } from 'vitest';
 import { milestonesSince } from '../src/milestones';
 import type { CharacterState } from '../src/types';
 
-const char = (level: number, deaths: number): CharacterState => ({
+const char = (level: number, deaths: number, heroId: string | null = null): CharacterState => ({
   level,
+  heroId,
   deaths,
   xpTotal: 0,
   hp: 50,
@@ -26,5 +27,14 @@ describe('milestonesSince', () => {
 
   it('reports nothing when only XP or HP moved', () => {
     expect(milestonesSince({ level: 2, deaths: 1 }, char(2, 1))).toEqual([]);
+  });
+
+  it('stays quiet when another hero takes over', () => {
+    expect(milestonesSince({ level: 3, deaths: 0, heroId: 'ink_mage' }, char(20, 0, 'cat_thief'))).toEqual([]);
+  });
+
+  it('still reports for the same hero, and for snapshots from before heroes', () => {
+    expect(milestonesSince({ level: 3, deaths: 0, heroId: 'ink_mage' }, char(4, 0, 'ink_mage'))).toHaveLength(1);
+    expect(milestonesSince({ level: 3, deaths: 0 }, char(4, 0, 'ink_mage'))).toHaveLength(1);
   });
 });

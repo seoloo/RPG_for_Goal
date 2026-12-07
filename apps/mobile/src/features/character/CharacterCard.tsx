@@ -1,7 +1,6 @@
 import { Image, StyleSheet, Text, View } from 'react-native';
 import { type CharacterState, type LevelProgress } from '@rpg/core';
-import { characterImage } from '@/features/art/images';
-import { useAppearance } from './appearance';
+import { useLook } from './looks';
 import { StatBar } from './StatBar';
 
 export function CharacterCard({
@@ -17,12 +16,12 @@ export function CharacterCard({
   showImage?: boolean;
 }) {
   const large = size === 'large';
-  const look = useAppearance(character.level);
+  const look = useLook(character.heroId, character.level);
   return (
     <View style={[styles.card, large ? styles.cardLarge : null]}>
       {showImage ? (
         <Image
-          source={characterImage(look)}
+          source={look.image}
           style={large ? styles.imageLarge : styles.image}
           resizeMode="contain"
           accessibilityLabel="내 캐릭터"

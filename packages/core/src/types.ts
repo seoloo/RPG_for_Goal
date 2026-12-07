@@ -10,6 +10,8 @@ export interface CharacterState {
   maxHp: number;
   streak: number;
   deaths: number;
+  /** hero playing now (see heroes.ts); null until the first pick */
+  heroId: string | null;
 }
 
 export interface GoalDayInput {

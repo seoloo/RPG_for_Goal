@@ -11,7 +11,10 @@ function parseSnapshot(raw: string | null): CharacterSnapshot | null {
     const v: unknown = JSON.parse(raw);
     if (typeof v === 'object' && v !== null && 'level' in v && 'deaths' in v) {
       const { level, deaths } = v;
-      if (typeof level === 'number' && typeof deaths === 'number') return { level, deaths };
+      const heroId = 'heroId' in v ? v.heroId : undefined;
+      if (typeof level === 'number' && typeof deaths === 'number') {
+        return typeof heroId === 'string' || heroId === null ? { level, deaths, heroId } : { level, deaths };
+      }
     }
   } catch {
     // corrupted value: treat as a first look
@@ -25,6 +28,8 @@ export interface ShownMilestone {
   xpLost: number | null;
   /** The fall was a reset (back to level 1), not an ordinary death. */
   reset: boolean;
+  /** hero it happened to (whose looks to show) */
+  heroId: string | null;
 }
 
 /**
@@ -52,7 +57,7 @@ export function useMilestones(character: CharacterState | null) {
           xpLost = fall ? -fall.xpDelta : null;
           reset = fall?.reason === 'reset';
         }
-        shown.push({ milestone: m, xpLost, reset });
+        shown.push({ milestone: m, xpLost, reset, heroId: character.heroId });
       }
       if (!cancelled) setQueue((q) => [...q, ...shown]);
     })();

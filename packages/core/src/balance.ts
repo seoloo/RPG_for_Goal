@@ -69,6 +69,11 @@ export const BALANCE = {
   maxLevel: 999,
   deathXpLossRatio: 0.2,
   reviveHpRatio: 0.5,
+  /**
+   * Sum of all heroes' levels at which the n-th hero can be unlocked (the
+   * first is picked freely). Mirrors app_private.hero_unlock_levels().
+   */
+  heroUnlockTotalLevels: [0, 5, 10, 15, 20, 30, 40, 50, 65, 80],
 
   defaultDayResetHour: 4,
 } as const;
