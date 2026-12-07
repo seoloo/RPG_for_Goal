@@ -23,7 +23,7 @@
     <style id="expo-reset">
       html,
       body {
-        height: 100%;
+        height: var(--app-h, 100%);
       }
       body {
         overflow: hidden;
@@ -40,6 +40,24 @@
         flex: 1;
       }
     </style>
+    <script>
+      // iPhone home-screen app: the page height leaves out the status bar, so a
+      // strip that tall stays empty under the tab bar. Fill the whole screen
+      // (only when the app takes the full screen width, not in split view).
+      (function () {
+        if (navigator.standalone !== true) return;
+        var fit = function () {
+          if (window.innerWidth !== screen.width) {
+            document.documentElement.style.removeProperty('--app-h');
+            return;
+          }
+          var h = Math.max(window.innerHeight, screen.height);
+          document.documentElement.style.setProperty('--app-h', h + 'px');
+        };
+        fit();
+        window.addEventListener('resize', fit);
+      })();
+    </script>
   </head>
 
   <body>
