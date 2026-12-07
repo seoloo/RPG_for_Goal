@@ -28,13 +28,21 @@ const KEYS = ['opacity', 'translateX', 'translateY', 'scale', 'rotate'] as const
 // Compiled web styles, one per distinct spec (StyleSheet.create only takes keyframes statically).
 const webCache = new Map<string, ViewStyle>();
 
+/**
+ * One keyframe as CSS. The transform goes in as a CSS string: react-native-web
+ * drops a transform array inside animationKeyframes, which left every moving
+ * loop standing still (only opacity played).
+ */
 function frameCss(f: Frame): Record<string, unknown> {
-  const transform: Array<Record<string, number | string>> = [];
-  if (f.translateX !== undefined) transform.push({ translateX: f.translateX });
-  if (f.translateY !== undefined) transform.push({ translateY: f.translateY });
-  if (f.scale !== undefined) transform.push({ scale: f.scale });
-  if (f.rotate !== undefined) transform.push({ rotate: `${f.rotate}deg` });
-  return { ...(f.opacity !== undefined ? { opacity: f.opacity } : null), ...(transform.length ? { transform } : null) };
+  const transform: string[] = [];
+  if (f.translateX !== undefined) transform.push(`translateX(${f.translateX}px)`);
+  if (f.translateY !== undefined) transform.push(`translateY(${f.translateY}px)`);
+  if (f.scale !== undefined) transform.push(`scale(${f.scale})`);
+  if (f.rotate !== undefined) transform.push(`rotate(${f.rotate}deg)`);
+  return {
+    ...(f.opacity !== undefined ? { opacity: f.opacity } : null),
+    ...(transform.length ? { transform: transform.join(' ') } : null),
+  };
 }
 
 function webStyle(spec: LoopSpec): ViewStyle {
