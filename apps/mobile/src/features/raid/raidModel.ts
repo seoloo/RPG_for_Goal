@@ -89,8 +89,9 @@ function raidFoe(boss: BossStatus, clock: RaidClock, power: number): Foe {
 /**
  * Who the hero fights on the home screen, for the focused goal. "Only bosses":
  * today's boss has that goal's promised study time for today as HP; the exam boss (D-Day) is a raid boss
- * behind it. Once the quota is done the raid boss steps up, or, without one,
- * overtime foes that mirror the overtime XP blocks. Display only: every
+ * behind it. Once the quota is done the overtime foes come, one per overtime XP
+ * block, with the raid boss still looming behind; after the last block (or with
+ * no blocks left to pay) the raid boss steps up. Display only: every
  * number comes from server values plus a short prediction (see useRaidClock).
  */
 export function raidView(
@@ -156,8 +157,6 @@ export function raidView(
     };
   }
 
-  if (raid && raid.hp > 0) return { front: raid, backdrop: null, cleared, hasGoals, power, ...facts };
-
   if (cleared) {
     const blockSec = BALANCE.studyBlockMinutes * 60;
     const block = Math.floor(over / blockSec);
@@ -175,7 +174,8 @@ export function raidView(
           hp: (blockSec - (over % blockSec)) * power,
           hpMax: blockSec * power,
         },
-        backdrop: null,
+        // the exam lord keeps looming behind the overtime fights
+        backdrop: raid,
         cleared,
         hasGoals,
         power,
