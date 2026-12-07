@@ -11,7 +11,6 @@ import { useDetox } from '@/features/detox/useDetox';
 import { useActiveGoals } from '@/features/goals/useActiveGoals';
 import { HomeHud } from '@/features/home/HomeHud';
 import { HomePanel, type PanelTab } from '@/features/home/HomePanel';
-import { QuestDock } from '@/features/home/QuestDock';
 import { PowerSaveScreen } from '@/features/power/PowerSaveScreen';
 import { usePowerSave } from '@/features/power/usePowerSave';
 import { BossArena } from '@/features/raid/BossArena';
@@ -30,7 +29,7 @@ const HUD_HEIGHT = 64;
  * blur and dim the content right under the status bar, so nothing sits there.
  */
 const TOP_AIR = 18;
-/** The field never gets shorter than this: rails, nameplate, actors and the dock all fit. */
+/** The field never gets shorter than this: the nameplate and the actors fit. */
 const MIN_FIELD = 360;
 /**
  * Tabs plus two 62px rows: the rest of the list scrolls, so the field keeps
@@ -79,14 +78,6 @@ export default function HomeScreen() {
   const top = insets.top + TOP_AIR;
   const panelHeight = Math.max(PANEL_MIN, Math.min(PANEL_MAX, rootHeight - HUD_HEIGHT - top - MIN_FIELD));
 
-  const questGoal = today.status?.goals.find((g) => g.goalId === (fighting ? session.goalId : focusGoalId));
-  const front = raid.front;
-  const questRatio =
-    front?.kind === 'daily'
-      ? 1 - front.hp / Math.max(1, front.hpMax)
-      : questGoal && questGoal.targetMinutes > 0
-        ? Math.min(1, questGoal.studiedMinutes / questGoal.targetMinutes)
-        : 0;
   const studiedToday = today.status ? today.status.goals.reduce((sum, g) => sum + g.studiedMinutes, 0) : null;
 
   return (
@@ -115,7 +106,6 @@ export default function HomeScreen() {
             view={raid}
             fighting={fighting}
             companions={companions}
-            dock={questGoal ? <QuestDock goal={questGoal} ratio={questRatio} /> : null}
           />
         )}
       </View>

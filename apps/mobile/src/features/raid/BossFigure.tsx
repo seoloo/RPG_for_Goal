@@ -14,9 +14,9 @@ const SLASH_ANGLES = ['-20deg', '35deg', '-70deg'] as const;
 const isLord = (foe: Foe) => foe.kind === 'raid';
 
 /** Box the boss stands in (shared with BossArena's layout). */
-export const BOSS_BOX = { position: 'absolute', left: '40%', top: '30%', width: '44%', height: '40%' } as const;
+export const BOSS_BOX = { position: 'absolute', left: '40%', top: '37%', width: '44%', height: '40%' } as const;
 /** The exam lord stands taller and wider than the daily bosses. */
-const LORD_BOX = { position: 'absolute', left: '37%', top: '20%', width: '58%', height: '52%' } as const;
+const LORD_BOX = { position: 'absolute', left: '37%', top: '26%', width: '58%', height: '52%' } as const;
 
 /** The boss with its hit overlays: white flash, rage glow, slash arcs and a spark. */
 export function BossFigure({

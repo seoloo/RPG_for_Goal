@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react';
+import { useState } from 'react';
 import { Animated, Image, Platform, StyleSheet, Text, View, type ViewStyle } from 'react-native';
 import { useIsFocused } from 'expo-router';
 import { characterStage, type CharacterState, type LevelProgress } from '@rpg/core';
@@ -14,7 +14,6 @@ import { ArenaHud, RAIL_SPACE } from './ArenaHud';
 import { BossFigure, FallingFoe } from './BossFigure';
 import { DamageNumbers } from './DamageNumbers';
 import type { RaidView } from './raidModel';
-import { SkillBar } from './SkillBar';
 import { useBossTaunts } from './useBossTaunts';
 import { useRaidDirector } from './useRaidDirector';
 
@@ -31,14 +30,14 @@ function shade(gradient: string, flat: string): ViewStyle {
 const ART_RATIO = 1920 / 1080; // portrait scene art (docs/ART_SPEC_IDLE.md)
 const CROP_BOTTOM = 0.12;
 /** Box the hero stands in. */
-const HERO_BOX = { position: 'absolute', left: '17%', top: '40%', width: '34%', height: '30%' } as const;
+const HERO_BOX = { position: 'absolute', left: '17%', top: '47%', width: '34%', height: '30%' } as const;
 const HERO_BOB_REST = bobLoop(4, 2400);
 const HERO_BOB_FIGHT = bobLoop(3, 1200);
-// Clear of the side rails (72px each edge on a phone).
+// A column at the left edge, behind the hero: clear of the hero, the boss and the nameplate.
 const ALLY_SPOTS = [
-  { left: '38%', top: '50%' },
-  { left: '21%', top: '38%' },
-  { left: '33%', top: '62%' },
+  { left: '3%', top: '58%' },
+  { left: '4%', top: '44%' },
+  { left: '3%', top: '72%' },
 ] as const;
 
 /**
@@ -52,15 +51,12 @@ export function BossArena({
   view,
   fighting,
   companions,
-  dock,
 }: {
   character: CharacterState;
   progress: LevelProgress;
   view: RaidView;
   fighting: boolean;
   companions: CompanionInfo[];
-  /** block above the skill slots (today's quest) */
-  dock?: ReactNode;
 }) {
   const running = useIsFocused();
   const [width, setWidth] = useState(0);
@@ -238,8 +234,6 @@ export function BossArena({
             {hint}
           </Text>
         ) : null}
-        {dock}
-        <SkillBar level={character.level} cooldowns={d.cooldowns} auto={fighting && bossAlive} running={running} />
       </View>
     </View>
   );
@@ -267,13 +261,13 @@ const styles = StyleSheet.create({
     left: 0,
     right: 0,
     bottom: 0,
-    height: '40%',
+    height: '22%',
     ...shade(`linear-gradient(#0000, #000a 60%, ${C.bg})`, '#0a070466'),
   },
   burst: { position: 'absolute', left: '28%', top: '22%', width: '72%', height: '52%', tintColor: '#fde68a' },
   pillar: { position: 'absolute', left: '52%', top: 0, width: '26%', bottom: '24%', backgroundColor: '#fde68a' },
   // Between the side rails (camera space is 12px wider on each side).
-  taunt: { position: 'absolute', left: RAIL_SPACE + 24, right: RAIL_SPACE + 12, top: '34%', alignItems: 'flex-end' },
+  taunt: { position: 'absolute', left: RAIL_SPACE + 24, right: RAIL_SPACE + 12, top: '40%', alignItems: 'flex-end' },
   bubble: {
     paddingHorizontal: 10,
     paddingVertical: 6,

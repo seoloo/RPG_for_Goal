@@ -8,7 +8,6 @@ import { companionSlots, pickCompanions } from '@/features/collection/companion'
 import type { DetoxState } from '@/features/detox/useDetox';
 import { HomeHud } from '@/features/home/HomeHud';
 import { HomePanel, type PanelTab } from '@/features/home/HomePanel';
-import { QuestDock } from '@/features/home/QuestDock';
 import { PowerSaveScreen } from '@/features/power/PowerSaveScreen';
 import { usePowerSave } from '@/features/power/usePowerSave';
 import { BossArena } from '@/features/raid/BossArena';
@@ -156,14 +155,6 @@ export function ScenePlayground() {
             view={raid}
             fighting={fighting}
             companions={companions}
-            dock={
-              today.goals[0] ? (
-                <QuestDock
-                  goal={today.goals[0]}
-                  ratio={raid.front?.kind === 'daily' ? 1 - raid.front.hp / raid.front.hpMax : 1}
-                />
-              ) : null
-            }
           />
         )}
       </View>
