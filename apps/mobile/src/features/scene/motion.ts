@@ -86,6 +86,14 @@ export function knockback(x: Animated.Value, distance: number): void {
   ]).start();
 }
 
+/** Snaps to `peak` on a blow and springs back with a wobble (squash, tilt, a lift off the ground). */
+export function recoil(v: Animated.Value, peak: number, riseMs = 60): void {
+  Animated.sequence([
+    Animated.timing(v, { toValue: peak, duration: riseMs, easing: Easing.out(Easing.quad), useNativeDriver: NATIVE }),
+    Animated.spring(v, { toValue: 0, friction: 4, tension: 120, useNativeDriver: NATIVE }),
+  ]).start();
+}
+
 /** Small jump with a squash on landing. `y` is the vertical offset, `squash` 0 = normal. */
 export function hop(y: Animated.Value, squash: Animated.Value, height = 16): void {
   Animated.sequence([

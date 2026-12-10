@@ -36,6 +36,8 @@ export function BossFigure({
   enter,
   x,
   white,
+  recoil,
+  lift,
   slashes,
   skillSlashes,
   skillTint,
@@ -48,6 +50,10 @@ export function BossFigure({
   enter: Animated.Value;
   x: Animated.Value;
   white: Animated.Value;
+  /** 0 at rest, about 1 right after a blow */
+  recoil: Animated.Value;
+  /** 0 on the ground, 1 knocked up */
+  lift: Animated.Value;
   slashes: readonly Animated.Value[];
   /** skill arcs, tinted with the skill colour */
   skillSlashes: readonly Animated.Value[];
@@ -68,7 +74,12 @@ export function BossFigure({
             opacity: foe.hp > 0 ? enter : 0.4,
             transform: [
               { translateX: Animated.add(x, enter.interpolate({ inputRange: [0, 1], outputRange: [120, 0] })) },
+              // squashed down onto its feet and tipped away from the hero
+              { translateY: Animated.add(Animated.multiply(recoil, 8), Animated.multiply(lift, -26)) },
+              { rotate: recoil.interpolate({ inputRange: [-1, 0, 1], outputRange: ['-5deg', '0deg', '5deg'] }) },
               { scale: enter.interpolate({ inputRange: [0, 1], outputRange: lord ? [1.8, 1] : [1.4, 1] }) },
+              { scaleX: Animated.add(1, Animated.multiply(recoil, 0.08)) },
+              { scaleY: Animated.subtract(1, Animated.multiply(recoil, 0.1)) },
             ],
           },
         ]}

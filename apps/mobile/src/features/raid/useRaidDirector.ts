@@ -2,17 +2,17 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { Animated, Easing } from 'react-native';
 import { FX } from '@/features/art/images';
 import { useParticles } from '@/features/scene/Particles';
-import { DASH_HIT_MS, NATIVE, flash, knockback, screenShake, shake, swing } from '@/features/scene/motion';
+import { DASH_HIT_MS, NATIVE, flash, knockback, recoil, screenShake, shake } from '@/features/scene/motion';
 import { useDamageNumbers } from './DamageNumbers';
+import { useHeroMotion } from './heroAttack';
 import { formatDamage, type Foe } from './raidModel';
 import { playSkill } from './skillFx';
 import { skillsOf, type Skill } from './skills';
+import { useBasicAttacks, type Blow } from './useBasicAttacks';
 
-const ATTACK_EVERY_MS = 900;
 /** Each pet attacks on its own rhythm: every PET_EVERY_MS + index * PET_STAGGER_MS. */
 const PET_EVERY_MS = 3600;
 const PET_STAGGER_MS = 500;
-const CRIT_CHANCE = 0.15;
 
 /** Where things stand in the arena, in % of its box (see BossArena layout). */
 export const SPOT = {
@@ -51,6 +51,7 @@ export function useRaidDirector({
   allies,
   running,
   heroId,
+  reach,
 }: {
   front: Foe | null;
   fighting: boolean;
@@ -62,17 +63,19 @@ export function useRaidDirector({
   running: boolean;
   /** the hero in play picks the skill set (looks only) */
   heroId: string | null;
+  /** px from the hero's spot to the boss */
+  reach: number;
 }) {
   const skills = skillsOf(heroId);
-  const hero = {
-    x: useRef(new Animated.Value(0)).current,
-    lean: useRef(new Animated.Value(0)).current,
-    hurt: useRef(new Animated.Value(0)).current,
-  };
+  const hero = useHeroMotion();
   const boss = {
     x: useRef(new Animated.Value(0)).current,
     white: useRef(new Animated.Value(0)).current,
     enter: useRef(new Animated.Value(1)).current,
+    /** squash and tilt from a blow */
+    recoil: useRef(new Animated.Value(0)).current,
+    /** knocked off the ground by a critical */
+    lift: useRef(new Animated.Value(0)).current,
   };
   const camera = useRef(new Animated.ValueXY({ x: 0, y: 0 })).current;
   const redFlash = useRef(new Animated.Value(0)).current;
@@ -106,42 +109,30 @@ export function useRaidDirector({
   /** One blow landing on the boss. */
   const impact = useCallback(
     (amount: number, kind: 'hit' | 'crit' | 'skill' | 'ally', color?: string) => {
-      knockback(boss.x, kind === 'hit' || kind === 'ally' ? 10 : 22);
-      flash(boss.white, kind === 'hit' || kind === 'ally' ? 140 : 220);
+      const light = kind === 'hit' || kind === 'ally';
+      knockback(boss.x, light ? 14 : 30);
+      flash(boss.white, light ? 140 : 220);
+      recoil(boss.recoil, light ? 0.7 : 1.2);
+      if (kind === 'crit') recoil(boss.lift, 1, 130);
       pop(formatDamage(amount), kind, SPOT.boss.x, SPOT.boss.y - 8, color);
     },
-    [boss.x, boss.white, pop],
+    [boss.x, boss.white, boss.recoil, boss.lift, pop],
   );
 
-  // Basic attacks.
-  useEffect(() => {
-    if (!active) return;
-    const timers: Array<ReturnType<typeof setTimeout>> = [];
-    let n = 0;
-    const loop = setInterval(() => {
-      n += 1;
-      const landsIn = swing(hero.x, hero.lean, 26);
-      timers.push(
-        setTimeout(() => {
-          const crit = Math.random() < CRIT_CHANCE;
-          const amount = power * (ATTACK_EVERY_MS / 1000) * (0.85 + Math.random() * 0.3) * (crit ? 2 : 1);
-          fx.slash[n % 3]?.fire(300);
-          if (crit) {
-            fx.spark.fire(360);
-            screenShake(camera, 4);
-          }
-          burst({ ...SPOT.boss, color: crit ? '#fde047' : '#fff7d6', image: FX.hitSpark, count: crit ? 7 : 4, spread: crit ? 70 : 40, size: crit ? 18 : 13, durationMs: 420 });
-          impact(amount, crit ? 'crit' : 'hit');
-        }, landsIn),
-      );
-      if (timers.length > 8) timers.splice(0, timers.length - 8);
-    }, ATTACK_EVERY_MS);
-    return () => {
-      clearInterval(loop);
-      timers.forEach(clearTimeout);
-    };
-    // fx/hero/boss only hold stable Animated values.
-  }, [active, power, impact, burst, camera]);
+  const onBlow = useCallback(
+    ({ amount, crit, arc }: Blow) => {
+      fx.slash[arc % 3]?.fire(300);
+      if (crit) {
+        fx.spark.fire(360);
+        screenShake(camera, 7);
+      }
+      burst({ ...SPOT.boss, color: crit ? '#fde047' : '#fff7d6', image: FX.hitSpark, count: crit ? 9 : 4, spread: crit ? 90 : 40, size: crit ? 20 : 13, durationMs: 420 });
+      impact(amount, crit ? 'crit' : 'hit');
+    },
+    // fx only holds stable Animated values.
+    [impact, burst, camera],
+  );
+  useBasicAttacks({ active, power, reach, motion: hero, onBlow });
 
   // Skill choreography runs on short timers; drop them when the screen goes away.
   const skillTimers = useRef(new Set<ReturnType<typeof setTimeout>>());
@@ -164,7 +155,7 @@ export function useRaidDirector({
       playSkill(skill, power, {
         boss: SPOT.boss,
         hero: SPOT.hero,
-        heroMotion: hero,
+        heroMotion: { x: hero.castX, lean: hero.castLean },
         camera,
         burst,
         impact,
@@ -282,7 +273,7 @@ export function useRaidDirector({
     if (prev === null || prev === hp) return;
     const delta = hp - prev;
     if (delta < 0) {
-      shake(hero.x, 10);
+      shake(hero.castX, 10);
       flash(hero.hurt, 300);
       flash(redFlash, 420);
       screenShake(camera, 6);

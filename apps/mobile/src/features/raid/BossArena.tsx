@@ -8,12 +8,12 @@ import type { Companion as CompanionInfo } from '@/features/collection/companion
 import { AmbientLight, AmbientMotes, type SceneMood } from '@/features/scene/AmbientLayer';
 import { Companion } from '@/features/scene/Companion';
 import { Particles } from '@/features/scene/Particles';
-import { LoopView, bobLoop } from '@/features/scene/LoopView';
 import { useHeroIdle } from '@/features/scene/useHeroIdle';
 import { C, F, G, outlined } from '@/features/theme/theme';
 import { ArenaHud } from './ArenaHud';
 import { BossFigure, FallingFoe } from './BossFigure';
 import { DamageNumbers } from './DamageNumbers';
+import { HeroFigure } from './HeroFigure';
 import { ModeButtons, type Modes } from './ModeButtons';
 import { SkillBar } from './SkillBar';
 import type { RaidView } from './raidModel';
@@ -32,10 +32,10 @@ function shade(gradient: string, flat: string): ViewStyle {
 
 const ART_RATIO = 1920 / 1080; // portrait scene art (docs/ART_SPEC_IDLE.md)
 const CROP_BOTTOM = 0.12;
+/** How far an attack carries the hero towards the boss, as a share of the arena width. */
+const ATTACK_REACH = 0.22;
 /** Box the hero stands in. */
 const HERO_BOX = { position: 'absolute', left: '13%', top: '55%', width: '34%', height: '30%' } as const;
-const HERO_BOB_REST = bobLoop(4, 2400);
-const HERO_BOB_FIGHT = bobLoop(3, 1200);
 // A column at the left edge, behind the hero: clear of the hero, the boss and the nameplate.
 const ALLY_SPOTS = [
   { left: '3%', top: '64%' },
@@ -77,6 +77,7 @@ export function BossArena({
     allies: companions.map((c) => RARITY_COLOR[c.rarity]),
     running,
     heroId: character.heroId,
+    reach: width * ATTACK_REACH,
   });
   const idle = useHeroIdle(running && !fighting);
 
@@ -84,7 +85,6 @@ export function BossArena({
   // The foe's own stage, also while resting (it waits there); the study room once nothing is left today.
   const background = front?.scene ?? SCENE.library;
   const heroImage = useLook(character.heroId, character.level).image;
-  const heroRotate = d.hero.lean.interpolate({ inputRange: [-1, 0, 1], outputRange: ['-8deg', '0deg', '10deg'] });
   const bossAlive = !!front && front.hp > 0;
   const talk = useBossTaunts({
     running,
@@ -145,6 +145,8 @@ export function BossArena({
               enter={d.boss.enter}
               x={d.boss.x}
               white={d.boss.white}
+              recoil={d.boss.recoil}
+              lift={d.boss.lift}
               slashes={d.fx.slash.map((b) => b.v)}
               skillSlashes={d.fx.skillSlash.map((b) => b.v)}
               skillTint={d.tint}
@@ -182,29 +184,7 @@ export function BossArena({
           />
         ))}
 
-        <LoopView loop={fighting ? HERO_BOB_FIGHT : HERO_BOB_REST} running={running} style={HERO_BOX}>
-          <Animated.View
-            style={[
-              styles.fill,
-              {
-                transform: [
-                  { translateX: d.hero.x },
-                  { translateY: idle.y },
-                  { rotate: heroRotate },
-                  { scaleX: idle.scaleX },
-                  { scaleY: idle.scaleY },
-                ],
-              },
-            ]}
-          >
-            <Image source={heroImage} style={styles.fill} resizeMode="contain" accessibilityLabel="내 캐릭터" />
-            <Animated.Image
-              source={heroImage}
-              style={[styles.overlay, { tintColor: '#ef4444', opacity: Animated.multiply(d.hero.hurt, 0.7) }]}
-              resizeMode="contain"
-            />
-          </Animated.View>
-        </LoopView>
+        <HeroFigure image={heroImage} motion={d.hero} idle={idle} fighting={fighting} running={running} style={HERO_BOX} />
 
         <Particles bursts={d.particles.bursts} onDone={d.particles.remove} />
         <DamageNumbers items={d.numbers.items} onDone={d.numbers.remove} />
