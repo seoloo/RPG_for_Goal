@@ -2,15 +2,6 @@ import { Modal, Pressable, StyleSheet, Text, View } from 'react-native';
 import { formatMinutes } from '@/lib/format';
 import { formatDamage, type RaidView } from '@/features/raid/raidModel';
 
-/** Small offsets the content hops between once a minute so nothing burns into an OLED panel. */
-const DRIFT = [
-  { x: 0, y: 0 },
-  { x: 14, y: -22 },
-  { x: -12, y: 18 },
-  { x: 10, y: 30 },
-  { x: -16, y: -12 },
-] as const;
-
 function clock(d: Date): string {
   return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
 }
@@ -22,14 +13,14 @@ function clock(d: Date): string {
 export function PowerSaveScreen({ visible, view, onWake }: { visible: boolean; view: RaidView; onWake: () => void }) {
   if (!visible) return null;
   const now = new Date();
-  const drift = DRIFT[Math.floor(now.getTime() / 60_000) % DRIFT.length] ?? DRIFT[0];
   const foe = view.front;
   const ratio = foe ? Math.max(0, Math.min(1, foe.hp / foe.hpMax)) : 0;
 
   return (
     <Modal visible transparent={false} animationType="none" onRequestClose={onWake}>
       <Pressable style={styles.root} onPress={onWake} accessibilityRole="button" accessibilityLabel="절전 모드 해제">
-        <View style={[styles.body, { transform: [{ translateX: drift.x }, { translateY: drift.y }] }]}>
+        {/* stays put in the middle: the text is dim, so a still screen is fine */}
+        <View style={styles.body}>
           <Text style={styles.mode}>🌙 절전 모드 · {view.readingMinutes !== null ? '독서' : '공부'} 시간은 계속 기록됩니다</Text>
           <Text style={styles.clock}>{clock(now)}</Text>
           <Text style={styles.studied}>
