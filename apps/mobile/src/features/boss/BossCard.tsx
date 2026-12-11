@@ -32,7 +32,10 @@ export function BossCard({ boss, compact = false }: { boss: BossStatus; compact?
           <>
             <StatBar label="보스 HP (남은 시간)" value={hoursLeft} max={hoursTotal} color="#7c3aed" />
             {hoursLeft === 0 ? (
-              <Text style={styles.win}>보스가 쓰러지기 직전입니다. 오늘 정산 때 처치됩니다.</Text>
+              <Text style={styles.win}>
+                계획 시간을 채웠어요. 공부는 계속 이어지고, 목표를 "합격·달성"으로 끝내면 클리어됩니다.
+                {boss.rewardXp > 0 ? ' (처치 보상은 이미 받았어요)' : ''}
+              </Text>
             ) : null}
             {raging ? (
               <Text style={styles.rage}>⚠ 보스 분노: 시험이 가까운데 진도가 늦습니다.</Text>

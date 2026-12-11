@@ -4,7 +4,7 @@ import { BOSS, BOSS_ENRAGED, DAILY_BOSSES, DAILY_STAGES, OVERTIME_BOSSES, SCENE,
 
 /**
  * Overtime foes after today's quota: one every OVERTIME_BOSS_MINUTES, at most
- * OVERTIME_FOES. Display only; the overtime XP still comes in 30-minute blocks
+ * OVERTIME_FOES before the exam lord (without one they keep coming round). Display only; the overtime XP still comes in 30-minute blocks
  * (docs/GAME_DESIGN.md 2장: 초과 30분마다 +50 XP, 최대 8블록).
  */
 export const OVERTIME_BOSS_MINUTES = 20;
@@ -15,6 +15,8 @@ const OVERTIME_FOES = 8;
  * XP (the server's own rage, 7 days before a lagging exam, is separate).
  */
 export const LORD_RAGE_MINUTES = 20;
+/** With the planned hours filled, the lord fights on in rounds this long until the goal is finished. */
+export const LORD_ROUND_MINUTES = 20;
 
 export type FoeKind = 'daily' | 'raid' | 'overtime' | 'reading';
 
@@ -98,20 +100,27 @@ function enraged(foe: Foe): Foe {
 function raidFoe(boss: BossStatus, clock: RaidClock, power: number): Foe {
   const total = boss.totalMinutes * 60;
   const extra = clock.goalId === boss.goalId ? clock.bossExtra : 0;
-  const left = Math.max(0, total - (boss.damageMinutes * 60 + extra));
-  const daysLeft = boss.daysLeft > 0 ? `D-${boss.daysLeft}` : 'D-Day';
+  const damage = boss.damageMinutes * 60 + extra;
+  const left = Math.max(0, total - damage);
+  const daysLeft = boss.daysLeft > 0 ? `D-${boss.daysLeft}` : boss.daysLeft === 0 ? 'D-Day' : `D+${-boss.daysLeft}`;
+  // past the planned hours: a fresh bar every round, so the fight never stops
+  const filled = left === 0;
+  const roundSec = LORD_ROUND_MINUTES * 60;
+  const round = filled ? Math.floor((damage - total) / roundSec) : 0;
+  const hp = filled ? roundSec - ((damage - total) % roundSec) : left;
   return {
-    key: `raid-${boss.goalId}`,
+    key: filled ? `raid-${boss.goalId}-round-${round}` : `raid-${boss.goalId}`,
     kind: 'raid',
     name: `시험의 군주 · ${boss.title}`,
-    caption: left > 0 ? `레이드 ${daysLeft} · ${Math.ceil(left / 3600)}시간 남음` : '쓰러지기 직전 · 정산 때 처치',
+    caption: filled ? `${daysLeft} · 계획 달성, 목표를 끝내면 클리어` : `레이드 ${daysLeft} · ${Math.ceil(left / 3600)}시간 남음`,
+    fallLine: filled ? '추가 라운드 돌파!' : '계획 시간 달성!',
     image: boss.enraged ? BOSS_ENRAGED : BOSS,
     size: 1,
     // the lord's throne hall; the same hall in a red storm once the exam is close and progress lags
     scene: boss.enraged ? SCENE.bossArenaEnraged : SCENE.bossArena,
     enraged: boss.enraged,
-    hp: left * power,
-    hpMax: Math.max(1, total) * power,
+    hp: hp * power,
+    hpMax: Math.max(1, filled ? roundSec : total) * power,
   };
 }
 
@@ -119,8 +128,8 @@ function raidFoe(boss: BossStatus, clock: RaidClock, power: number): Foe {
  * Who the hero fights on the home screen, for the focused goal. "Only bosses":
  * today's boss has that goal's promised study time for today as HP; the exam boss (D-Day) is a raid boss
  * behind it. Once the quota is done the overtime foes come, one per overtime XP
- * block, with the raid boss still looming behind; after the last block (or with
- * no blocks left to pay) the raid boss steps up. Display only: every
+ * block, with the raid boss still looming behind; after the last block the raid
+ * boss steps up and stays, and without one the overtime foes start over. Display only: every
  * number comes from server values plus a short prediction (see useRaidClock).
  */
 export function raidView(
@@ -191,14 +200,14 @@ export function raidView(
   if (cleared) {
     const blockSec = OVERTIME_BOSS_MINUTES * 60;
     const block = Math.floor(over / blockSec);
-    const monster = OVERTIME_BOSSES[block];
-    if (block < OVERTIME_FOES && monster) {
+    const monster = OVERTIME_BOSSES[block % Math.min(OVERTIME_FOES, OVERTIME_BOSSES.length)];
+    if ((block < OVERTIME_FOES || !raid) && monster) {
       return {
         front: {
           key: `over-${today?.localDay ?? ''}-${focus ?? 'all'}-${block}`,
           kind: 'overtime',
           name: monster.name,
-          caption: `추가 전투 ${block + 1}/${OVERTIME_FOES} · ${OVERTIME_BOSS_MINUTES}분마다 한 마리`,
+          caption: `추가 전투 ${raid ? `${block + 1}/${OVERTIME_FOES}` : block + 1} · ${OVERTIME_BOSS_MINUTES}분마다 한 마리`,
           image: monster.image,
           size: monster.size ?? 1,
           scene: STAGE.ink,

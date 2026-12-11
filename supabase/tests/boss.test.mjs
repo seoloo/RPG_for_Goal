@@ -52,7 +52,7 @@ check('client cannot update goal_bosses', threw);
 const other = (await asUser(db, V, 'select count(*)::int as n from public.goal_bosses')).rows[0].n;
 check('other user sees no bosses (RLS)', other === 0, other);
 
-// Defeat: move the boss start back 3 days and log 26h of study on day -2. Settle.
+// Hours filled: move the boss start back 3 days and log 26h of study on day -2. Settle.
 await db.query(`update public.goal_bosses set started_on = $2::date - 3 where goal_id = $1`, [g, iso(today)]);
 await db.query(`update public.boss_plans set effective_from = $2::date - 3 where goal_id = $1 and effective_from = $2::date`, [g, iso(today)]);
 await db.query(`insert into public.study_sessions (user_id, goal_id, device_id, started_at, last_heartbeat_at, ended_at, credited_seconds, status)
@@ -61,6 +61,15 @@ await db.query(`insert into public.study_sessions (user_id, goal_id, device_id, 
 await db.query('select app_private.settle_due_days()');
 st = (await asUser(db, U, 'select public.get_boss_status() as s')).rows[0].s;
 console.log(JSON.stringify(st));
+check('hours filled: still standing while the goal is open', st[0].status === 'active' && st[0].damage_minutes >= st[0].total_minutes, st[0]);
+check('hours filled: no rage', st[0].enraged === false, st[0]);
+// Finishing the goal as achieved: judged by the settlement of that last day.
+await asUser(db, U, `select public.close_goal($1, 'achieved')`, [g]);
+await db.query('select app_private.settle_due_days()');
+st = (await asUser(db, U, 'select public.get_boss_status() as s')).rows[0].s;
+check('not judged before the last day is over', st[0].status === 'active', st[0]);
+await db.query('select app_private.check_bosses($1, $2::date)', [U, iso(today)]);
+st = (await asUser(db, U, 'select public.get_boss_status() as s')).rows[0].s;
 check('boss defeated', st[0].status === 'defeated', st[0]);
 check('no pending plan once finished', st[0].pending === null, st[0].pending);
 check('reward 300 + 10*25h = 550', st[0].reward_xp === 550, st[0].reward_xp);
@@ -68,10 +77,10 @@ const item = (await db.query(`select rarity from public.collectible_defs where i
 check('reward collectible is epic+', item && ['epic', 'legendary'].includes(item.rarity), item);
 const ev = (await db.query(`select xp_delta from public.stat_events where user_id = $1 and reason = 'boss_defeated'`, [U])).rows;
 check('one boss_defeated event', ev.length === 1 && ev[0].xp_delta === 550, ev);
-await db.query('select app_private.settle_due_days()');
+await db.query('select app_private.check_bosses($1, $2::date)', [U, iso(today)]);
 const ev2 = (await db.query(`select count(*)::int as n from public.stat_events where user_id = $1 and reason = 'boss_defeated'`, [U])).rows[0].n;
-check('settlement re-run does not pay twice', ev2 === 1, ev2);
-await expectError('finished boss cannot be re-planned', 'select public.set_boss_plan($1, $2, 40)', [g, plus(30)], '55000');
+check('re-check does not pay twice', ev2 === 1, ev2);
+await expectError('finished goal cannot be re-planned', 'select public.set_boss_plan($1, $2, 40)', [g, plus(30)], '42501');
 
 // Flee + rage: second goal, boss deadline already passed by moving rows back.
 const g2 = (await asUser(db, U, `insert into public.goals (title) values ('토익') returning id`)).rows[0].id;
@@ -88,4 +97,11 @@ await db.query(`update public.boss_plans set deadline = $2::date - 2 where goal_
 await db.query('select app_private.settle_due_days()');
 st = (await asUser(db, U, 'select public.get_boss_status() as s')).rows[0].s;
 check('fled after deadline', st.find((b) => b.goal_id === g2).status === 'fled', st.find((b) => b.goal_id === g2));
+// A boss brought back after its reward was paid falls again without paying again.
+await db.query('update public.goal_bosses set defeated_on = null where goal_id = $1', [g]);
+await db.query('select app_private.check_bosses($1, $2::date)', [U, iso(today)]);
+const again = (await db.query(`select b.defeated_on is not null as down,
+  (select count(*)::int from public.stat_events where user_id = $1 and reason = 'boss_defeated') as paid
+  from public.goal_bosses b where b.goal_id = $2`, [U, g])).rows[0];
+check('revived boss: falls again, paid once', again.down && again.paid === 1, again);
 done();

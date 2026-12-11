@@ -1,6 +1,7 @@
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import type { BossStatus, Goal, TodayStatus } from '@rpg/api';
+import { bossRewardXp } from '@rpg/core';
 import { RAID_ICON, collectibleImage } from '@/features/art/images';
 import { DetoxCard } from '@/features/detox/DetoxCard';
 import type { DetoxState } from '@/features/detox/useDetox';
@@ -184,10 +185,14 @@ function RaidRows({ bosses }: { bosses: BossStatus[] | null }) {
         icon={RAID_ICON}
         tone="orange"
         title={`시험의 군주 · ${b.title}`}
-        side={b.daysLeft > 0 ? `시험 D-${b.daysLeft}` : '시험 D-Day'}
+        side={b.daysLeft > 0 ? `시험 D-${b.daysLeft}` : b.daysLeft === 0 ? '시험 D-Day' : `시험 D+${-b.daysLeft}`}
         ratio={b.totalMinutes > 0 ? left / b.totalMinutes : 0}
         barColor={C.hp}
-        note={`남은 HP ${Math.ceil(left / 60)}시간 · 처치 보상 +${b.rewardXp.toLocaleString('ko-KR')} XP${b.enraged ? ' · 분노' : ''}`}
+        note={
+          left > 0
+            ? `남은 HP ${Math.ceil(left / 60)}시간 · ${b.rewardXp > 0 ? '처치 보상 받음' : `처치 보상 +${bossRewardXp(b.totalMinutes).toLocaleString('ko-KR')} XP`}${b.enraged ? ' · 분노' : ''}`
+            : '계획 시간 달성 · 목표를 끝내면 클리어'
+        }
         button={<GameButton label="보기" tone="yellow" onPress={() => router.push('/boss')} />}
       />
     );

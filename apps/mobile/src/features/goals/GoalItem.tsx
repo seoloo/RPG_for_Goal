@@ -157,7 +157,8 @@ export function GoalItem({
       {panel === 'close' ? (
         <View style={styles.panel}>
           <Text>
-            오늘 약속은 그대로 정산되고, 내일부터 이 목표는 정산·공부 목록·보스전에서 빠집니다. 되돌릴 수 없어요.
+            오늘 약속은 그대로 정산되고, 내일부터 이 목표는 정산·공부 목록·보스전에서 빠집니다. 되돌릴 수 없어요. 시험의 군주는 계획 시간을 채우고
+            "합격·달성"으로 끝내야 처치돼요.
           </Text>
           <View style={styles.actions}>
             <SmallButton label="합격·달성했어요" primary disabled={busy} onPress={() => void close('achieved')} />

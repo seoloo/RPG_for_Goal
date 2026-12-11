@@ -63,7 +63,7 @@ function contextLines(c: TauntContext): string[] {
   if (c.maxHp > 0 && c.hp / c.maxHp < 0.4) {
     lines.push(`HP ${c.hp}… 한 번만 더 실패하면 쓰러진다.`, '쓰러지면 XP 20%가 날아가. 알지?');
   }
-  if (c.raidDaysLeft !== null) {
+  if (c.raidDaysLeft !== null && c.raidDaysLeft >= 0) {
     const d = c.raidDaysLeft;
     if (d <= 7) lines.push(`D-${d}. 일주일도 안 남았어. 기적은 없어.`);
     else if (d <= 30) lines.push(`D-${d}. 남은 날보다 남은 범위가 더 많지?`, `시험까지 ${d}일. 하루에 한 번씩 기회를 버리는 중이야.`);
