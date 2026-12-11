@@ -17,7 +17,8 @@ export const BALANCE = {
   streakBonusPerDay: 0.02,
   streakBonusCap: 0.3,
   overtimeXpPerBlock: 50,
-  overtimeBlockCap: 8,
+  /** a whole 24-hour day: in practice no cap */
+  overtimeBlockCap: 48,
   /** a successful day heals this share of max HP, rounded up (see successHpRegen) */
   successHpRegenPercent: 10,
 

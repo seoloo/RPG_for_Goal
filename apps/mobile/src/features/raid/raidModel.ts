@@ -5,7 +5,7 @@ import { BOSS, BOSS_ENRAGED, DAILY_BOSSES, DAILY_STAGES, OVERTIME_BOSSES, SCENE,
 /**
  * Overtime foes after today's quota: one every OVERTIME_BOSS_MINUTES, at most
  * OVERTIME_FOES before the exam lord (without one they keep coming round). Display only; the overtime XP still comes in 30-minute blocks
- * (docs/GAME_DESIGN.md 2장: 초과 30분마다 +50 XP, 최대 8블록).
+ * (docs/GAME_DESIGN.md 2장: 초과 30분마다 +50 XP, 상한 없음).
  */
 export const OVERTIME_BOSS_MINUTES = 20;
 const OVERTIME_FOES = 8;

@@ -24,6 +24,12 @@ describe('settleGoalDay', () => {
     expect(r.hpDelta).toBe(10);
   });
 
+  it('pays every overtime block, past the old 8-block cap', () => {
+    const r = settleGoalDay({ targetMinutes: 60, studiedMinutes: 60 + 6 * 60, streak: 0, maxHp: 100 });
+    expect(r.overtimeBlocks).toBe(12);
+    expect(r.xpDelta).toBe(220 + 12 * 50);
+  });
+
   it('gives no partial credit and damages per missed block', () => {
     const r = settleGoalDay({ targetMinutes: 120, studiedMinutes: 100, streak: 3, maxHp: 100 });
     expect(r.success).toBe(false);
