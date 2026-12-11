@@ -94,7 +94,7 @@ export function BossFigure({
         ) : null}
         <Animated.Image
           source={foe.image}
-          style={[styles.overlay, { tintColor: '#fff', opacity: Animated.multiply(white, 0.8) }]}
+          style={[styles.overlay, { tintColor: '#fff', opacity: Animated.multiply(white, 0.45) }]}
           resizeMode="contain"
         />
         {lord ? <LordAuraFront enraged={foe.enraged} running={running} /> : null}
