@@ -37,7 +37,11 @@ export function ArenaHud({
             ratio={front.hp / front.hpMax}
             color={BAR[front.kind]}
             height={16}
-            label={`${formatDamage(front.hp)} / ${formatDamage(front.hpMax)}`}
+            label={
+              front.endless != null
+                ? `∞ · 누적 ${formatDamage(front.endless)}`
+                : `${formatDamage(front.hp)} / ${formatDamage(front.hpMax)}`
+            }
           />
         </View>
         <Text style={styles.caption} numberOfLines={1}>

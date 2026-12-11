@@ -15,8 +15,6 @@ const OVERTIME_FOES = 8;
  * XP (the server's own rage, 7 days before a lagging exam, is separate).
  */
 export const LORD_RAGE_MINUTES = 20;
-/** With the planned hours filled, the lord fights on in rounds this long until the goal is finished. */
-export const LORD_ROUND_MINUTES = 20;
 
 export type FoeKind = 'daily' | 'raid' | 'overtime' | 'reading';
 
@@ -38,6 +36,11 @@ export interface Foe {
   hpMax: number;
   /** banner when it falls mid-fight, if not the kind's default */
   fallLine?: string;
+  /**
+   * An endless foe never falls: its bar stays full and the nameplate shows the
+   * damage piled up instead (display units). Null or absent for a normal foe.
+   */
+  endless?: number | null;
 }
 
 export interface RaidView {
@@ -103,24 +106,22 @@ function raidFoe(boss: BossStatus, clock: RaidClock, power: number): Foe {
   const damage = boss.damageMinutes * 60 + extra;
   const left = Math.max(0, total - damage);
   const daysLeft = boss.daysLeft > 0 ? `D-${boss.daysLeft}` : boss.daysLeft === 0 ? 'D-Day' : `D+${-boss.daysLeft}`;
-  // past the planned hours: a fresh bar every round, so the fight never stops
+  // past the planned hours the lord has no HP limit: it takes every blow until the goal is finished
   const filled = left === 0;
-  const roundSec = LORD_ROUND_MINUTES * 60;
-  const round = filled ? Math.floor((damage - total) / roundSec) : 0;
-  const hp = filled ? roundSec - ((damage - total) % roundSec) : left;
   return {
-    key: filled ? `raid-${boss.goalId}-round-${round}` : `raid-${boss.goalId}`,
+    key: filled ? `raid-${boss.goalId}-endless` : `raid-${boss.goalId}`,
     kind: 'raid',
     name: `시험의 군주 · ${boss.title}`,
     caption: filled ? `${daysLeft} · 계획 달성, 목표를 끝내면 클리어` : `레이드 ${daysLeft} · ${Math.ceil(left / 3600)}시간 남음`,
-    fallLine: filled ? '추가 라운드 돌파!' : '계획 시간 달성!',
+    fallLine: '계획 시간 달성!',
     image: boss.enraged ? BOSS_ENRAGED : BOSS,
     size: 1,
     // the lord's throne hall; the same hall in a red storm once the exam is close and progress lags
     scene: boss.enraged ? SCENE.bossArenaEnraged : SCENE.bossArena,
     enraged: boss.enraged,
-    hp: hp * power,
-    hpMax: Math.max(1, filled ? roundSec : total) * power,
+    hp: filled ? power : left * power,
+    hpMax: filled ? power : Math.max(1, total) * power,
+    endless: filled ? (damage - total) * power : null,
   };
 }
 

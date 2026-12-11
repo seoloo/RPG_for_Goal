@@ -46,7 +46,7 @@ export function PowerSaveScreen({ visible, view, onWake }: { visible: boolean; v
                 <View style={[styles.fill, { width: `${ratio * 100}%` }]} />
               </View>
               <Text style={styles.foeLine} numberOfLines={1}>
-                {foe.caption} · {formatDamage(foe.hp)}
+                {foe.caption} · {foe.endless != null ? `누적 ${formatDamage(foe.endless)}` : formatDamage(foe.hp)}
               </Text>
             </View>
           ) : null}
