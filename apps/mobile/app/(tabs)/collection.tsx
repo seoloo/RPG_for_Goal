@@ -5,13 +5,15 @@ import { CollectibleCard } from '@/features/collection/CollectibleCard';
 import { TileGrid } from '@/features/collection/TileGrid';
 import { useCollection } from '@/features/collection/useCollection';
 import { HeroBook } from '@/features/heroes/HeroBook';
+import { ConquestBook } from '@/features/records/ConquestBook';
 
-type Book = 'heroes' | 'pets' | 'bosses';
+type Book = 'heroes' | 'pets' | 'bosses' | 'conquests';
 
 const BOOKS: readonly { id: Book; label: string }[] = [
   { id: 'heroes', label: '캐릭터' },
   { id: 'pets', label: '동료' },
   { id: 'bosses', label: '보스' },
+  { id: 'conquests', label: '정복' },
 ];
 
 export default function CollectionScreen() {
@@ -37,7 +39,9 @@ export default function CollectionScreen() {
         })}
       </View>
 
-      {book === 'bosses' ? (
+      {book === 'conquests' ? (
+        <ConquestBook />
+      ) : book === 'bosses' ? (
         <BossBook />
       ) : book === 'heroes' ? (
         <HeroBook />

@@ -374,3 +374,19 @@ cron이 오래 멈췄을 때뿐이다. 실패 확정 상태는 홈 화면의 오
 서버: `public.reading_sessions`, `public.start_reading`, `public.reading_heartbeat`, `public.end_reading`,
 `public.get_reading`, `app_private.credit_reading`. 화면: `apps/mobile/src/features/reading/useReading.ts`,
 `apps/mobile/src/features/raid/readingFoe.ts`.
+
+## 13. 기록: 정복과 업적 (2026-12-12)
+
+끝낸 목표와 쌓아 온 공부를 남겨 두는 곳. 도감 탭의 "정복"·"업적" 책에서 본다. 보상을 더 주지 않고 기록만 한다
+(밸런스 영향 없음).
+
+**정복 기록(A).** 끝낸 목표(합격·달성 / 그만둠) 하나가 카드 하나다. 새로 저장하는 값은 없고, 서버가 이미 가진
+공부 세션·하루 정산·시험 보스 기록에서 계산한다(`public.get_conquests`). 그래서 예전에 끝낸 목표도 바로 보인다.
+
+| 항목 | 계산 |
+|---|---|
+| 기간 | 목표를 만든 게임 날 ~ 마지막 정산일(시험일 당일에 끝냈으면 그날) |
+| 총 공부 | 그 목표에 인정된 공부 세션 시간 합 |
+| 약속 지킨 날 | 정산된 날 중 그 목표의 할당량을 채운 날 / 정산된 날 |
+| 최장 연속 | 그 목표의 약속을 연속으로 지킨 최대 일수. 정산이 없던 날(쉬는 날)은 세지도 끊지도 않음 |
+| 시험의 군주 | 처치(보상 XP·수집품) / 도주 / 전투 포기(그만둠) / 오늘 정산에서 판정 |

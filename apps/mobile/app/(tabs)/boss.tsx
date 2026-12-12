@@ -91,6 +91,7 @@ export default function GoalHubScreen() {
       {past.length > 0 ? (
         <View style={styles.past}>
           <Text style={styles.heading}>끝난 목표</Text>
+          <Text style={styles.help}>공부 시간·약속 지킨 날·보스 결과는 도감의 "정복" 기록에서 볼 수 있어요.</Text>
           {past.map((g) => (
             <Text key={g.id} style={styles.muted}>
               {g.title} · {g.status === 'achieved' ? '합격·달성' : '그만둠'}

@@ -17,6 +17,17 @@ export function localDay(at: Date, timeZone: string, resetHour: number): LocalDa
   return `${get('year')}-${get('month')}-${get('day')}`;
 }
 
+/** Calendar days from `from` to `to` ("YYYY-MM-DD"); null when either is malformed. */
+export function daysBetween(from: LocalDay, to: LocalDay): number | null {
+  const at = (day: LocalDay) => {
+    const [y, m, d] = day.split('-').map(Number);
+    return y && m && d ? Date.UTC(y, m - 1, d) : null;
+  };
+  const a = at(from);
+  const b = at(to);
+  return a === null || b === null ? null : Math.round((b - a) / 86_400_000);
+}
+
 /** A game day ("YYYY-MM-DD") plus n calendar days; a malformed day comes back unchanged. */
 export function addDays(day: LocalDay, n: number): LocalDay {
   const [y, m, d] = day.split('-').map(Number);

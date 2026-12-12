@@ -23,7 +23,7 @@ export default function TabsLayout() {
       />
       <Tabs.Screen
         name="collection"
-        options={{ title: '수집 도감', tabBarLabel: '도감', tabBarIcon: (p) => <TabIcon name="collection" {...p} /> }}
+        options={{ title: '도감 · 기록', tabBarLabel: '도감', tabBarIcon: (p) => <TabIcon name="collection" {...p} /> }}
       />
       <Tabs.Screen
         name="report"
