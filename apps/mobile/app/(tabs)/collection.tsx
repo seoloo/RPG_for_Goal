@@ -5,15 +5,17 @@ import { CollectibleCard } from '@/features/collection/CollectibleCard';
 import { TileGrid } from '@/features/collection/TileGrid';
 import { useCollection } from '@/features/collection/useCollection';
 import { HeroBook } from '@/features/heroes/HeroBook';
+import { AchievementBook } from '@/features/records/AchievementBook';
 import { ConquestBook } from '@/features/records/ConquestBook';
 
-type Book = 'heroes' | 'pets' | 'bosses' | 'conquests';
+type Book = 'heroes' | 'pets' | 'bosses' | 'conquests' | 'achievements';
 
 const BOOKS: readonly { id: Book; label: string }[] = [
   { id: 'heroes', label: '캐릭터' },
   { id: 'pets', label: '동료' },
   { id: 'bosses', label: '보스' },
   { id: 'conquests', label: '정복' },
+  { id: 'achievements', label: '업적' },
 ];
 
 export default function CollectionScreen() {
@@ -39,7 +41,9 @@ export default function CollectionScreen() {
         })}
       </View>
 
-      {book === 'conquests' ? (
+      {book === 'achievements' ? (
+        <AchievementBook />
+      ) : book === 'conquests' ? (
         <ConquestBook />
       ) : book === 'bosses' ? (
         <BossBook />

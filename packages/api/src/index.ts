@@ -18,4 +18,4 @@ export type { BlockingState, HardMode, StudyKeywords } from './repositories/acti
 export type { Detox, DetoxWeek } from './repositories/detox';
 export type { Hero, HeroRoster } from './repositories/heroes';
 export type { Reading, ReadingStatus } from './repositories/reading';
-export type { Conquest } from './repositories/records';
+export type { Achievement, AchievementMetric, Conquest } from './repositories/records';

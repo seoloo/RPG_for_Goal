@@ -15,6 +15,8 @@ import { usePowerSave } from '@/features/power/usePowerSave';
 import { BossArena } from '@/features/raid/BossArena';
 import { useRaidClock } from '@/features/raid/useRaidClock';
 import { useReading } from '@/features/reading/useReading';
+import { AchievementOverlay } from '@/features/records/AchievementOverlay';
+import { useNewAchievements } from '@/features/records/useAchievements';
 import { SettlementReveal } from '@/features/reveal/SettlementReveal';
 import { useSettlementReveal } from '@/features/reveal/useSettlementReveal';
 import { pickGoal } from '@/features/session/pickGoal';
@@ -39,6 +41,7 @@ export default function HomeScreen() {
   const { session, today, bosses } = battle;
   const detox = useDetox();
   const focused = useIsFocused();
+  const achievements = useNewAchievements(character?.xpTotal ?? null, battle.result !== null);
   const fighting = session.sessionId !== null;
   // Reading mode: goal-free, pays XP per 10 minutes read; the character reloads when a block is paid.
   const reading = useReading(() => void refresh());
@@ -146,6 +149,9 @@ export default function HomeScreen() {
       {reveal.reveal ? null : <MilestoneOverlay shown={milestones.current} onClose={milestones.dismiss} />}
       {focused && !reveal.reveal && !milestones.current && battle.result ? (
         <StudyBattleSummary result={battle.result} onClose={battle.dismiss} />
+      ) : null}
+      {focused && !power.asleep && !reveal.reveal && !milestones.current && !battle.result && achievements.earned.length > 0 ? (
+        <AchievementOverlay earned={achievements.earned} onClose={achievements.dismiss} />
       ) : null}
     </View>
   );

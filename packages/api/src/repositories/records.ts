@@ -50,9 +50,63 @@ interface ConquestRow {
   } | null;
 }
 
+export type AchievementMetric =
+  | 'study_minutes'
+  | 'kept_days'
+  | 'best_streak'
+  | 'best_day_minutes'
+  | 'best_day_percent'
+  | 'bosses_defeated'
+  | 'goals_achieved'
+  | 'level';
+
+/** One badge on the board, earned or not. */
+export interface Achievement {
+  id: string;
+  name: string;
+  description: string;
+  metric: AchievementMetric;
+  threshold: number;
+  /** the metric now (progress toward an unearned badge) */
+  value: number;
+  /** game day it was earned; null while not earned */
+  earnedOn: string | null;
+  /** earned by this very check */
+  isNew: boolean;
+}
+
+interface AchievementRow {
+  id: string;
+  name: string;
+  description: string;
+  metric: AchievementMetric;
+  threshold: number;
+  value: number;
+  earned_on: string | null;
+  new: boolean;
+}
+
 /** Read-only: records come from what the server already settled. */
 export function createRecordRepository(sb: SupabaseClient) {
   return {
+    /**
+     * The whole badge board. The server awards every badge its records already
+     * justify during this call; those come back with `isNew`.
+     */
+    async achievements(): Promise<Achievement[]> {
+      const rows = unwrap<AchievementRow[]>(await sb.rpc('check_achievements'));
+      return rows.map((r) => ({
+        id: r.id,
+        name: r.name,
+        description: r.description,
+        metric: r.metric,
+        threshold: r.threshold,
+        value: r.value,
+        earnedOn: r.earned_on,
+        isNew: r.new,
+      }));
+    },
+
     async conquests(): Promise<Conquest[]> {
       const rows = unwrap<ConquestRow[]>(await sb.rpc('get_conquests'));
       return rows.map((r) => ({
