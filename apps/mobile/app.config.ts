@@ -5,6 +5,7 @@ const config: ExpoConfig = {
   slug: 'rpg-for-goal',
   scheme: 'rpgforgoal',
   version: '0.1.0',
+  icon: './assets/icon.png',
   orientation: 'portrait',
   userInterfaceStyle: 'automatic',
   ios: {
