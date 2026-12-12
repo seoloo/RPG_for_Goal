@@ -20,55 +20,66 @@ const SESSION_GONE = 'P0002';
 export function useStudySession() {
   const [sessionId, setSessionId] = useState<string | null>(null);
   const [goalId, setGoalId] = useState<string | null>(null);
-  const [creditedSeconds, setCreditedSeconds] = useState(0);
   const [error, setError] = useState<string | null>(null);
+  const activeId = useRef<string | null>(null);
+  const endingId = useRef<string | null>(null);
   const timer = useRef<ReturnType<typeof setInterval> | null>(null);
 
-  const stopTimer = () => {
+  const stopTimer = useCallback(() => {
     if (timer.current) clearInterval(timer.current);
     timer.current = null;
-  };
+  }, []);
+
+  const clearSession = useCallback(() => {
+    stopTimer();
+    activeId.current = null;
+    setSessionId(null);
+    setGoalId(null);
+    void deactivateKeepAwake(KEEP_AWAKE_TAG).catch(() => undefined);
+  }, [stopTimer]);
 
   const beat = useCallback(async (id: string) => {
+    if (activeId.current !== id || endingId.current === id) return;
     try {
-      setCreditedSeconds(await api.sessions.heartbeat(id));
+      await api.sessions.heartbeat(id);
     } catch (e) {
+      if (activeId.current !== id || endingId.current === id) return;
       if (errorCode(e) === SESSION_GONE) {
         // The server already ended it (cut off after a long gap, or a reset): stop the fight here too.
-        stopTimer();
-        setSessionId(null);
-        setGoalId(null);
-        setCreditedSeconds(0);
-        void deactivateKeepAwake(KEEP_AWAKE_TAG);
+        clearSession();
         setError('서버에서 끝난 공부 세션입니다. 다시 시작해 주세요.');
         return;
       }
       setError(errorText('공부 시간을 서버에 보내지 못했습니다.', e));
     }
-  }, []);
+  }, [clearSession]);
 
   const startTimer = useCallback(
     (id: string) => {
       stopTimer();
       timer.current = setInterval(() => void beat(id), BALANCE.heartbeatIntervalSeconds * 1000);
     },
-    [beat],
+    [beat, stopTimer],
   );
 
   // Resume an active session after an app restart.
   useEffect(() => {
-    void (async () => {
-      const active = await api.sessions.active();
-      if (active) {
-        setSessionId(active.id);
-        setGoalId(active.goalId);
-        setCreditedSeconds(active.creditedSeconds);
-        startTimer(active.id);
-        await activateKeepAwakeAsync(KEEP_AWAKE_TAG);
-      }
-    })();
-    return stopTimer;
-  }, [startTimer]);
+    let cancelled = false;
+    void api.sessions.active().then((active) => {
+      if (cancelled || activeId.current || !active) return;
+      activeId.current = active.id;
+      setSessionId(active.id);
+      setGoalId(active.goalId);
+      startTimer(active.id);
+      void activateKeepAwakeAsync(KEEP_AWAKE_TAG).catch(() => undefined);
+    }).catch((e: unknown) => {
+      if (!cancelled) setError(errorText('공부 세션을 불러오지 못했습니다.', e));
+    });
+    return () => {
+      cancelled = true;
+      stopTimer();
+    };
+  }, [startTimer, stopTimer]);
 
   // Beat immediately when returning to the foreground.
   useEffect(() => {
@@ -80,35 +91,50 @@ export function useStudySession() {
 
   const start = useCallback(
     async (forGoal: string) => {
+      if (activeId.current) return null;
       setError(null);
       try {
         const id = await api.sessions.start(forGoal, await ensureDeviceId());
+        activeId.current = id;
         setSessionId(id);
         setGoalId(forGoal);
-        setCreditedSeconds(0);
         startTimer(id);
-        await activateKeepAwakeAsync(KEEP_AWAKE_TAG);
+        void activateKeepAwakeAsync(KEEP_AWAKE_TAG).catch(() => undefined);
+        return id;
       } catch (e) {
         setError(errorText('공부를 시작하지 못했습니다.', e));
+        return null;
       }
     },
     [startTimer],
   );
 
   const end = useCallback(async () => {
-    if (!sessionId) return;
+    if (!sessionId || !goalId || activeId.current !== sessionId || endingId.current) return null;
+    endingId.current = sessionId;
+    setError(null);
     stopTimer();
-    deactivateKeepAwake(KEEP_AWAKE_TAG);
     try {
-      setCreditedSeconds(await api.sessions.end(sessionId));
-      setSessionId(null);
-      setGoalId(null);
+      const seconds = await api.sessions.end(sessionId).catch(async (e: unknown) => {
+        // A lost response can leave a completed row even though the end request threw.
+        const completed = await api.sessions.completedSeconds(sessionId).catch(() => null);
+        if (completed !== null || errorCode(e) === SESSION_GONE) return completed;
+        throw e;
+      });
+      clearSession();
+      if (seconds === null) {
+        setError('서버에서 끝난 공부 세션입니다. 다시 시작해 주세요.');
+        return null;
+      }
+      return { id: sessionId, goalId, creditedSeconds: seconds };
     } catch (e) {
-      // Keep the session so the user can retry; heartbeats resume meanwhile.
       startTimer(sessionId);
       setError(errorText('공부를 종료하지 못했습니다.', e));
+      return null;
+    } finally {
+      endingId.current = null;
     }
-  }, [sessionId, startTimer]);
+  }, [sessionId, goalId, clearSession, startTimer, stopTimer]);
 
-  return { sessionId, goalId, creditedSeconds, error, start, end };
+  return { sessionId, goalId, error, start, end };
 }

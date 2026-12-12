@@ -36,14 +36,8 @@ export function PanelRow({
   /** tapping the row (not the button) */
   onPress?: () => void;
 }) {
-  return (
-    <Pressable
-      onPress={onPress}
-      disabled={!onPress}
-      accessibilityRole={onPress ? 'radio' : undefined}
-      accessibilityState={onPress ? { checked: !!selected } : undefined}
-      style={[styles.row, selected ? styles.selected : null]}
-    >
+  const content = (
+    <>
       <View style={[styles.icon, { backgroundColor: ICON_BG[tone] }]}>
         {icon ? <Image source={icon} style={styles.image} resizeMode="contain" /> : null}
       </View>
@@ -59,8 +53,17 @@ export function PanelRow({
           {note}
         </Text>
       </View>
+    </>
+  );
+  return (
+    <View style={[styles.row, selected ? styles.selected : null]}>
+      {onPress ? (
+        <Pressable onPress={onPress} accessibilityRole="radio" accessibilityState={{ checked: !!selected }} style={styles.main}>
+          {content}
+        </Pressable>
+      ) : <View style={styles.main}>{content}</View>}
       <View style={styles.button}>{button}</View>
-    </Pressable>
+    </View>
   );
 }
 
@@ -77,6 +80,7 @@ const styles = StyleSheet.create({
     borderColor: C.line,
   },
   selected: { borderColor: C.gold2, backgroundColor: C.plate1 },
+  main: { flex: 1, minWidth: 0, alignSelf: 'stretch', flexDirection: 'row', alignItems: 'center', gap: 10 },
   icon: {
     width: G.cell,
     height: G.cell,

@@ -34,6 +34,7 @@ interface Props {
   onSelect: (goalId: string) => void;
   onStart: (goalId: string) => void;
   onEnd: () => void;
+  studyPending?: boolean;
   /** reading mode is running: studying cannot start */
   reading?: boolean;
   errors: (string | null)[];
@@ -73,9 +74,10 @@ export function HomePanel(props: Props) {
   );
 }
 
-function TodayRows({ goals, resting, today, bosses, activeGoalId, selectedGoalId, onSelect, onStart, onEnd, reading }: Props) {
+function TodayRows({ goals, resting, today, bosses, activeGoalId, selectedGoalId, onSelect, onStart, onEnd, studyPending, reading }: Props) {
   const router = useRouter();
-  if (goals.length === 0) {
+  const fighting = activeGoalId !== null;
+  if (goals.length === 0 && !fighting) {
     return (
       <View style={styles.empty}>
         <Text style={styles.line}>목표를 만들면 오늘의 보스와 할당량이 생깁니다.</Text>
@@ -84,7 +86,6 @@ function TodayRows({ goals, resting, today, bosses, activeGoalId, selectedGoalId
       </View>
     );
   }
-  const fighting = activeGoalId !== null;
   return (
     <>
       {goals.map((g) => {
@@ -114,14 +115,18 @@ function TodayRows({ goals, resting, today, bosses, activeGoalId, selectedGoalId
             onPress={fighting || goals.length < 2 ? undefined : () => onSelect(g.id)}
             button={
               active ? (
-                <GameButton label="공부" sub="종료" tone="red" onPress={onEnd} />
+                <GameButton label="공부" sub="종료" tone="red" disabled={studyPending} onPress={onEnd} />
               ) : (
-                <GameButton label="공부" sub="시작" tone="green" disabled={fighting || reading} onPress={() => onStart(g.id)} />
+                <GameButton label="공부" sub="시작" tone="green" disabled={fighting || studyPending || reading} onPress={() => onStart(g.id)} />
               )
             }
           />
         );
       })}
+      {fighting && !goals.some((goal) => goal.id === activeGoalId) ? (
+        <GameButton label="공부 종료" tone="red" disabled={studyPending} onPress={onEnd} />
+      ) : null}
+      {studyPending ? <Text accessibilityLiveRegion="polite" style={styles.line}>공부 기록을 확인하는 중…</Text> : null}
       {fighting ? (
         <View style={styles.fightLine}>
           <Text style={[styles.line, styles.flex]}>

@@ -1,8 +1,7 @@
 import { useCallback, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
-import { useFocusEffect } from 'expo-router';
+import { useFocusEffect, useIsFocused } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { useBosses } from '@/features/boss/useBosses';
 import { MilestoneOverlay } from '@/features/character/MilestoneOverlay';
 import { useCharacter } from '@/features/character/useCharacter';
 import { useMilestones } from '@/features/character/useMilestones';
@@ -19,11 +18,10 @@ import { useReading } from '@/features/reading/useReading';
 import { SettlementReveal } from '@/features/reveal/SettlementReveal';
 import { useSettlementReveal } from '@/features/reveal/useSettlementReveal';
 import { pickGoal } from '@/features/session/pickGoal';
-import { useStudySession } from '@/features/session/useStudySession';
+import { StudyBattleSummary } from '@/features/session/StudyBattleSummary';
+import { useStudyBattle } from '@/features/session/useStudyBattle';
 import { C, G } from '@/features/theme/theme';
-import { useTodayStatus } from '@/features/today/useTodayStatus';
 
-const LIVE_REFRESH_MS = 60_000;
 /** The field never gets shorter than this: the nameplate and the actors fit. */
 const MIN_FIELD = 360;
 /**
@@ -37,14 +35,14 @@ export default function HomeScreen() {
   const { character, progress, error, refresh } = useCharacter();
   const milestones = useMilestones(character);
   const reveal = useSettlementReveal();
-  const session = useStudySession();
-  const today = useTodayStatus();
+  const battle = useStudyBattle(refresh);
+  const { session, today, bosses } = battle;
   const detox = useDetox();
+  const focused = useIsFocused();
   const fighting = session.sessionId !== null;
   // Reading mode: goal-free, pays XP per 10 minutes read; the character reloads when a block is paid.
   const reading = useReading(() => void refresh());
   const busy = fighting || reading.reading;
-  const bosses = useBosses(fighting ? LIVE_REFRESH_MS : undefined);
   const { goals, resting, error: goalsError } = useActiveGoals(today.status?.localDay);
   // Back from the boss tab, the goal screen or the collection: a goal, boss or hero may have just changed.
   const refreshToday = today.refresh;
@@ -111,7 +109,7 @@ export default function HomeScreen() {
             companions={companions}
             modes={{
               reading: reading.reading,
-              canRead: !fighting && !reading.busy,
+              canRead: !fighting && !battle.pending && !reading.busy,
               onRead: () =>
                 void (reading.reading ? reading.end().then(() => Promise.all([refresh(), today.refresh()])) : reading.start()),
               canSleep: busy,
@@ -133,18 +131,22 @@ export default function HomeScreen() {
           activeGoalId={fighting ? session.goalId : null}
           selectedGoalId={focusGoalId}
           onSelect={setPicked}
-          onStart={(id) => void session.start(id).then(() => Promise.all([today.refresh(), bosses.refresh()]))}
-          onEnd={() => void session.end().then(() => Promise.all([refresh(), today.refresh(), bosses.refresh()]))}
-          reading={reading.reading}
+          onStart={(id) => void battle.start(id)}
+          onEnd={() => void battle.end(goals.find((goal) => goal.id === session.goalId)?.title ?? null)}
+          studyPending={battle.pending}
+          reading={reading.reading || reading.busy}
           errors={[session.error, reading.error, goalsError, today.error]}
         />
       </View>
 
       <PowerSaveScreen visible={power.asleep} view={raid} onWake={power.wake} />
 
-      {/* One full-screen scene at a time: the night's results first, then level-up / death. */}
+      {/* One full-screen scene at a time. Settlements and character milestones keep priority. */}
       <SettlementReveal reveal={reveal.reveal} onClose={reveal.dismiss} />
       {reveal.reveal ? null : <MilestoneOverlay shown={milestones.current} onClose={milestones.dismiss} />}
+      {focused && !reveal.reveal && !milestones.current && battle.result ? (
+        <StudyBattleSummary result={battle.result} onClose={battle.dismiss} />
+      ) : null}
     </View>
   );
 }

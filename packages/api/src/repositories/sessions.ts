@@ -17,6 +17,13 @@ export function createSessionRepository(sb: SupabaseClient) {
       return unwrap<number>(await sb.rpc('end_session', { p_session: sessionId }));
     },
 
+    async completedSeconds(sessionId: string): Promise<number | null> {
+      const row = unwrap<{ credited_seconds: number } | null>(
+        await sb.from('study_sessions').select('credited_seconds').eq('id', sessionId).eq('status', 'completed').maybeSingle(),
+      );
+      return row?.credited_seconds ?? null;
+    },
+
     async active(): Promise<{ id: string; goalId: string; deviceId: string; creditedSeconds: number } | null> {
       const row = unwrap<{ id: string; goal_id: string; device_id: string; credited_seconds: number } | null>(
         await sb

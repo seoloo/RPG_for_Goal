@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { AppState } from 'react-native';
 import { errorText, type TodayStatus } from '@rpg/api';
 import { api } from '@/lib/api';
@@ -11,14 +11,21 @@ export function useTodayStatus() {
   const [error, setError] = useState<string | null>(null);
   /** device time the status arrived; only used to animate between refreshes */
   const [fetchedAt, setFetchedAt] = useState(0);
+  const latestRequest = useRef(0);
 
   const refresh = useCallback(async () => {
+    const request = ++latestRequest.current;
     try {
-      setStatus(await api.reports.today());
-      setFetchedAt(Date.now());
-      setError(null);
+      const next = await api.reports.today();
+      if (request === latestRequest.current) {
+        setStatus(next);
+        setFetchedAt(Date.now());
+        setError(null);
+      }
+      return next;
     } catch (e) {
-      setError(errorText('오늘 현황을 불러오지 못했습니다.', e));
+      if (request === latestRequest.current) setError(errorText('오늘 현황을 불러오지 못했습니다.', e));
+      return null;
     }
   }, []);
 

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { errorText, type BossStatus } from '@rpg/api';
 import { api } from '@/lib/api';
 
@@ -8,14 +8,21 @@ export function useBosses(pollMs?: number) {
   const [error, setError] = useState<string | null>(null);
   /** device time the list arrived; only used to animate between refreshes */
   const [fetchedAt, setFetchedAt] = useState(0);
+  const latestRequest = useRef(0);
 
   const refresh = useCallback(async () => {
+    const request = ++latestRequest.current;
     try {
-      setBosses(await api.bosses.list());
-      setFetchedAt(Date.now());
-      setError(null);
+      const next = await api.bosses.list();
+      if (request === latestRequest.current) {
+        setBosses(next);
+        setFetchedAt(Date.now());
+        setError(null);
+      }
+      return next;
     } catch (e) {
-      setError(errorText('보스 정보를 불러오지 못했습니다.', e));
+      if (request === latestRequest.current) setError(errorText('보스 정보를 불러오지 못했습니다.', e));
+      return null;
     }
   }, []);
 
