@@ -27,6 +27,7 @@ export function GoalItem({
   plan,
   localDay,
   boss,
+  examCleared = false,
   onChanged,
 }: {
   goal: Goal;
@@ -34,6 +35,8 @@ export function GoalItem({
   localDay: string;
   /** the goal's exam boss: its card and plan editor, or the summon form */
   boss?: ReactNode;
+  /** exam date reached with the planned hours filled: "achieved" finishes it today */
+  examCleared?: boolean;
   onChanged: () => void;
 }) {
   const [panel, setPanel] = useState<Panel>('none');
@@ -69,7 +72,10 @@ export function GoalItem({
   const close = (status: 'achieved' | 'archived') =>
     run(
       () => api.goals.close(goal.id, status),
-      (from) => `${formatDay(from)}부터 정산에서 빠집니다. 오늘 약속은 그대로예요.`,
+      (from) =>
+        from === localDay
+          ? '오늘로 목표를 끝냈어요. 오늘 할 일과 정산에서 바로 빠지고 시험의 군주를 처치했습니다.'
+          : `${formatDay(from)}부터 정산에서 빠집니다. 오늘 약속은 그대로예요.`,
       '목표를 끝내지 못했습니다.',
     );
 
@@ -106,6 +112,14 @@ export function GoalItem({
         <Text style={styles.muted}>
           {CLOSED_LABEL[goal.status]} · 오늘까지 정산하고 {formatDay(goal.closedFrom ?? localDay)}부터 빠집니다
         </Text>
+      ) : null}
+      {closing && goal.status === 'achieved' && examCleared ? (
+        <View style={styles.panel}>
+          <Text>시험일이 됐고 계획 시간을 채웠어요. 오늘 바로 끝내면 오늘 할 일과 정산에서 빠지고 시험의 군주가 처치돼요.</Text>
+          <View style={styles.actions}>
+            <SmallButton label="오늘 바로 끝내기" primary disabled={busy} onPress={() => void close('achieved')} />
+          </View>
+        </View>
       ) : null}
 
       {boss}
@@ -156,10 +170,17 @@ export function GoalItem({
 
       {panel === 'close' ? (
         <View style={styles.panel}>
-          <Text>
-            오늘 약속은 그대로 정산되고, 내일부터 이 목표는 정산·공부 목록·보스전에서 빠집니다. 되돌릴 수 없어요. 시험의 군주는 계획 시간을 채우고
-            "합격·달성"으로 끝내야 처치돼요.
-          </Text>
+          {examCleared ? (
+            <Text>
+              시험일이 됐고 계획 시간을 채웠어요. "합격·달성"으로 끝내면 오늘 바로 정산·공부 목록에서 빠지고 시험의 군주가
+              처치돼요. "그만둘게요"는 오늘 약속을 그대로 정산해요. 되돌릴 수 없어요.
+            </Text>
+          ) : (
+            <Text>
+              오늘 약속은 그대로 정산되고, 내일부터 이 목표는 정산·공부 목록·보스전에서 빠집니다. 되돌릴 수 없어요. 시험의 군주는 계획 시간을 채우고
+              "합격·달성"으로 끝내야 처치돼요. 시험일에 계획 시간을 채웠다면 그날 바로 끝낼 수 있어요.
+            </Text>
+          )}
           <View style={styles.actions}>
             <SmallButton label="합격·달성했어요" primary disabled={busy} onPress={() => void close('achieved')} />
             <SmallButton label="그만둘게요" danger disabled={busy} onPress={() => void close('archived')} />

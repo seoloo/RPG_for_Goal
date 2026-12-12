@@ -2,6 +2,7 @@ import { useCallback, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useFocusEffect } from 'expo-router';
 import { goalOpenOn, goalPausedOn } from '@rpg/api';
+import { examCleared } from '@/features/goals/examCleared';
 import { GoalBossSlot } from '@/features/goals/GoalBossSlot';
 import { GoalItem } from '@/features/goals/GoalItem';
 import { NewGoalForm } from '@/features/goals/NewGoalForm';
@@ -35,16 +36,20 @@ export default function GoalHubScreen() {
   const resting = open.filter((g) => goalPausedOn(g, book.localDay));
   const past = book.goals.filter((g) => !goalOpenOn(g, book.localDay));
 
-  const card = (g: (typeof open)[number]) => (
-    <GoalItem
-      key={g.id}
-      goal={g}
-      plan={goalPlan(book.commitments, g.id, book.localDay)}
-      localDay={book.localDay}
-      boss={<GoalBossSlot goal={g} boss={bosses.bosses?.find((b) => b.goalId === g.id) ?? null} onChanged={refreshAll} />}
-      onChanged={refreshAll}
-    />
-  );
+  const card = (g: (typeof open)[number]) => {
+    const boss = bosses.bosses?.find((b) => b.goalId === g.id) ?? null;
+    return (
+      <GoalItem
+        key={g.id}
+        goal={g}
+        plan={goalPlan(book.commitments, g.id, book.localDay)}
+        localDay={book.localDay}
+        examCleared={boss !== null && examCleared(boss)}
+        boss={<GoalBossSlot goal={g} boss={boss} onChanged={refreshAll} />}
+        onChanged={refreshAll}
+      />
+    );
+  };
 
   return (
     <ScrollView contentContainerStyle={styles.root}>
@@ -79,8 +84,8 @@ export default function GoalHubScreen() {
       ) : null}
 
       <Text style={styles.help}>
-        하루 시간·일시 중단·목표 끝내기는 모두 다음 날부터 적용되고, 오늘 약속은 그대로 정산돼요. 모든 목표를 채운
-        날에만 연속일이 이어집니다.
+        하루 시간·일시 중단·목표 끝내기는 모두 다음 날부터 적용되고, 오늘 약속은 그대로 정산돼요. 단, 시험일이 되고
+        계획 시간을 채운 목표는 "합격·달성"으로 오늘 바로 끝낼 수 있어요. 모든 목표를 채운 날에만 연속일이 이어집니다.
       </Text>
 
       {past.length > 0 ? (
